@@ -19,7 +19,7 @@ export const DEFAULT_EXCLUDED_ITEMS = new Set([
   // "MS2000 Marker", // now working
   // "Leatherman Multitool", // now working
   "Tripwire installation kit",
-  "Vortes Ranger 1500 rangefinder",
+  "Vortex Ranger 1500 rangefinder",
   "Digital secure DSP radio transmitter",
   '"The Eye" mortar strike signaling device',
   "Mark of the unheard",
@@ -45,7 +45,7 @@ export const DEFAULT_EXCLUDED_ITEMS = new Set([
   "Santa's Bag",
 
   // Signal cartridges
-  "RSP-30 reactive signal cartirdge (Blue)",
+  "RSP-30 reactive signal cartridge (Blue)",
   "RSP-30 reactive signal cartridge (Special Yellow)",
   "RSP-30 reactive signal cartridge (Firework)",
 
