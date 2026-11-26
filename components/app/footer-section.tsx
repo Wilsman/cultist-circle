@@ -79,6 +79,7 @@ const creditLinkClass =
 const TOOL_LINKS = [
   { label: "EFT Boss", href: "https://eftboss.com/" },
   { label: "Kappas", href: "https://kappas.pages.dev/" },
+  { label: "Tarkov Codes", href: "https://tarkovcodes.pages.dev/" },
 ];
 
 const COMMUNITY_LINKS = [
