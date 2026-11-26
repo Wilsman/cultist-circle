@@ -82,6 +82,16 @@ const DYNAMIC_KEYS = [
   "Recipe report could not be saved",
   // Ritual reminder notification (uses getMessage directly, not t())
   "{mode} ritual ready",
+  // FAQ incompatible-item group titles (t(group.title))
+  "Money",
+  "Flares and signal cartridges",
+  "Fuel",
+  "Tools and devices",
+  "Backpacks",
+  "Cases and boxes",
+  "Keys, documents and quest items",
+  "Holiday items",
+  "Other items",
   // Relative-time labels (t(relative.key) via relativeTimeParts)
   "just now",
   "{n}m ago",

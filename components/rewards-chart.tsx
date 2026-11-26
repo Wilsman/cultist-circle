@@ -11,7 +11,7 @@ interface RewardTier {
   rewards?: string;
 }
 
-const REWARD_TIERS: RewardTier[] = [
+export const REWARD_TIERS: RewardTier[] = [
   {
     threshold: "0 - 10,000",
     thresholdValue: 0,
