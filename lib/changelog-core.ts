@@ -146,3 +146,25 @@ export function buildChangelog(
   }
   return out.reverse();
 }
+
+type Diffstat = Pick<ChangelogEntry, "files" | "insertions" | "deletions">;
+
+/** Overlay diffstats parsed from a separate `--shortstat` log by commit hash. */
+export function mergeDiffstats(
+  entries: ChangelogEntry[],
+  statsLog: string,
+): ChangelogEntry[] {
+  const statsByHash = new Map<string, Diffstat>();
+  for (const entry of buildChangelog(statsLog)) {
+    statsByHash.set(entry.hash, {
+      files: entry.files,
+      insertions: entry.insertions,
+      deletions: entry.deletions,
+    });
+  }
+
+  return entries.map((entry) => {
+    const stats = statsByHash.get(entry.hash);
+    return stats ? { ...entry, ...stats } : entry;
+  });
+}

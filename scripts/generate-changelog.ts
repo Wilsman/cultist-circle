@@ -22,6 +22,7 @@ import path from "node:path";
 import {
   buildChangelog,
   isPlayerFacing,
+  mergeDiffstats,
   type ChangelogEntry,
 } from "../lib/changelog-core";
 
@@ -43,6 +44,11 @@ const ITEM_CACHE_SOURCES = [
   "hooks/use-tarkov-api.ts",
   "hooks/use-items-data.ts",
 ];
+
+// Calculating diffstats makes git diff every commit, so only fetch them for
+// the newest few entries shown in the changelog UI.
+const DIFFSTAT_COMMIT_COUNT = 5;
+const LOG_FORMAT = "%x1e%h%x1f%aI%x1f%s%x1f%b%x1f";
 
 const root = path.resolve(import.meta.dirname, "..");
 const outputDir = path.join(root, "config", "generated");
@@ -112,16 +118,18 @@ function main() {
       warn("repository is still shallow; changelog will only cover fetched history");
   }
 
-  const raw = git(
-    'log --reverse --no-merges --shortstat --format="%x1e%h%x1f%aI%x1f%s%x1f%b%x1f"',
-  );
+  const raw = git(`log --reverse --no-merges --format="${LOG_FORMAT}"`);
   if (raw === null) {
     warn("git log failed; writing an empty changelog");
     writeGenerated([]);
     return;
   }
 
-  writeGenerated(buildChangelog(raw, MAJOR_MILESTONES));
+  const entries = buildChangelog(raw, MAJOR_MILESTONES);
+  const statsRaw = git(
+    `log --no-merges -n ${DIFFSTAT_COMMIT_COUNT} --shortstat --format="${LOG_FORMAT}"`,
+  );
+  writeGenerated(statsRaw ? mergeDiffstats(entries, statsRaw) : entries);
 }
 
 main();

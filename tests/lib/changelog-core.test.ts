@@ -3,6 +3,7 @@ import {
   buildChangelog,
   classifyCommit,
   isPlayerFacing,
+  mergeDiffstats,
   SKIP_PATTERNS,
 } from "@/lib/changelog-core";
 
@@ -98,6 +99,27 @@ describe("buildChangelog", () => {
   it("parses the shortstat diffstat", () => {
     const entries = buildChangelog(rec("a000001", "fix: x", "", STAT));
     expect(entries[0]).toMatchObject({
+      files: 3,
+      insertions: 10,
+      deletions: 5,
+    });
+  });
+
+  it("merges diffstats from a separate shortstat log", () => {
+    const entries = buildChangelog(
+      rec("a000001", "fix: old") + rec("b000002", "fix: recent"),
+    );
+    const merged = mergeDiffstats(
+      entries,
+      rec("b000002", "fix: recent", "", STAT),
+    );
+
+    expect(merged.find((entry) => entry.hash === "a000001")).toMatchObject({
+      files: 0,
+      insertions: 0,
+      deletions: 0,
+    });
+    expect(merged.find((entry) => entry.hash === "b000002")).toMatchObject({
       files: 3,
       insertions: 10,
       deletions: 5,
