@@ -3,7 +3,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { ChevronDown, Link2, Search, X } from "lucide-react";
+import {
+  Ban,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  Flame,
+  Link2,
+  ScanSearch,
+  Search,
+  Share2,
+  Sparkles,
+  Table2,
+  Timer,
+  Wand2,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { REWARD_TIERS } from "@/components/rewards-chart";
@@ -20,15 +36,7 @@ interface FaqEntry {
   question: string;
   /** Extra English search words, so searches like "amulet" find the answer. */
   keywords?: string;
-  /** Item names listed inside the answer; searching them opens the answer. */
-  items?: string[];
   answer: React.ReactNode;
-}
-
-interface FaqSection {
-  id: string;
-  title: string;
-  entries: FaqEntry[];
 }
 
 // Display groups for the built-in exclusion list. Anything in
@@ -276,6 +284,24 @@ function FaqQuestion({ entry }: { entry: FaqEntry }) {
 
 const linkClass = "text-amber-300 underline-offset-4 hover:underline";
 
+interface ToolTile {
+  id: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  href?: string;
+}
+
+// Old question anchors that now point at a tile, a section or a merged answer.
+const ANCHOR_ALIASES: Record<string, string> = {
+  durations: "topic-ritual",
+  thresholds: "topic-ritual",
+  "how-to-use": "topic-calculator",
+  "other-tools": "topic-tools",
+  "weapon-base-values": "base-value",
+  "weapons-hidden": "categories",
+};
+
 export default function FAQPage() {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
@@ -319,482 +345,310 @@ export default function FAQPage() {
     ? ritual6hItems.filter((item) => matches(item, term))
     : ritual6hItems;
 
-  const sections: FaqSection[] = [
+  const steps = [
+    t(
+      "Pick your game mode (PVP, PVE or Season) and a target: 350,001+ for a 14h ritual, or 400,000+ for a chance at 6h.",
+    ),
+    t(
+      "Search for items and add them to the sacrifice slots, or press Auto Select to fill the slots with the cheapest mix that reaches your target.",
+    ),
+    t(
+      "Pin items you already own. Auto Select keeps pinned items and fills the other slots around them.",
+    ),
+    t(
+      "Put the same items in the circle in game. Press Track ritual to start a countdown on the Tracker page.",
+    ),
+  ];
+
+  const tiles: ToolTile[] = [
     {
-      id: "ritual",
-      title: t("How the circle works"),
-      entries: [
-        {
-          id: "durations",
-          question: t("How do ritual durations work?"),
-          keywords: "timer hours 2h 3h 4h 5h 8h 12h 14h 6h minutes",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "The timer depends on the total base value of your sacrifice, and it tells you what kind of reward is coming.",
-                )}
-              </p>
-              <ul className="list-disc space-y-1.5 pl-6">
-                <li>
-                  {t(
-                    "Below 350,001₽ the timer runs from 2 to 12 hours and the reward is ordinary loot. More value means a longer timer and better items.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "At 350,001₽ or more, the ritual takes 14 hours and has a better chance of rare, high-value items.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "At 400,000₽ or more, there is a 25% chance of items for your active quests and unfinished hideout modules. That ritual takes 6 hours; otherwise it takes 14 hours.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "Special recipes have their own timers, such as 6 minutes, 66 minutes or 666 minutes.",
-                  )}
-                </li>
-              </ul>
-              <p className="text-xs text-slate-500">
-                {t(
-                  "The tiers below 350,001₽ come from community testing. The official wiki documents the 350,001₽ and 400,000₽ steps.",
-                )}
-              </p>
-            </>
-          ),
-        },
-        {
-          id: "thresholds",
-          question: t("What are the value thresholds for a 6h ritual?"),
-          keywords: "400k 400000 25% chance quest hideout",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "Your sacrifice needs a total base value of 400,000₽ or more. Each ritual at that value has a 25% chance to be a 6-hour quest and hideout ritual. The other 75% are 14-hour rituals.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "There is no evidence that going further above 400,000₽ raises the 25% chance.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "A 6-hour ritual brings items for active quests and unfinished hideout modules, so it helps most while you still need items for them.",
-                )}
-              </p>
-            </>
-          ),
-        },
-        {
-          id: "base-value",
-          question: t("How is 'Base Value' calculated?"),
-          keywords: "base price handbook trader flea",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "Base value is the game's internal price for an item. It isn't the flea market price, and it isn't what a trader pays you: traders pay a fixed share of it, so their price is always lower.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "The calculator takes base values from tarkov.dev. You can compare every item on the Base Values page.",
-                )}
-              </p>
-              <p>
-                <Link href="/base-values" className={linkClass}>
-                  {t("Base Values")}
-                </Link>
-              </p>
-            </>
-          ),
-        },
-        {
-          id: "amulet",
-          question: t("Does the Sacred Amulet help?"),
-          keywords: "amulet bonus hideout management skill socket 15%",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "Yes. A Sacred Amulet in the circle's amulet slot adds 15% to the value of your sacrifice, and each sacrifice uses one of its uses. A higher Hideout Management skill raises the bonus further.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "In the calculator, open the bonus socket next to the sacrifice slots, choose the Sacred Amulet and set your Hideout Management level under Hideout. The totals then include the bonus.",
-                )}
-              </p>
-            </>
-          ),
-        },
-        {
-          id: "recipes",
-          question: t("What are special recipes?"),
-          keywords: "recipe unique sacrifice 6 66 666 minutes figurine once",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "Some exact items always give a set reward instead of random loot, on special timers such as 6, 66 or 666 minutes. Most work only once per profile, and a few can be repeated.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "The Recipes page lists the known ones. You can mark the ones you've done, report whether a recipe worked, and submit a new one for review.",
-                )}
-              </p>
-              <p>
-                <Link href="/recipes" className={linkClass}>
-                  {t("Recipes")}
-                </Link>
-              </p>
-            </>
-          ),
-        },
-      ],
+      id: "auto-select",
+      title: t("Auto Select"),
+      description: t(
+        "Fills the slots with the cheapest mix that reaches your target.",
+      ),
+      icon: Wand2,
+      href: "/",
     },
     {
-      id: "calculator",
-      title: t("Using the calculator"),
-      entries: [
-        {
-          id: "how-to-use",
-          question: t("How do I use the calculator?"),
-          keywords: "start guide threshold slots pin auto select",
-          answer: (
-            <ol className="list-decimal space-y-2 pl-7">
-              <li>
-                {t(
-                  "Pick your game mode (PVP, PVE or Season) and a target: 350,001+ for a 14h ritual, or 400,000+ for a chance at 6h.",
-                )}
-              </li>
-              <li>
-                {t(
-                  "Search for items and add them to the sacrifice slots, or press Auto Select to fill the slots with the cheapest mix that reaches your target.",
-                )}
-              </li>
-              <li>
-                {t(
-                  "Pin items you already own. Auto Select keeps pinned items and fills the other slots around them.",
-                )}
-              </li>
-              <li>
-                {t(
-                  "Put the same items in the circle in game. Press Track ritual to start a countdown on the Tracker page.",
-                )}
-              </li>
-            </ol>
-          ),
-        },
-        {
-          id: "item-hints",
-          question: t("What are the recommended picks?"),
-          keywords: "item hints suggestions",
-          answer: (
-            <p>
-              {t(
-                "Under the first empty slot, the calculator suggests up to three items that would help you reach your target. Choose one to add it to that slot.",
-              )}
-            </p>
-          ),
-        },
-        {
-          id: "prices",
-          question: t("Where do the prices come from?"),
-          keywords:
-            "price flea 24h average lowest trader loyalty pvp pve season override level offers",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "Prices come from tarkov.dev and follow the game mode you pick, so PVP, PVE and Season each have their own prices.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "In Settings you can price items by the flea market's lowest offer or its 24-hour average, or switch to trader prices and set your loyalty level with each trader.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "Set your player level so Auto Select skips items you can't buy on the flea market yet. It can also skip items with fewer than 5 flea offers.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "Paid a different price? Type it into the price field on that slot, and the cost totals use your price.",
-                )}
-              </p>
-            </>
-          ),
-        },
-        {
-          id: "item-warnings",
-          question: t("Why does an item show a warning?"),
-          keywords: "warning amber red pricing risk ammo uses",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "A warning above your slots means an item may not give the value shown:",
-                )}
-              </p>
-              <ul className="list-disc space-y-1.5 pl-6">
-                <li>
-                  {t(
-                    "Base values for weapons, armour and rigs aren't confirmed, so the timer may not match.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "The cheapest flea listing may be a partly used copy. A full one can cost a lot more.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "Price and base value shown are for a single round. A stack is worth more and costs more.",
-                  )}
-                </li>
-              </ul>
-            </>
-          ),
-        },
-        {
-          id: "hot-sacrifices",
-          question: t("What are 'Hot Sacrifices'?"),
-          keywords: "combo weapon tested",
-          answer: (
-            <p>
-              {t(
-                "Hot Sacrifices are item combos the community has tested to reach a target cheaply. They're on the calculator page: choose a combo to fill your slots with it. Combos below your current target are dimmed.",
-              )}
-            </p>
-          ),
-        },
-        {
-          id: "other-tools",
-          question: t("What else can this site do?"),
-          keywords: "ctrl k search lookup tracker base values stash scan share",
-          answer: (
-            <ul className="list-disc space-y-1.5 pl-6">
-              <li>
-                {t(
-                  "Item Search (Ctrl+K) shows any item's base value, flea and trader prices, and the recipes it's part of.",
-                )}
-              </li>
-              <li>
-                <Link href="/base-values" className={linkClass}>
-                  {t("Base Values")}
-                </Link>
-                <span className="block">
-                  {t("Every item's base value next to its price.")}
-                </span>
-              </li>
-              <li>
-                <Link href="/tracker" className={linkClass}>
-                  {t("Ritual Tracker")}
-                </Link>
-                <span className="block">
-                  {t("Counts down your rituals and records what came back, in this browser.")}
-                </span>
-              </li>
-              {ENABLE_STASH_SCAN && (
-                <li>
-                  <Link href="/scan" className={linkClass}>
-                    {t("Stash Scan")}
-                  </Link>
-                  <span className="block">
-                    {t("Reads a screenshot of your stash so Auto Select can use items you already own.")}
-                  </span>
-                </li>
-              )}
-              <li>
-                {t(
-                  "Share copies a code or an image card of your sacrifice. A friend can load the code with Load from Clipboard.",
-                )}
-              </li>
-            </ul>
-          ),
-        },
-      ],
+      id: "item-hints",
+      title: t("Recommended picks"),
+      description: t(
+        "Up to three suggestions under the first empty slot. Choose one to add it.",
+      ),
+      icon: Sparkles,
+      href: "/",
     },
     {
-      id: "items",
-      title: t("Missing and excluded items"),
-      entries: [
-        {
-          id: "categories",
-          question: t("Why doesn't Auto Select use some categories?"),
-          keywords: "excluded categories settings hidden search missing base value zero",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "Auto Select skips the categories turned off in Settings > Categories. Search still shows those items, so you can always add them yourself.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "By default it skips ammo, ammo containers, armour, armour plates, armoured equipment, chest rigs, keys, medical items, repair kits and weapons. To skip single items, use Settings > Excluded Items.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "Search also leaves out items with no base value, because they add nothing to the circle's total.",
-                )}
-              </p>
-            </>
-          ),
-        },
-        {
-          id: "weapons-hidden",
-          question: t("Why doesn't Auto Select use weapons?"),
-          keywords: "weapon gun auto select",
-          answer: (
-            <>
-              <p>
-                {t(
-                  "Weapons are off by default because their base value is hard to predict. The circle counts a weapon's attached parts, and the exact rules aren't public.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "Turn them on in Settings > Categories if you have spare weapons. For weapon sacrifices, prefer Hot Sacrifices and Recipes, which the community has tested.",
-                )}
-              </p>
-            </>
-          ),
-        },
-        {
-          id: "weapon-base-values",
-          question: t("Why do some weapons have such high Base Values?"),
-          keywords: "weapon gun parts attachments",
-          answer: (
-            <p>
-              {t(
-                "A weapon's attached parts count toward its value, so a fully built weapon can be worth far more than its receiver alone. That's how tested weapon combos reach 400,000₽ cheaply.",
-              )}
-            </p>
-          ),
-        },
-        {
-          id: "incompatible",
-          question: t("Why can't I use certain items in the ritual?"),
-          keywords: "incompatible refused banned list",
-          items: incompatibleItems,
-          answer: (
-            <>
-              <p>
-                {t(
-                  "The calculator leaves these {count} items out of search and Auto Select. Most are items the circle won't accept as a normal sacrifice.",
-                  { count: incompatibleItems.length },
-                )}
-              </p>
-              <p>
-                {t(
-                  "A few still work in a special recipe, such as Labrys research notes. Check the Recipes page before you sell one.",
-                )}
-              </p>
-              <div className="space-y-4 pt-2">
-                {incompatibleGroups.map((group) => (
-                  <div key={group.title}>
-                    <h4 className="mb-2 text-xs font-semibold text-slate-300">
-                      {t(group.title)}
-                    </h4>
-                    <ItemChips items={group.items} tone="red" />
-                  </div>
-                ))}
-              </div>
-            </>
-          ),
-        },
-        {
-          id: "6h-exclusions",
-          question: t("Why are some items excluded from 6h rewards?"),
-          keywords: "6h exclusions never returned ledx",
-          items: ritual6hItems,
-          answer: (
-            <>
-              <p>
-                {t(
-                  "You can sacrifice these items, but they never come back as a 6-hour reward. You can still get them from 14-hour rituals.",
-                )}
-              </p>
-              <ItemChips items={visible6hItems} tone="sky" />
-            </>
-          ),
-        },
-      ],
+      id: "hot-sacrifices",
+      title: t("Hot Sacrifices"),
+      description: t(
+        "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.",
+      ),
+      icon: Flame,
+      href: "/",
     },
     {
-      id: "tips",
-      title: t("Tips"),
-      entries: [
-        {
-          id: "optimization",
-          question: t("How can I optimize my sacrifices?"),
-          keywords: "tips cheap best value",
-          answer: (
-            <ul className="list-disc space-y-1.5 pl-6">
-              <li>
-                {t(
-                  "Aim a little above 400,000₽. There is no evidence that more value raises the 6h chance.",
-                )}
-              </li>
-              <li>
-                {t(
-                  "Go for 6h rituals while you still have quests or hideout modules that need items.",
-                )}
-              </li>
-              <li>
-                {t(
-                  "Use what you already own: pin those items, and let Auto Select buy the rest.",
-                )}
-              </li>
-              <li>
-                {t(
-                  "Read any warnings before you buy, and check weapon combos against Hot Sacrifices or Recipes.",
-                )}
-              </li>
-            </ul>
-          ),
-        },
-      ],
+      id: "recipes",
+      title: t("Recipes"),
+      description: t(
+        "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.",
+      ),
+      icon: BookOpen,
+      href: "/recipes",
+    },
+    {
+      id: "item-search",
+      title: t("Item Search"),
+      description: t(
+        "Item Search (Ctrl+K) shows any item's base value, flea and trader prices, and the recipes it's part of.",
+      ),
+      icon: Search,
+    },
+    {
+      id: "base-values-tool",
+      title: t("Base Values"),
+      description: t("Every item's base value next to its price."),
+      icon: Table2,
+      href: "/base-values",
+    },
+    {
+      id: "tracker",
+      title: t("Ritual Tracker"),
+      description: t(
+        "Counts down your rituals and records what came back, in this browser.",
+      ),
+      icon: Timer,
+      href: "/tracker",
+    },
+    ...(ENABLE_STASH_SCAN
+      ? [
+          {
+            id: "stash-scan",
+            title: t("Stash Scan"),
+            description: t(
+              "Reads a screenshot of your stash so Auto Select can use items you already own.",
+            ),
+            icon: ScanSearch,
+            href: "/scan",
+          },
+        ]
+      : []),
+    {
+      id: "share",
+      title: t("Share"),
+      description: t(
+        "Share copies a code or an image card of your sacrifice. A friend can load the code with Load from Clipboard.",
+      ),
+      icon: Share2,
+      href: "/",
     },
   ];
 
-  const visibleSections = sections
-    .map((section) => ({
-      ...section,
-      entries: term
-        ? section.entries.filter(
-            (entry) =>
-              matches(entry.question, term) ||
-              (entry.keywords && matches(entry.keywords, term)) ||
-              entry.items?.some((item) => matches(item, term)),
-          )
-        : section.entries,
-    }))
-    .filter((section) => section.entries.length > 0);
+  const entries: FaqEntry[] = [
+    {
+      id: "base-value",
+      question: t("How is 'Base Value' calculated?"),
+      keywords: "base price handbook trader flea weapon parts",
+      answer: (
+        <>
+          <p>
+            {t(
+              "Base value is the game's internal price for an item. It isn't the flea market price, and it isn't what a trader pays you: traders pay a fixed share of it, so their price is always lower.",
+            )}
+          </p>
+          <p>
+            {t(
+              "A weapon's attached parts count toward its value, so a fully built weapon can be worth far more than its receiver alone. That's how tested weapon combos reach 400,000₽ cheaply.",
+            )}
+          </p>
+          <p>
+            {t(
+              "The calculator takes base values from tarkov.dev. You can compare every item on the Base Values page.",
+            )}
+          </p>
+          <p>
+            <Link href="/base-values" className={linkClass}>
+              {t("Base Values")}
+            </Link>
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "amulet",
+      question: t("Does the Sacred Amulet help?"),
+      keywords: "amulet bonus hideout management skill socket 15%",
+      answer: (
+        <>
+          <p>
+            {t(
+              "Yes. A Sacred Amulet in the circle's amulet slot adds 15% to the value of your sacrifice, and each sacrifice uses one of its uses. A higher Hideout Management skill raises the bonus further.",
+            )}
+          </p>
+          <p>
+            {t(
+              "In the calculator, open the bonus socket next to the sacrifice slots, choose the Sacred Amulet and set your Hideout Management level under Hideout. The totals then include the bonus.",
+            )}
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "prices",
+      question: t("Where do the prices come from?"),
+      keywords:
+        "price flea 24h average lowest trader loyalty pvp pve season override level offers",
+      answer: (
+        <>
+          <p>
+            {t(
+              "Prices come from tarkov.dev and follow the game mode you pick, so PVP, PVE and Season each have their own prices.",
+            )}
+          </p>
+          <p>
+            {t(
+              "In Settings you can price items by the flea market's lowest offer or its 24-hour average, or switch to trader prices and set your loyalty level with each trader.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Set your player level so Auto Select skips items you can't buy on the flea market yet. It can also skip items with fewer than 5 flea offers.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Paid a different price? Type it into the price field on that slot, and the cost totals use your price.",
+            )}
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "item-warnings",
+      question: t("Why does an item show a warning?"),
+      keywords: "warning amber red pricing risk ammo uses",
+      answer: (
+        <>
+          <p>
+            {t(
+              "A warning above your slots means an item may not give the value shown:",
+            )}
+          </p>
+          <ul className="list-disc space-y-1.5 pl-6">
+            <li>
+              {t(
+                "Base values for weapons, armour and rigs aren't confirmed, so the timer may not match.",
+              )}
+            </li>
+            <li>
+              {t(
+                "The cheapest flea listing may be a partly used copy. A full one can cost a lot more.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Price and base value shown are for a single round. A stack is worth more and costs more.",
+              )}
+            </li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      id: "categories",
+      question: t("Why doesn't Auto Select pick some items?"),
+      keywords:
+        "excluded categories settings hidden search missing weapons base value zero",
+      answer: (
+        <>
+          <p>
+            {t(
+              "Auto Select skips the categories turned off in Settings > Categories. Search still shows those items, so you can always add them yourself.",
+            )}
+          </p>
+          <p>
+            {t(
+              "By default it skips ammo, ammo containers, armour, armour plates, armoured equipment, chest rigs, keys, medical items, repair kits and weapons. To skip single items, use Settings > Excluded Items.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Weapons are off by default because their base value is hard to predict. The circle counts a weapon's attached parts, and the exact rules aren't public.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Search also leaves out items with no base value, because they add nothing to the circle's total.",
+            )}
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "optimization",
+      question: t("How can I optimize my sacrifices?"),
+      keywords: "tips cheap best value",
+      answer: (
+        <ul className="list-disc space-y-1.5 pl-6">
+          <li>
+            {t(
+              "Aim a little above 400,000₽. There is no evidence that more value raises the 6h chance.",
+            )}
+          </li>
+          <li>
+            {t(
+              "Go for 6h rituals while you still have quests or hideout modules that need items.",
+            )}
+          </li>
+          <li>
+            {t(
+              "Use what you already own: pin those items, and let Auto Select buy the rest.",
+            )}
+          </li>
+          <li>
+            {t(
+              "Read any warnings before you buy, and check weapon combos against Hot Sacrifices or Recipes.",
+            )}
+          </li>
+        </ul>
+      ),
+    },
+  ];
 
-  // While searching, open every match so item lists are visible.
-  const accordionValue = term
-    ? visibleSections.flatMap((section) => section.entries.map((e) => e.id))
-    : openIds;
+  const visibleTiles = term
+    ? tiles.filter(
+        (tile) => matches(tile.title, term) || matches(tile.description, term),
+      )
+    : tiles;
+  const visibleEntries = term
+    ? entries.filter(
+        (entry) =>
+          matches(entry.question, term) ||
+          (entry.keywords !== undefined && matches(entry.keywords, term)),
+      )
+    : entries;
+  const showIncompatible = !term || incompatibleGroups.length > 0;
+  const show6h = !term || visible6hItems.length > 0;
+  const nothingFound =
+    term &&
+    visibleTiles.length === 0 &&
+    visibleEntries.length === 0 &&
+    !showIncompatible &&
+    !show6h;
+
+  // While searching, open every matching answer.
+  const accordionValue = term ? visibleEntries.map((e) => e.id) : openIds;
 
   const openFromHash = useCallback(() => {
-    const id = window.location.hash.slice(1);
-    if (!id) return;
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const id = ANCHOR_ALIASES[hash] ?? hash;
     setSearchTerm("");
     if (!id.startsWith("topic-")) {
       setOpenIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
     }
-    // Wait for the answer to render before scrolling to it.
+    // Wait for the target to render before scrolling to it.
     setTimeout(
       () => document.getElementById(id)?.scrollIntoView({ block: "start" }),
       50,
@@ -809,6 +663,16 @@ export default function FAQPage() {
       window.removeEventListener("hashchange", openFromHash);
     };
   }, [openFromHash]);
+
+  const topics = [
+    { id: "topic-ritual", title: t("How the circle works") },
+    { id: "topic-calculator", title: t("Using the calculator") },
+    { id: "topic-tools", title: t("Tools that help") },
+    { id: "topic-faq", title: t("General FAQ") },
+    { id: "topic-items", title: t("Missing and excluded items") },
+  ];
+
+  const sectionTitle = "text-lg font-semibold text-white sm:text-xl";
 
   return (
     <div className="min-h-screen bg-my_bg_image bg-cover bg-fixed bg-no-repeat px-3 pb-20 pt-4 text-white sm:px-4 sm:pt-6">
@@ -847,73 +711,223 @@ export default function FAQPage() {
           </div>
         </header>
 
-        {!term && <RitualLadder t={t} />}
-
-        <div className="mt-12 grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+        {!term && (
           <nav
             aria-label={t("FAQ topics")}
-            className="hidden lg:block"
+            className="-mx-1 mt-8 flex gap-1 overflow-x-auto pb-1 text-sm"
           >
-            <ul className="sticky top-20 space-y-1 text-sm">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#topic-${section.id}`}
-                    className="block rounded-md px-2 py-1.5 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+            {topics.map((topic) => (
+              <a
+                key={topic.id}
+                href={`#${topic.id}`}
+                className="shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-slate-300 transition-colors hover:border-amber-300/40 hover:text-amber-200"
+              >
+                {topic.title}
+              </a>
+            ))}
+          </nav>
+        )}
+
+        {!term && (
+          <section id="topic-ritual" className="scroll-mt-24">
+            <RitualLadder t={t} />
+            <ul className="mt-4 space-y-1 text-xs text-slate-500">
+              <li>
+                {t(
+                  "There is no evidence that going further above 400,000₽ raises the 25% chance.",
+                )}
+              </li>
+              <li>
+                {t(
+                  "A 6-hour ritual brings items for active quests and unfinished hideout modules, so it helps most while you still need items for them.",
+                )}
+              </li>
+              <li>
+                {t(
+                  "The tiers below 350,001₽ come from community testing. The official wiki documents the 350,001₽ and 400,000₽ steps.",
+                )}
+              </li>
+            </ul>
+          </section>
+        )}
+
+        {!term && (
+          <section
+            id="topic-calculator"
+            aria-labelledby="topic-calculator-title"
+            className="mt-14 scroll-mt-24"
+          >
+            <h2 id="topic-calculator-title" className={sectionTitle}>
+              {t("Using the calculator")}
+            </h2>
+            <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {steps.map((step, index) => (
+                <li
+                  key={index}
+                  className="relative rounded-lg border border-white/10 bg-black/20 p-4 pt-12 text-sm leading-relaxed text-slate-300"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute left-4 top-3 text-2xl font-semibold tabular-nums text-amber-300"
                   >
-                    {section.title}
-                  </a>
+                    {index + 1}
+                  </span>
+                  {step}
                 </li>
               ))}
-            </ul>
-          </nav>
+            </ol>
+          </section>
+        )}
 
-          <AccordionPrimitive.Root
-            type="multiple"
-            value={accordionValue}
-            onValueChange={(ids) => {
-              if (!term) setOpenIds(ids);
-            }}
-            className="min-w-0 space-y-10"
+        {visibleTiles.length > 0 && (
+          <section
+            id="topic-tools"
+            aria-labelledby="topic-tools-title"
+            className="mt-14 scroll-mt-24"
           >
-            {visibleSections.map((section) => (
-              <section
-                key={section.id}
-                id={`topic-${section.id}`}
-                aria-labelledby={`topic-${section.id}-title`}
-                className="scroll-mt-24"
-              >
-                <h2
-                  id={`topic-${section.id}-title`}
-                  className="border-b border-white/10 pb-3 text-lg font-semibold text-white"
-                >
-                  {section.title}
-                </h2>
-                {section.entries.map((entry) => (
-                  <FaqQuestion key={entry.id} entry={entry} />
-                ))}
-              </section>
-            ))}
+            <h2 id="topic-tools-title" className={sectionTitle}>
+              {t("Tools that help")}
+            </h2>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleTiles.map((tile) => {
+                const Icon = tile.icon;
+                const body = (
+                  <>
+                    <span className="flex items-center gap-2 font-semibold text-white">
+                      <Icon className="h-4 w-4 shrink-0 text-amber-300" />
+                      {tile.title}
+                    </span>
+                    <span className="mt-2 block text-sm leading-relaxed text-slate-400">
+                      {tile.description}
+                    </span>
+                  </>
+                );
+                const tileClass =
+                  "block h-full rounded-lg border border-white/10 bg-white/[0.03] p-4";
+                return (
+                  <li key={tile.id} id={tile.id} className="scroll-mt-24">
+                    {tile.href ? (
+                      <Link
+                        href={tile.href}
+                        className={cn(
+                          tileClass,
+                          "transition-colors hover:border-amber-300/40 hover:bg-white/[0.06]",
+                        )}
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      <div className={tileClass}>{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
-            {visibleSections.length === 0 && (
-              <div className="rounded-lg border border-dashed border-white/10 p-8 text-center text-sm text-slate-400">
-                <p>{t("Nothing matches \"{term}\".", { term: searchTerm.trim() })}</p>
-                <p className="mt-1">
-                  {t(
-                    "Try an item name or a word like timer, amulet or weapons.",
-                  )}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm("")}
-                  className="mt-4 rounded-md border border-white/10 px-3 py-1.5 text-slate-200 hover:bg-white/5"
+        {visibleEntries.length > 0 && (
+          <section
+            id="topic-faq"
+            aria-labelledby="topic-faq-title"
+            className="mt-14 scroll-mt-24"
+          >
+            <h2 id="topic-faq-title" className={sectionTitle}>
+              {t("General FAQ")}
+            </h2>
+            <AccordionPrimitive.Root
+              type="multiple"
+              value={accordionValue}
+              onValueChange={(ids) => {
+                if (!term) setOpenIds(ids);
+              }}
+              className="mt-3 border-t border-white/10"
+            >
+              {visibleEntries.map((entry) => (
+                <FaqQuestion key={entry.id} entry={entry} />
+              ))}
+            </AccordionPrimitive.Root>
+          </section>
+        )}
+
+        {(showIncompatible || show6h) && (
+          <section
+            id="topic-items"
+            aria-labelledby="topic-items-title"
+            className="mt-14 scroll-mt-24"
+          >
+            <h2 id="topic-items-title" className={sectionTitle}>
+              {t("Missing and excluded items")}
+            </h2>
+            <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              {showIncompatible && (
+                <div
+                  id="incompatible"
+                  className="scroll-mt-24 rounded-lg border border-red-400/20 bg-red-400/[0.04] p-4 sm:p-5"
                 >
-                  {t("Clear search")}
-                </button>
-              </div>
-            )}
-          </AccordionPrimitive.Root>
-        </div>
+                  <h3 className="flex items-center gap-2 font-semibold text-red-200">
+                    <Ban className="h-4 w-4" />
+                    {t("Incompatible Items")}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-400">
+                    {t(
+                      "The calculator leaves these {count} items out of search and Auto Select. Most are items the circle won't accept as a normal sacrifice.",
+                      { count: incompatibleItems.length },
+                    )}{" "}
+                    {t(
+                      "A few still work in a special recipe, such as Labrys research notes. Check the Recipes page before you sell one.",
+                    )}
+                  </p>
+                  <div className="mt-4 max-h-[26rem] space-y-4 overflow-y-auto pr-1">
+                    {incompatibleGroups.map((group) => (
+                      <div key={group.title}>
+                        <h4 className="mb-2 text-xs font-semibold text-slate-300">
+                          {t(group.title)}
+                        </h4>
+                        <ItemChips items={group.items} tone="red" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {show6h && (
+                <div
+                  id="6h-exclusions"
+                  className="h-fit scroll-mt-24 rounded-lg border border-sky-400/20 bg-sky-400/[0.04] p-4 sm:p-5"
+                >
+                  <h3 className="flex items-center gap-2 font-semibold text-sky-200">
+                    <Clock className="h-4 w-4" />
+                    {t("6h Exclusions")}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-400">
+                    {t(
+                      "You can sacrifice these items, but they never come back as a 6-hour reward. You can still get them from 14-hour rituals.",
+                    )}
+                  </p>
+                  <div className="mt-4">
+                    <ItemChips items={visible6hItems} tone="sky" />
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {nothingFound && (
+          <div className="mt-10 rounded-lg border border-dashed border-white/10 p-8 text-center text-sm text-slate-400">
+            <p>{t("Nothing matches \"{term}\".", { term: searchTerm.trim() })}</p>
+            <p className="mt-1">
+              {t("Try an item name or a word like timer, amulet or weapons.")}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="mt-4 rounded-md border border-white/10 px-3 py-1.5 text-slate-200 hover:bg-white/5"
+            >
+              {t("Clear search")}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
