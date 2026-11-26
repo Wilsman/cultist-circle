@@ -378,7 +378,7 @@ export default function FAQPage() {
               </p>
               <p>
                 {t(
-                  "There is no evidence that going further above 400,000₽ raises the 25% chance, so extra value only costs you more.",
+                  "There is no evidence that going further above 400,000₽ raises the 25% chance.",
                 )}
               </p>
               <p>
@@ -403,7 +403,9 @@ export default function FAQPage() {
               <p>
                 {t(
                   "The calculator takes base values from tarkov.dev. You can compare every item on the Base Values page.",
-                )}{" "}
+                )}
+              </p>
+              <p>
                 <Link href="/base-values" className={linkClass}>
                   {t("Base Values")}
                 </Link>
@@ -424,7 +426,7 @@ export default function FAQPage() {
               </p>
               <p>
                 {t(
-                  "In the calculator, open the bonus socket next to the sacrifice slots, choose the Sacred Amulet and set your Hideout Management level. The totals then include the bonus.",
+                  "In the calculator, open the bonus socket next to the sacrifice slots, choose the Sacred Amulet and set your Hideout Management level under Hideout. The totals then include the bonus.",
                 )}
               </p>
             </>
@@ -444,7 +446,9 @@ export default function FAQPage() {
               <p>
                 {t(
                   "The Recipes page lists the known ones. You can mark the ones you've done, report whether a recipe worked, and submit a new one for review.",
-                )}{" "}
+                )}
+              </p>
+              <p>
                 <Link href="/recipes" className={linkClass}>
                   {t("Recipes")}
                 </Link>
@@ -523,7 +527,7 @@ export default function FAQPage() {
               </p>
               <p>
                 {t(
-                  "Paid a different price? Type it into the price field on that slot. Auto Select then leaves that item where it is.",
+                  "Paid a different price? Type it into the price field on that slot, and the cost totals use your price.",
                 )}
               </p>
             </>
@@ -586,30 +590,32 @@ export default function FAQPage() {
               <li>
                 <Link href="/base-values" className={linkClass}>
                   {t("Base Values")}
-                </Link>{" "}
-                {t("lists every item's base value next to its price.")}
+                </Link>
+                <span className="block">
+                  {t("Every item's base value next to its price.")}
+                </span>
               </li>
               <li>
                 <Link href="/tracker" className={linkClass}>
                   {t("Ritual Tracker")}
-                </Link>{" "}
-                {t(
-                  "counts down your rituals and records what came back, in this browser.",
-                )}
+                </Link>
+                <span className="block">
+                  {t("Counts down your rituals and records what came back, in this browser.")}
+                </span>
               </li>
               {ENABLE_STASH_SCAN && (
                 <li>
                   <Link href="/scan" className={linkClass}>
                     {t("Stash Scan")}
-                  </Link>{" "}
-                  {t(
-                    "reads a screenshot of your stash so Auto Select can use items you already own.",
-                  )}
+                  </Link>
+                  <span className="block">
+                    {t("Reads a screenshot of your stash so Auto Select can use items you already own.")}
+                  </span>
                 </li>
               )}
               <li>
                 {t(
-                  "Share copies a link to your current sacrifice for a friend.",
+                  "Share copies a code or an image card of your sacrifice. A friend can load the code with Load from Clipboard.",
                 )}
               </li>
             </ul>
@@ -624,7 +630,7 @@ export default function FAQPage() {
         {
           id: "categories",
           question: t("Why doesn't Auto Select use some categories?"),
-          keywords: "excluded categories settings hidden search",
+          keywords: "excluded categories settings hidden search missing base value zero",
           answer: (
             <>
               <p>
@@ -637,12 +643,17 @@ export default function FAQPage() {
                   "By default it skips ammo, ammo containers, armour, armour plates, armoured equipment, chest rigs, keys, medical items, repair kits and weapons. To skip single items, use Settings > Excluded Items.",
                 )}
               </p>
+              <p>
+                {t(
+                  "Search also leaves out items with no base value, because they add nothing to the circle's total.",
+                )}
+              </p>
             </>
           ),
         },
         {
           id: "weapons-hidden",
-          question: t("Why are weapons hidden by default?"),
+          question: t("Why doesn't Auto Select use weapons?"),
           keywords: "weapon gun auto select",
           answer: (
             <>
@@ -732,7 +743,7 @@ export default function FAQPage() {
             <ul className="list-disc space-y-1.5 pl-6">
               <li>
                 {t(
-                  "Aim a little above 400,000₽, not far above it. Extra value doesn't raise the 6h chance.",
+                  "Aim a little above 400,000₽. There is no evidence that more value raises the 6h chance.",
                 )}
               </li>
               <li>
@@ -813,7 +824,7 @@ export default function FAQPage() {
               )}
             </p>
           </div>
-          <div className="relative w-full lg:w-80">
+          <div className="relative w-full lg:w-96">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               type="text"
