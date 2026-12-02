@@ -16,6 +16,7 @@ import { RitualReminderWatcher } from "@/components/ritual-tracker/ritual-remind
 import { ItemLookupCommand } from "@/components/item-lookup-command";
 import { getConsentModeBootstrapScript } from "@/lib/cookie-consent";
 import { HalloweenCursor } from "@/components/halloween-cursor";
+import { HOME_SEO, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const ADSENSE_SCRIPT_SRC =
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4028411901202065";
@@ -34,51 +35,25 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   return {
     // Base URL ensures relative URLs (canonical, images) resolve correctly
-    metadataBase: new URL("https://cultistcircle.com"),
+    metadataBase: new URL(SITE_URL),
     title: {
-      default: "Cultist Circle Calculator | Optimize Your EFT Sacrifices",
-      template: "%s | Cultist Circle",
+      default: HOME_SEO.title,
+      template: `%s | ${SITE_NAME}`,
     },
-    description:
-      "Maximize your Escape from Tarkov Cultist Circle rewards with our advanced calculator. Find optimal item combinations for 6h, 12h, and 14h sacrifices.",
-    keywords: [
-      "Escape from Tarkov",
-      "Tarkov",
-      "Cultist Circle",
-      "Calculator",
-      "EFT",
-      "Ritual",
-      "Base Value",
-      "Items",
-    ],
-    alternates: {
-      canonical: "/",
-    },
+    description: HOME_SEO.description,
+    applicationName: SITE_NAME,
+    // No canonical, og:url or share text here: children would inherit them
+    // and point at the home page. Each page sets its own via pageMetadata().
+    // Share images come from the opengraph-image.tsx files.
     openGraph: {
       type: "website",
       locale: "en_US",
-      title: "Cultist Circle Calculator | Optimize Your EFT Sacrifices",
-      description:
-        "Maximize your Escape from Tarkov Cultist Circle rewards with our advanced calculator. Find optimal item combinations for 6h, 12h, and 14h sacrifices.",
-      siteName: "Cultist Circle Calculator",
-      url: "/",
-      images: [
-        {
-          // Serve from same domain to avoid third-party fetch issues
-          url: "/images/og2.png",
-          width: 1200,
-          height: 630,
-          alt: "Cultist Circle Calculator preview",
-        },
-      ],
+      siteName: SITE_NAME,
     },
     twitter: {
       card: "summary_large_image",
-      title: "Cultist Circle Calculator | Optimize Your EFT Sacrifices",
-      description: "Get the best Cultist Circle rewards in Escape from Tarkov.",
       creator: "@wilsman77",
       site: "@wilsman77",
-      images: ["/images/og2.png"],
     },
     robots: {
       index: true,
@@ -91,10 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
         "max-video-preview": -1,
       },
     },
-    icons: {
-      icon: "/images/Cultist-Calulator.webp",
-      apple: "/images/Cultist-Calulator.webp",
-    },
+    // Icons come from app/favicon.ico, app/icon.svg and app/apple-icon.png.
     manifest: "/manifest.json",
   };
 }
