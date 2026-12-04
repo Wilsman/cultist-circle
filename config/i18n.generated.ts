@@ -1327,7 +1327,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Komunitou ověřené kombinace, které levně dosáhnou cíle. Vyber jednu na stránce kalkulačky a zaplní tvé sloty.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Konkrétní předměty, které vždy dají pevnou odměnu s časovačem 6, 66 nebo 666 minut. Většina funguje jednou na profil.",
     "Why doesn't Auto Select pick some items?": "Proč Auto výběr některé předměty nevybere?",
-    "Tools that help": "Užitečné nástroje"
+    "Tools that help": "Užitečné nástroje",
+    "League rank change in": "Změna ligové hodnosti za",
+    "Season 1 ends in": "Sezóna 1 končí za"
   },
   "de": {
     "· no time recorded": "· keine Zeit erfasst",
@@ -2627,7 +2629,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Von der Community getestete Kombos, die ein Ziel günstig erreichen. Wähle eine auf der Rechner-Seite, um deine Plätze zu füllen.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Genaue Gegenstände, die mit einem 6-, 66- oder 666-Minuten-Timer immer eine feste Belohnung geben. Die meisten funktionieren einmal pro Profil.",
     "Why doesn't Auto Select pick some items?": "Warum wählt die Auto-Auswahl manche Gegenstände nicht?",
-    "Tools that help": "Hilfreiche Werkzeuge"
+    "Tools that help": "Hilfreiche Werkzeuge",
+    "League rank change in": "Liga-Rangwechsel in",
+    "Season 1 ends in": "Season 1 endet in"
   },
   "en": {
     "FiR": "FiR",
@@ -2635,7 +2639,9 @@ export const GENERATED_MESSAGES = {
     "PVP ONLY": "PVP ONLY",
     "This recipe is available in PvP mode only.": "This recipe is available in PvP mode only.",
     "{count} random items from this pool": "{count} random items from this pool",
-    "Duplicates possible": "Duplicates possible"
+    "Duplicates possible": "Duplicates possible",
+    "League rank change in": "League rank change in",
+    "Season 1 ends in": "Season 1 ends in"
   },
   "es": {
     "· no time recorded": "· sin hora registrada",
@@ -3964,7 +3970,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Combinaciones probadas por la comunidad que alcanzan un objetivo a bajo coste. Elige una en la página de la calculadora para llenar tus espacios.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Objetos exactos que siempre dan una recompensa fija con un temporizador de 6, 66 o 666 minutos. La mayoría funcionan una vez por perfil.",
     "Why doesn't Auto Select pick some items?": "¿Por qué la selección automática no elige algunos objetos?",
-    "Tools that help": "Herramientas que ayudan"
+    "Tools that help": "Herramientas que ayudan",
+    "League rank change in": "Cambio de rango de liga en",
+    "Season 1 ends in": "La Temporada 1 termina en"
   },
   "fr": {
     "· no time recorded": "· aucune heure enregistrée",
@@ -5263,7 +5271,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Des combinaisons testées par la communauté qui atteignent un objectif à moindre coût. Choisissez-en une sur la page du calculateur pour remplir vos emplacements.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Des objets précis qui donnent toujours une récompense fixe avec un minuteur de 6, 66 ou 666 minutes. La plupart ne fonctionnent qu'une fois par profil.",
     "Why doesn't Auto Select pick some items?": "Pourquoi la sélection automatique ne choisit-elle pas certains objets ?",
-    "Tools that help": "Outils utiles"
+    "Tools that help": "Outils utiles",
+    "League rank change in": "Changement de rang de ligue dans",
+    "Season 1 ends in": "La Saison 1 se termine dans"
   },
   "hu": {
     "· no time recorded": "· nincs rögzített idő",
@@ -6592,7 +6602,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "A közösség által tesztelt kombók, amelyek olcsón elérik a célt. Válassz egyet a kalkulátor oldalán, hogy feltöltsd a helyeidet.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Pontos tárgyak, amelyek 6, 66 vagy 666 perces időzítővel mindig fix jutalmat adnak. A legtöbb profilonként egyszer működik.",
     "Why doesn't Auto Select pick some items?": "Miért nem választ ki az Auto választás néhány tárgyat?",
-    "Tools that help": "Hasznos eszközök"
+    "Tools that help": "Hasznos eszközök",
+    "League rank change in": "Ligarang-váltás:",
+    "Season 1 ends in": "Az 1. szezon vége:"
   },
   "it": {
     "· no time recorded": "· nessun orario registrato",
@@ -7921,7 +7933,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Combinazioni testate dalla community che raggiungono un obiettivo a basso costo. Scegline una nella pagina del calcolatore per riempire i tuoi slot.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Oggetti precisi che danno sempre una ricompensa fissa con un timer di 6, 66 o 666 minuti. La maggior parte funziona una volta per profilo.",
     "Why doesn't Auto Select pick some items?": "Perché la selezione automatica non sceglie alcuni oggetti?",
-    "Tools that help": "Strumenti utili"
+    "Tools that help": "Strumenti utili",
+    "League rank change in": "Cambio grado lega tra",
+    "Season 1 ends in": "La Stagione 1 termina tra"
   },
   "ja": {
     "· no time recorded": "· 時間未記録",
@@ -9252,7 +9266,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "コミュニティで検証済みの、目標に安く届く組み合わせです。計算機ページで1つ選ぶとスロットが埋まります。",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "6分、66分、666分のタイマーで必ず決まった報酬が得られる特定のアイテムです。ほとんどはプロフィールごとに1回だけ有効です。",
     "Why doesn't Auto Select pick some items?": "自動選択が一部のアイテムを選ばないのはなぜですか？",
-    "Tools that help": "便利な機能"
+    "Tools that help": "便利な機能",
+    "League rank change in": "リーグランク変更まで",
+    "Season 1 ends in": "シーズン1終了まで"
   },
   "ko": {
     "· no time recorded": "· 기록된 시간 없음",
@@ -10580,7 +10596,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "커뮤니티에서 검증한, 목표에 저렴하게 도달하는 조합입니다. 계산기 페이지에서 하나를 골라 슬롯을 채우세요.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "6분, 66분, 666분 타이머에서 항상 정해진 보상을 주는 특정 아이템입니다. 대부분 프로필당 한 번만 작동합니다.",
     "Why doesn't Auto Select pick some items?": "자동 선택이 일부 아이템을 고르지 않는 이유는 무엇인가요?",
-    "Tools that help": "도움이 되는 도구"
+    "Tools that help": "도움이 되는 도구",
+    "League rank change in": "리그 등급 변경까지",
+    "Season 1 ends in": "시즌 1 종료까지"
   },
   "pl": {
     "· no time recorded": "· brak zapisanej godziny",
@@ -11889,7 +11907,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Sprawdzone przez społeczność kombinacje, które tanio osiągają cel. Wybierz jedną na stronie kalkulatora, aby wypełnić swoje sloty.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Konkretne przedmioty, które zawsze dają stałą nagrodę przy timerze 6, 66 lub 666 minut. Większość działa raz na profil.",
     "Why doesn't Auto Select pick some items?": "Dlaczego Auto wybór nie wybiera niektórych przedmiotów?",
-    "Tools that help": "Przydatne narzędzia"
+    "Tools that help": "Przydatne narzędzia",
+    "League rank change in": "Zmiana rangi ligowej za",
+    "Season 1 ends in": "Sezon 1 kończy się za"
   },
   "pt": {
     "· no time recorded": "· sem horário registado",
@@ -13221,7 +13241,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Combinações testadas pela comunidade que atingem um objetivo gastando pouco. Escolha uma na página da calculadora para preencher seus espaços.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Itens exatos que sempre dão uma recompensa fixa com um timer de 6, 66 ou 666 minutos. A maioria funciona uma vez por perfil.",
     "Why doesn't Auto Select pick some items?": "Por que a Seleção automática não escolhe alguns itens?",
-    "Tools that help": "Ferramentas que ajudam"
+    "Tools that help": "Ferramentas que ajudam",
+    "League rank change in": "Mudança de rank da liga em",
+    "Season 1 ends in": "A Temporada 1 termina em"
   },
   "ro": {
     "· no time recorded": "· fără oră înregistrată",
@@ -14550,7 +14572,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Combinații testate de comunitate care ating ieftin o țintă. Alege una pe pagina calculatorului ca să-ți umpli sloturile.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Obiecte exacte care dau mereu o recompensă fixă cu un timer de 6, 66 sau 666 de minute. Majoritatea funcționează o dată pe profil.",
     "Why doesn't Auto Select pick some items?": "De ce Selectarea automată nu alege unele obiecte?",
-    "Tools that help": "Instrumente utile"
+    "Tools that help": "Instrumente utile",
+    "League rank change in": "Schimbarea rangului de ligă în",
+    "Season 1 ends in": "Sezonul 1 se încheie în"
   },
   "ru": {
     "· no time recorded": "· время не записано",
@@ -15855,7 +15879,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Проверенные сообществом комбинации, которые дёшево достигают цели. Выберите одну на странице калькулятора, чтобы заполнить слоты.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Точные предметы, которые всегда дают фиксированную награду с таймером 6, 66 или 666 минут. Большинство работает один раз на профиль.",
     "Why doesn't Auto Select pick some items?": "Почему Авто-выбор не берёт некоторые предметы?",
-    "Tools that help": "Полезные инструменты"
+    "Tools that help": "Полезные инструменты",
+    "League rank change in": "Смена ранга лиги через",
+    "Season 1 ends in": "Сезон 1 закончится через"
   },
   "sk": {
     "· no time recorded": "· čas nezaznamenaný",
@@ -17182,7 +17208,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Komunitou overené kombinácie, ktoré lacno dosiahnu cieľ. Vyber jednu na stránke kalkulačky a zaplní tvoje sloty.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "Konkrétne predmety, ktoré vždy dajú pevnú odmenu s časovačom 6, 66 alebo 666 minút. Väčšina funguje raz na profil.",
     "Why doesn't Auto Select pick some items?": "Prečo Auto výber niektoré predmety nevyberie?",
-    "Tools that help": "Užitočné nástroje"
+    "Tools that help": "Užitočné nástroje",
+    "League rank change in": "Zmena ligovej hodnosti o",
+    "Season 1 ends in": "Sezóna 1 končí o"
   },
   "tr": {
     "· no time recorded": "· kayıtlı zaman yok",
@@ -18509,7 +18537,9 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "Bir hedefe ucuza ulaşan, topluluk tarafından test edilmiş kombinasyonlar. Slotlarını doldurmak için hesaplayıcı sayfasında birini seç.",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "6, 66 veya 666 dakikalık zamanlayıcıda her zaman sabit bir ödül veren belirli eşyalar. Çoğu profil başına bir kez çalışır.",
     "Why doesn't Auto Select pick some items?": "Otomatik Seçim neden bazı eşyaları seçmiyor?",
-    "Tools that help": "Yardımcı araçlar"
+    "Tools that help": "Yardımcı araçlar",
+    "League rank change in": "Lig rütbesi değişimine",
+    "Season 1 ends in": "Sezon 1 bitimine"
   },
   "zh": {
     "· no time recorded": "· 未记录时间",
@@ -19837,6 +19867,8 @@ export const GENERATED_MESSAGES = {
     "Community-tested combos that reach a target cheaply. Choose one on the calculator page to fill your slots.": "经社区测试、能以低成本达到目标的组合。在计算器页面选择一个即可填满槽位。",
     "Exact items that always give a set reward on a 6, 66 or 666 minute timer. Most work once per profile.": "在 6、66 或 666 分钟计时下总能获得固定奖励的特定物品。大多数每个档案只能生效一次。",
     "Why doesn't Auto Select pick some items?": "为什么自动选择不会选某些物品？",
-    "Tools that help": "实用工具"
+    "Tools that help": "实用工具",
+    "League rank change in": "联赛段位变更倒计时",
+    "Season 1 ends in": "第一赛季结束倒计时"
   }
 } as const;

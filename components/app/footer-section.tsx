@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { EventCountdowns } from "@/components/app/event-countdowns";
 import type { GitHubContributor } from "@/lib/github-contributors";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/language-context";
@@ -211,6 +212,7 @@ export function FooterSection({
               <FooterLink key={link.href} {...link} />
             ))}
           </div>
+          <EventCountdowns />
           <div className="flex items-center gap-4">
             <Link href="/recipes" className={footerLinkClass}>
               {t("Submit a recipe")}
@@ -281,6 +283,8 @@ export function FooterSection({
           <p className="mt-3 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
             {t("Fan-made tool - Not affiliated with Battlestate Games")}
           </p>
+
+          <EventCountdowns className="mt-3" />
 
           <nav
             aria-label={t("Useful links")}
