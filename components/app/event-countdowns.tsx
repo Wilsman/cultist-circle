@@ -8,6 +8,9 @@ import { useLanguage } from "@/contexts/language-context";
 // Same anchor as the EFT Boss footer.
 const RANK_CHANGE_ANCHOR_MS = Date.UTC(2026, 9, 4, 21, 0, 0);
 const RANK_CHANGE_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
+// Hidden between seasons (Season 1 ended 7 Dec 2026). Set back to true
+// once Season 2 starts, and re-check the anchor.
+const SHOW_RANK_CHANGE = false;
 
 // Season 1 ends 7 December 2026, 15:00 MSK. Hidden once it has passed.
 const SEASON_END_MS = Date.UTC(2026, 11, 7, 12, 0, 0);
@@ -80,20 +83,26 @@ export function EventCountdowns({ className = "" }: { className?: string }) {
 
   const seasonActive = now < SEASON_END_MS;
 
+  if (!SHOW_RANK_CHANGE && !seasonActive) return null;
+
   return (
     <div
       className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-slate-400 ${className}`}
     >
-      <Countdown
-        label={t("League rank change in")}
-        now={now}
-        target={nextRankChange(now)}
-      />
+      {SHOW_RANK_CHANGE && (
+        <Countdown
+          label={t("League rank change in")}
+          now={now}
+          target={nextRankChange(now)}
+        />
+      )}
       {seasonActive && (
         <>
-          <span className="select-none text-slate-700" aria-hidden>
-            |
-          </span>
+          {SHOW_RANK_CHANGE && (
+            <span className="select-none text-slate-700" aria-hidden>
+              |
+            </span>
+          )}
           <Countdown
             label={t("Season 1 ends in")}
             now={now}
