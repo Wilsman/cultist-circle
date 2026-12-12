@@ -6,10 +6,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
-  // The lab login cookie only reaches the Worker from a cultistcircle.com
-  // address. Everything else keeps using the workers.dev one.
-  "routes": [{ "pattern": "api.cultistcircle.com", "custom_domain": true }],
   "vars": {
+    // The lab login cookie needs a cultistcircle.com address. ../api passes
+    // that one on to this Worker. Everything else uses workers.dev.
     "AUTH_ORIGIN": "https://api.cultistcircle.com",
     // CultistBot. The client id is public.
     "DISCORD_CLIENT_ID": "1211115429569761390",

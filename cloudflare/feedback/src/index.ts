@@ -361,7 +361,7 @@ async function handleRecipeFeedback(
   }
 
   const rateLimit = await env.FEEDBACK_RATE_LIMITER.limit({
-    key: `recipe:${getRateLimitKey(request)}`,
+    key: `recipe:${getRateLimitKey(request, env)}`,
   });
   if (!rateLimit.success) {
     return jsonResponse(
@@ -662,7 +662,7 @@ async function handleBaseValueLab(
   }
 
   const rateLimit = await env.FEEDBACK_RATE_LIMITER.limit({
-    key: `bvl:${getRateLimitKey(request)}`,
+    key: `bvl:${getRateLimitKey(request, env)}`,
   });
   if (!rateLimit.success) {
     return jsonResponse(
@@ -1055,7 +1055,7 @@ export async function handleRequest(
   }
 
   const rateLimit = await env.FEEDBACK_RATE_LIMITER.limit({
-    key: getRateLimitKey(request),
+    key: getRateLimitKey(request, env),
   });
   if (!rateLimit.success) {
     return jsonResponse(

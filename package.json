@@ -27,6 +27,7 @@
     "feedback:types": "wrangler types cloudflare/feedback/worker-configuration.d.ts --config cloudflare/feedback/wrangler.jsonc",
     "feedback:types:check": "wrangler types cloudflare/feedback/worker-configuration.d.ts --config cloudflare/feedback/wrangler.jsonc --check",
     "feedback:deploy:dry": "wrangler deploy --config cloudflare/feedback/wrangler.jsonc --dry-run",
+    "api:deploy": "wrangler deploy --config cloudflare/api/wrangler.jsonc --profile cultistcircle",
     "feedback:deploy": "wrangler deploy --config cloudflare/feedback/wrangler.jsonc",
     "benchmark:tarkov-api": "bun scripts/benchmark-tarkov-api.mjs",
     "add-recipe": "bun tools/add-recipe.ts",

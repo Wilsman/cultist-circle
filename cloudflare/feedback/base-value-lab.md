@@ -29,6 +29,11 @@ before. Everyone else makes no request, except on the Test page.
 
 - The cookie needs a cultistcircle.com address, so the lab talks to
   `api.cultistcircle.com`. Everything else still uses the workers.dev address.
+- The domain is in a different Cloudflare account, so a small Worker there
+  (`cloudflare/api`) passes the lab's requests on to this one. Deploy it with
+  `bun run api:deploy`, after `bunx wrangler auth create cultistcircle` once with
+  that account's login. Both Workers share a random `FORWARDER_KEY` secret, so
+  the rate limit still counts each visitor.
 - These redirects must be set under OAuth2 on the Discord application:
   `https://api.cultistcircle.com/auth/discord/callback` and
   `http://localhost:3000/auth/discord/callback`.
@@ -45,9 +50,9 @@ and clear `discord_id` and `contributor` on their rows in `base_value_tests`.
 The site must come last: it needs the new address and login.
 
 1. `bunx wrangler d1 migrations apply cultist-circle-feedback --remote --config cloudflare/feedback/wrangler.jsonc`
-2. `bun run feedback:deploy` straight after, which also creates
-   `api.cultistcircle.com`. Until the site is deployed, only testers with a code
-   can send tests.
+2. `bun run feedback:deploy` straight after, and `bun run api:deploy` if
+   `cloudflare/api` changed. Until the site is deployed, only testers with a
+   code can send tests.
 3. Check that `https://api.cultistcircle.com/auth/me` answers.
 4. Deploy the site.
 

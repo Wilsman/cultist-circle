@@ -37,7 +37,21 @@ export function getAllowedOrigin(request: Request) {
   return origin && ALLOWED_ORIGINS.has(origin) ? origin : null;
 }
 
-export function getRateLimitKey(request: Request) {
+/**
+ * The visitor's address. Requests from api.cultistcircle.com all come from
+ * Cloudflare, so its Worker sends the real one along with a shared key, set
+ * with `wrangler secret put FORWARDER_KEY`.
+ */
+export function getRateLimitKey(
+  request: Request,
+  env: Partial<Env> & { FORWARDER_KEY?: string },
+) {
+  if (
+    env.FORWARDER_KEY &&
+    request.headers.get("x-forwarder-key") === env.FORWARDER_KEY
+  ) {
+    return request.headers.get("x-visitor-ip") || "unknown-client";
+  }
   return (
     request.headers.get("cf-connecting-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??

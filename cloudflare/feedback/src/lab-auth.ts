@@ -220,7 +220,7 @@ async function finishLogin(request: Request, env: Env): Promise<Response> {
       params.get("error") === "access_denied" ? "cancelled" : "failed",
     );
   const rateLimit = await env.FEEDBACK_RATE_LIMITER.limit({
-    key: `login:${getRateLimitKey(request)}`,
+    key: `login:${getRateLimitKey(request, env)}`,
   });
   if (!rateLimit.success) return done("failed");
 
