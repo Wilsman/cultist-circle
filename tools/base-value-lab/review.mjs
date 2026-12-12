@@ -1,6 +1,8 @@
 #!/usr/bin/env bun
 /**
- * Review page for Base Value Lab tests sent by the public (local only).
+ * Review page for Base Value Lab tests sent by the public (local only). The
+ * site's /base-value-lab/review does the same for chosen testers. Only this one
+ * can also trust someone, or reject everything they sent.
  *
  * Reads the waiting tests through YOUR wrangler login, works out what each
  * one would change and serves a page on 127.0.0.1 with Approve and Reject.
@@ -189,9 +191,11 @@ function trust(discordId) {
 
 /** Returns how many tests changed, or null for a bad request. */
 function decide({ action, id, discordId }) {
+  const now = sqlValue(new Date().toISOString());
   if ((action === "approve" || action === "reject") && UUID.test(id ?? "")) {
     return query(
-      `UPDATE base_value_tests SET status = '${action === "approve" ? "approved" : "rejected"}'
+      `UPDATE base_value_tests SET status = '${action === "approve" ? "approved" : "rejected"}',
+         reviewed_by = NULL, reviewed_at = ${now}
        WHERE id = ${sqlValue(id)} AND status = 'pending' RETURNING id`,
     ).length;
   }
@@ -202,7 +206,8 @@ function decide({ action, id, discordId }) {
   }
   if (action === "reject-person") {
     return query(
-      `UPDATE base_value_tests SET status = 'rejected'
+      `UPDATE base_value_tests SET status = 'rejected',
+         reviewed_by = NULL, reviewed_at = ${now}
        WHERE discord_id = ${sqlValue(discordId)} AND status != 'rejected' RETURNING id`,
     ).length;
   }

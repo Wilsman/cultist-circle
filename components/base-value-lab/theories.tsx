@@ -12,7 +12,7 @@ import {
 import { evidence, testRange } from "@/lib/base-value-evidence";
 import { fillerTotal, type Range } from "@/lib/base-value-lab";
 import { gunVersion } from "@/lib/base-value-site";
-import { ItemPicture } from "./item-picture";
+import { ItemPicture, subjectPicture } from "./item-picture";
 import type { SharedTest } from "./lab-data";
 import { Glyph, mult, span } from "./labels";
 
@@ -88,12 +88,7 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
       ),
     [theories.rows],
   );
-  // A custom build only has the bare gun's picture, so borrow the default's.
-  const pictureId = (row: TheoryRow) =>
-    (row.subject.build &&
-      rows.find((r) => tagOf(r) === "Default" && nameOf(r) === nameOf(row))
-        ?.subject.itemId) ||
-    row.subject.itemId;
+  const subjects = rows.map((row) => row.subject);
   const filters = [
     { label: "All", rows },
     ...[...new Set(rows.map(tagOf))].map((tag) => ({
@@ -174,7 +169,7 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
                 <span className="col-span-full flex items-center gap-2 lg:col-span-1">
                   <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-90" />
                   <ItemPicture
-                    itemId={pictureId(row)}
+                    itemId={subjectPicture(subject, subjects)}
                     className="mr-1 h-12 w-24 shrink-0 sm:w-28"
                   />
                   <span className="min-w-0">

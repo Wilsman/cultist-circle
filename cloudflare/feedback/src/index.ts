@@ -4,10 +4,12 @@ import {
   getAllowedOrigin,
   getRateLimitKey,
   jsonResponse,
+  readBoundedBody,
   sha256Hex,
   type JsonRecord,
 } from "./http";
 import { getLabUser, handleLabAuth } from "./lab-auth";
+import { handleLabReview } from "./lab-review";
 
 const FEEDBACK_PATH = "/api/submit-feedback";
 const BASE_VALUE_LAB_PATH = "/api/base-value-lab";
@@ -24,7 +26,6 @@ const PUBLIC_ENDPOINTS_PATH = "/api/endpoints";
 // The public endpoint shares one cached vote read per colo, whatever the query.
 const PUBLIC_RECIPES_CACHE_KEY = "https://cache.internal/public-recipe-votes";
 const PUBLIC_RECIPES_CACHE_SECONDS = 60;
-const MAX_BODY_BYTES = 8 * 1024;
 const RATE_LIMIT_SECONDS = 60;
 const FEEDBACK_TYPES = ["Issue", "Feature", "Suggestion", "Recipe"] as const;
 const RECIPE_VOTES = ["worked", "didnt_work"] as const;
@@ -90,44 +91,6 @@ type RecipeStatsRow = {
   last_didnt_work_pve_at: string | null;
   last_didnt_work_season_at: string | null;
 };
-
-async function readBoundedBody(request: Request): Promise<string | null> {
-  const contentLength = request.headers.get("content-length");
-  if (contentLength && Number(contentLength) > MAX_BODY_BYTES) {
-    return null;
-  }
-
-  if (!request.body) {
-    return "";
-  }
-
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder();
-  let body = "";
-  let bytesRead = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) {
-        break;
-      }
-
-      bytesRead += value.byteLength;
-      if (bytesRead > MAX_BODY_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-
-      body += decoder.decode(value, { stream: true });
-    }
-
-    body += decoder.decode();
-    return body;
-  } finally {
-    reader.releaseLock();
-  }
-}
 
 function parseFeedbackPayload(value: unknown): FeedbackPayload | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -1011,6 +974,13 @@ export async function handleRequest(
     return handleRecipeFeedback(request, env);
   }
   if (url.pathname === BASE_VALUE_LAB_PATH) {
+    // A query, not a path of its own, so ../api already passes it on.
+    if (
+      url.searchParams.get("view") === "review" &&
+      request.method !== "OPTIONS"
+    ) {
+      return handleLabReview(request, env);
+    }
     return handleBaseValueLab(request, env);
   }
   const authResponse = await handleLabAuth(request, env);

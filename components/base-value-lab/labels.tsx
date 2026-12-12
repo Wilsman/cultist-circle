@@ -2,6 +2,13 @@
 
 import type { Range } from "@/lib/base-value-lab";
 import type { GunVersionTone } from "@/lib/base-value-site";
+import type { GameMode } from "@/lib/game-mode";
+
+export const MODE_LABELS: Record<GameMode, string> = {
+  pvp: "PvP",
+  pve: "PvE",
+  season: "PvP Season",
+};
 
 export const mult = (n: number) =>
   n === Infinity ? "∞" : `${n.toFixed(n >= 10 ? 0 : 1)}×`;

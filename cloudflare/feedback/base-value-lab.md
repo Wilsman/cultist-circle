@@ -58,6 +58,17 @@ The site must come last: it needs the new address and login.
 
 ## Review
 
+Reviewers use `/base-value-lab/review`. Its link only shows for them, and the
+Worker checks every request (`GET` and `POST /api/base-value-lab?view=review`).
+
+- Only a trusted tester with `can_review` set can review.
+- Nobody can decide or undo their own test.
+- Each decision keeps who made it and when. Any reviewer can undo it, which puts
+  the test back in the queue.
+
+The owner can also review on this PC. Only this one can trust someone or reject
+everything they sent:
+
 ```powershell
 bun run lab:review             # live queue
 bun run lab:review -- --local  # local D1, to try it
@@ -69,26 +80,33 @@ conflict, help settle a conflict, narrow the range or change nothing. Agreeing
 with the results is not proof, and disagreeing is not a reason to reject. Tests
 that match someone else's report are listed first.
 
-Item values are checked against the local lab's cache. Run `bun run lab` once to
-make or refresh it.
+Both check the item values that came with a test. The site uses current item
+data. The local one uses the local lab's cache: run `bun run lab` once to make or
+refresh it.
 
 ## Trusted testers
 
-Press "Trust this person" on the review page. It says when someone has five
+Press "Trust this person" in `bun run lab:review`. It says when someone has five
 approved tests.
 
 ```powershell
 bun run lab:testers -- list --remote
 bun run lab:testers -- revoke "Name" --remote --hide-tests
-bun run lab:testers -- link "Name" 123456789012345678 --remote
+bun run lab:testers -- link "Name" their.discord.name --remote
+bun run lab:testers -- reviewer "Name" --remote
+bun run lab:testers -- reviewer "Name" --remote --off
 ```
+
+`reviewer` lets a linked tester review other people's tests, and `--off` stops
+that.
 
 `revoke` sends that person's new tests back to review, and `--hide-tests` takes
 every test linked to them out of the results.
 
 Before Discord login, testers had private codes, and those still work. Sending
 one test with the code while logged in moves the tester to their account. `link`
-does the same from their Discord user ID. `add` still makes codes:
+does the same from their Discord name once they have logged in, or from their user
+ID. `add` still makes codes:
 
 ```powershell
 bun run lab:testers -- add "Name" --remote

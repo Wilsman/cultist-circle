@@ -38,6 +38,8 @@ export interface LabUser {
   avatarUrl: string | null;
   /** Set while this account is a trusted tester. */
   tester: { id: string; name: string } | null;
+  /** A trusted tester who may also review other people's tests. */
+  canReview: boolean;
 }
 
 function base64Url(bytes: Uint8Array): string {
@@ -276,7 +278,7 @@ export async function getLabUser(
   if (!token || !TOKEN.test(token)) return null;
   const row = await env.DB.prepare(
     `SELECT u.discord_id, u.username, u.display_name, u.avatar,
-            t.id AS tester_id, t.name AS tester_name
+            t.id AS tester_id, t.name AS tester_name, t.can_review
      FROM lab_sessions s
      JOIN lab_users u ON u.discord_id = s.discord_id
      LEFT JOIN base_value_testers t
@@ -291,6 +293,7 @@ export async function getLabUser(
       avatar: string | null;
       tester_id: string | null;
       tester_name: string | null;
+      can_review: number | null;
     }>();
   if (!row) return null;
   return {
@@ -304,6 +307,7 @@ export async function getLabUser(
       row.tester_id && row.tester_name
         ? { id: row.tester_id, name: row.tester_name }
         : null,
+    canReview: row.can_review === 1,
   };
 }
 
@@ -331,6 +335,7 @@ export async function handleLabAuth(
           displayName: user.displayName,
           avatarUrl: user.avatarUrl,
           trusted: user.tester !== null,
+          canReview: user.canReview,
         },
       },
       200,

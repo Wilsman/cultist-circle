@@ -8,14 +8,19 @@
  *   bun run lab:testers -- list --remote
  *   bun run lab:testers -- add "Name" --remote
  *   bun run lab:testers -- link "Name" 123456789012345678 --remote
+ *   bun run lab:testers -- link "Name" their.discord.name --remote
+ *   bun run lab:testers -- reviewer "Name" --remote [--off]
  *   bun run lab:testers -- add "Name" --claim "Old name" --remote
  *   bun run lab:testers -- add "Name" --code "words-you-pick" --remote
  *   bun run lab:testers -- revoke "Name" --remote [--hide-tests]
  *
  * The code is printed once and only its hash is stored, so send it to the
  * tester privately. Lost it? Revoke, then add them again.
- * link ties a tester to their Discord user ID, so they can log in instead of
- * using the code. Sending one test with both does the same.
+ * link ties a tester to their Discord account, so they can log in instead of
+ * using the code. Sending one test with both does the same. Their Discord name
+ * works once they have logged in on the site, their user ID always does.
+ * reviewer lets them approve and reject other people's tests on the site's
+ * Review page. --off takes that away again.
  * --claim links approved tests from before codes existed, by the name on them.
  * --code sets your own code (8-64 characters) instead of a random one. Capitals
  * don't matter. Use a different one for each tester and keep it out of git.
@@ -49,7 +54,7 @@ const newCode = () =>
 
 function list() {
   const rows = query(
-    `SELECT t.name, t.revoked, t.created_at, t.discord_id,
+    `SELECT t.name, t.revoked, t.created_at, t.discord_id, t.can_review,
             (SELECT COUNT(*) FROM base_value_tests b
              WHERE b.tester_id = t.id AND b.status = 'approved' AND b.hidden = 0) AS tests
      FROM base_value_testers t ORDER BY t.created_at`,
@@ -57,7 +62,7 @@ function list() {
   if (!rows.length) console.log("No trusted testers yet.");
   for (const r of rows)
     console.log(
-      `  ${r.name}: ${r.tests} test${r.tests === 1 ? "" : "s"} counted, added ${r.created_at.slice(0, 10)}${r.discord_id ? ", logs in with Discord" : ", uses a code"}${r.revoked ? ", REVOKED" : ""}`,
+      `  ${r.name}: ${r.tests} test${r.tests === 1 ? "" : "s"} counted, added ${r.created_at.slice(0, 10)}${r.discord_id ? ", logs in with Discord" : ", uses a code"}${r.can_review ? ", can review" : ""}${r.revoked ? ", REVOKED" : ""}`,
     );
 }
 
@@ -102,10 +107,21 @@ function add() {
   console.log(`  ${code}`);
 }
 
+/** The account's ID, from the ID itself or the unique Discord name. */
+function findAccount(account) {
+  if (/^[0-9]{15,22}$/.test(account)) return account;
+  if (!account || account.startsWith("--"))
+    fail("Give their Discord name, or the long number from Copy User ID.");
+  const found = query(
+    `SELECT discord_id FROM lab_users WHERE username = ${sqlValue(account)}`,
+  );
+  if (found.length !== 1)
+    fail(`${account} has not logged in on the site. Use their user ID.`);
+  return found[0].discord_id;
+}
+
 function link() {
-  const discordId = process.argv[4] ?? "";
-  if (!/^[0-9]{15,22}$/.test(discordId))
-    fail("Give their Discord user ID, the long number from Copy User ID.");
+  const discordId = findAccount(process.argv[4] ?? "");
   const [tester] = query(
     `SELECT id, name FROM base_value_testers WHERE name = ${sqlValue(name.trim())}`,
   );
@@ -119,13 +135,29 @@ function link() {
   console.log(`${tester.name} can now log in with Discord.`);
 }
 
+function reviewer() {
+  const [tester] = query(
+    `SELECT id, name, discord_id, revoked FROM base_value_testers WHERE name = ${sqlValue(name.trim())}`,
+  );
+  if (!tester) fail(`No tester called ${name}.`);
+  const on = !hasFlag("--off");
+  if (on && (tester.revoked || !tester.discord_id))
+    fail(`${tester.name} must be trusted and linked to Discord first.`);
+  query(
+    `UPDATE base_value_testers SET can_review = ${on ? 1 : 0} WHERE id = ${sqlValue(tester.id)}`,
+  );
+  console.log(
+    `${tester.name} ${on ? "can now" : "can no longer"} review tests.`,
+  );
+}
+
 function revoke() {
   const [tester] = query(
     `SELECT id, name FROM base_value_testers WHERE name = ${sqlValue(name.trim())}`,
   );
   if (!tester) fail(`No tester called ${name}.`);
   query(
-    `UPDATE base_value_testers SET revoked = 1 WHERE id = ${sqlValue(tester.id)}`,
+    `UPDATE base_value_testers SET revoked = 1, can_review = 0 WHERE id = ${sqlValue(tester.id)}`,
   );
   console.log(`${tester.name} is no longer trusted. New tests need review.`);
   if (hasFlag("--hide-tests")) {
@@ -141,8 +173,9 @@ const named = name && !name.startsWith("--");
 if (command === "list") list();
 else if (command === "add" && named) add();
 else if (command === "link" && named) link();
+else if (command === "reviewer" && named) reviewer();
 else if (command === "revoke" && named) revoke();
 else
   fail(
-    'Usage: testers.mjs list | add "Name" [--claim "Old name"] [--code "words-you-pick"] | link "Name" <Discord user ID> | revoke "Name" [--hide-tests], with --local or --remote',
+    'Usage: testers.mjs list | add "Name" [--claim "Old name"] [--code "words-you-pick"] | link "Name" <Discord name or user ID> | reviewer "Name" [--off] | revoke "Name" [--hide-tests], with --local or --remote',
   );

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAccount } from "@/hooks/use-account";
 
 /** Page width shared by the lab bar and every lab page, so they line up. */
 export const LAB_WIDTH =
@@ -14,16 +15,19 @@ const PAGES = [
   { href: "/base-value-lab/charts", title: "Charts" },
   { href: "/base-value-lab/research", title: "Research" },
 ] as const;
+const REVIEW_PAGE = { href: "/base-value-lab/review", title: "Review" };
 
 function LabNav() {
   // Trailing slashes are trimmed so "/base-value-lab/" still matches.
   const path = usePathname().replace(/\/+$/, "") || "/";
+  const { user } = useAccount();
+  const pages = user?.canReview ? [...PAGES, REVIEW_PAGE] : PAGES;
   return (
     <nav
       aria-label="Base Value Lab"
       className="flex h-full flex-1 justify-between text-[13px] sm:flex-none sm:justify-start sm:gap-1 sm:text-sm"
     >
-      {PAGES.map((p) => {
+      {pages.map((p) => {
         const current = path === p.href;
         return (
           <Link

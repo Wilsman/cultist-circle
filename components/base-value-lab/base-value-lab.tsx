@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ItemPicture } from "./item-picture";
-import { k, TONE } from "./labels";
+import { k, MODE_LABELS, TONE } from "./labels";
 import { LAB_WIDTH } from "./lab-nav";
 import { LabOverview } from "./overview";
 import { DiscordLogin, ReplaceCode, SignedInAs } from "./lab-user";
@@ -82,11 +82,6 @@ import {
   type GameMode,
 } from "@/lib/game-mode";
 
-const MODE_LABELS: Record<GameMode, string> = {
-  pvp: "PvP",
-  pve: "PvE",
-  season: "PvP Season",
-};
 // Order of the game mode buttons.
 const PLAYED_MODES: readonly GameMode[] = ["pve", "pvp", "season"];
 

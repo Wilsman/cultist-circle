@@ -13,6 +13,7 @@ const ACCOUNT = {
   displayName: "Example Tester",
   avatarUrl: null,
   trusted: true,
+  canReview: false,
 };
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/recipes" }));

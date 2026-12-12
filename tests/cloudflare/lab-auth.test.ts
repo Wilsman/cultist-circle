@@ -241,6 +241,7 @@ describe("Base Value Lab Discord login", () => {
         displayName: "Sender",
         avatarUrl: `https://cdn.discordapp.com/avatars/${DISCORD_ID}/${AVATAR}.webp?size=128`,
         trusted: false,
+        canReview: false,
       },
     });
     const evil = await handleRequest(

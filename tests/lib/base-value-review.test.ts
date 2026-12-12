@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 import type { LabTest, Subject } from "@/lib/base-value-lab";
-import { repeatRequests, setupKey, testImpact } from "@/lib/base-value-review";
+import {
+  repeatRequests,
+  reviewQueue,
+  setupKey,
+  testImpact,
+} from "@/lib/base-value-review";
 import { testReference } from "@/lib/base-value-submission";
 
 const subject = (id: string): Subject => ({
@@ -58,6 +63,24 @@ describe("testImpact", () => {
     });
     expect(testImpact([gun], approved, stranger).verdict).toBe("unknown");
   });
+});
+
+test("the review queue puts matching reports first, then conflicts", () => {
+  const approved = [{ ...report("a", "4h", 0), contributor: "first" }];
+  const sent = (test: LabTest, username: string) => ({ test, username });
+  const queue = reviewQueue([gun], approved, [
+    sent(report("agrees", "4h", 0), "first"),
+    sent(report("conflict", "2h", 0), "x"),
+    sent(report("repeat", "5h", 20_000), "x"),
+    sent(report("repeated", "5h", 20_000), "y"),
+  ]);
+  // "agrees" comes from the same person as "a", so it doesn't count as a match.
+  expect(queue.map((q) => [q.test.id, q.impact.verdict, q.matches])).toEqual([
+    ["repeat", "narrows", 1],
+    ["repeated", "narrows", 1],
+    ["conflict", "conflict", 0],
+    ["agrees", "agrees", 0],
+  ]);
 });
 
 describe("repeatRequests", () => {

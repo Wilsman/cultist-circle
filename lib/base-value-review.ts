@@ -31,6 +31,8 @@ export interface Impact {
   changes: {
     subjectId: string;
     verdict: Verdict;
+    /** The approved tests already disagree, so `before` fits only some. */
+    disputed: boolean;
     before: Range;
     after: Range;
   }[];
@@ -77,6 +79,7 @@ export function testImpact(
       return {
         subjectId,
         verdict: "unknown" as const,
+        disputed: false,
         before: open,
         after: open,
       };
@@ -84,6 +87,7 @@ export function testImpact(
     return {
       subjectId,
       verdict: subjectVerdict(test.id, was, is),
+      disputed: was.status === "conflict",
       before: was.range,
       after: is.range,
     };
@@ -91,6 +95,54 @@ export function testImpact(
   const verdict =
     SEVERITY.find((v) => changes.some((c) => c.verdict === v)) ?? "unknown";
   return { verdict, changes };
+}
+
+/** Most urgent first. Agreeing tests can wait. */
+const REVIEW_ORDER: readonly Verdict[] = [
+  "conflict",
+  "settles",
+  "unknown",
+  "narrows",
+  "agrees",
+];
+
+/**
+ * The review queue, with what each test would change and how many other people
+ * reported the same. Matching reports only move a test up the list. They never
+ * approve it: one person can send the same test twice.
+ */
+export function reviewQueue<
+  T extends { test: LabTest; username: string | null },
+>(
+  subjects: readonly Subject[],
+  approved: readonly (LabTest & { contributor?: string })[],
+  waiting: readonly T[],
+): (T & { impact: Impact; matches: number })[] {
+  const reports = [
+    ...approved.map((test) => ({ test, username: test.contributor ?? null })),
+    ...waiting,
+  ];
+  return waiting
+    .map((item) => {
+      const key = setupKey(item.test);
+      return {
+        ...item,
+        impact: testImpact(subjects, approved, item.test),
+        matches: reports.filter(
+          (r) =>
+            r.test.id !== item.test.id &&
+            r.username !== item.username &&
+            r.test.timer === item.test.timer &&
+            setupKey(r.test) === key,
+        ).length,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.matches - a.matches ||
+        REVIEW_ORDER.indexOf(a.impact.verdict) -
+          REVIEW_ORDER.indexOf(b.impact.verdict),
+    );
 }
 
 export interface RepeatRequest {

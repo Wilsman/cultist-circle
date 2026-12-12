@@ -12,6 +12,8 @@ export interface Account {
   avatarUrl: string | null;
   /** Their lab tests count without review. */
   trusted: boolean;
+  /** They may review other people's lab tests. */
+  canReview: boolean;
 }
 
 interface State {
@@ -32,6 +34,7 @@ function readStored(): Account | null {
       displayName: typeof raw.displayName === "string" ? raw.displayName : null,
       avatarUrl: typeof raw.avatarUrl === "string" ? raw.avatarUrl : null,
       trusted: raw.trusted === true,
+      canReview: raw.canReview === true,
     };
   } catch {
     return null;
