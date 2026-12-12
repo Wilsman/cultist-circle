@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   CheckCircle2,
   Copy,
@@ -14,10 +21,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { k, TONE } from "./labels";
-import { LabOverview, LabResearch } from "./research";
+import { LabOverview } from "./overview";
+import { DiscordName, HowItWorks, RepeatList, TestSent } from "./public-test";
+import { LabResearch } from "./research";
 import { TheoryResults, TimerMeaning } from "./theories";
 import { OtherTestForm, type OtherTest } from "./other-test-form";
 import {
+  EMPTY_PREFS,
   fetchLab,
   LAB_ENDPOINT,
   labMode,
@@ -39,6 +49,7 @@ import {
   solve,
   type LabTest,
   type Subject,
+  type TestPlan,
   type Timer,
 } from "@/lib/base-value-lab";
 import {
@@ -48,14 +59,11 @@ import {
   gunVersion,
   type SiteFiller,
 } from "@/lib/base-value-site";
-import {
-  compareTheories,
-  pickTest,
-  type Catalog,
-  type PickedTest,
-} from "@/lib/base-value-rule";
+import { compareTheories, pickTest, type Catalog } from "@/lib/base-value-rule";
+import { repeatRequests } from "@/lib/base-value-review";
 import {
   baseValueTestSchema,
+  testReference,
   type BaseValueTestSubmission,
 } from "@/lib/base-value-submission";
 import {
@@ -87,6 +95,14 @@ const timerLabel = (t: Timer) =>
     ? "6h (400k+)"
     : `${t} (${k(TIMER_RANGES[t][0])}–${k(TIMER_RANGES[t][1])})`;
 
+/** What a test card needs, whether suggested or a repeat of an old test. */
+interface CardTest {
+  subject: Subject;
+  plan: Pick<TestPlan, "qty" | "fillerCost"> & {
+    fillers: (TestPlan["fillers"][number] & { source?: string })[];
+  };
+}
+
 /** Name plus version, e.g. "HK MP5 (Navy 3 Round Burst) [Stripped]". */
 function subjectLabel(subject?: Subject) {
   if (!subject) return "Unknown item";
@@ -109,13 +125,8 @@ export function BaseValueLab({
 }) {
   const [acceptsPredictions, setAcceptsPredictions] = useState(false);
   const [gameVersion, setGameVersion] = useState("");
-  const [prefs, setPrefs] = useState<Prefs>({
-    played: null,
-    name: "",
-    skill: "",
-    level: "",
-    blocked: [],
-  });
+  const [acceptsPublicTests, setAcceptsPublicTests] = useState(false);
+  const [prefs, setPrefs] = useState<Prefs>(EMPTY_PREFS);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tests, setTests] = useState<SharedTest[]>([]);
   const [items, setItems] = useState<Partial<Record<GameMode, MinimalItem[]>>>(
@@ -129,6 +140,15 @@ export function BaseValueLab({
   const [timer, setTimer] = useState<Timer | null>(null);
   const [notes, setNotes] = useState("");
   const [sending, setSending] = useState(false);
+  // The reference of a public test that was just saved.
+  const [sent, setSent] = useState<string | null>(null);
+  // The earlier test someone chose to repeat.
+  const [repeatId, setRepeatId] = useState<string | null>(null);
+  // On phones the list and the send button sit far below what they change.
+  const mainPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (repeatId || sent) mainPanel.current?.scrollIntoView();
+  }, [repeatId, sent]);
   // All optional, so they start folded into one line above the test.
   const [prefsFolded, setPrefsFolded] = useState(true);
 
@@ -148,6 +168,7 @@ export function BaseValueLab({
     try {
       const lab = await fetchLab();
       setAcceptsPredictions(lab.acceptsPredictions);
+      setAcceptsPublicTests(lab.acceptsPublicTests);
       setSubjects(lab.subjects);
       setTests(lab.tests);
     } catch {
@@ -162,6 +183,8 @@ export function BaseValueLab({
     void load();
   }, [load]);
 
+  // Without a tester code, a test waits for review before it counts.
+  const isPublic = acceptsPublicTests && !prefs.code.trim();
   const played = prefs.played;
   const mode = useMemo(() => labMode(subjects, played), [subjects, played]);
   // Filler prices follow the mode the tester plays.
@@ -276,10 +299,42 @@ export function BaseValueLab({
     traderLevels,
   ]);
 
+  const repeats = useMemo(
+    () => repeatRequests(modeSubjects, modeTests),
+    [modeSubjects, modeTests],
+  );
+  // A repeat uses the first tester's exact items, at today's values and prices.
+  const repeat = useMemo((): CardTest | null => {
+    const request = repeats.find((r) => r.test.id === repeatId);
+    if (!request) return null;
+    const plan = request.test.fillers.map((f) => {
+      const item = f.itemId ? itemById.get(f.itemId) : undefined;
+      const offer = item && cheapestOffer(item, { playerLevel, traderLevels });
+      return {
+        ...f,
+        baseValue: item ? Math.round(item.basePrice) : f.baseValue,
+        owned: false,
+        cost: offer?.cost ?? 0,
+        source: offer?.source,
+      };
+    });
+    return {
+      subject: request.subject,
+      plan: {
+        qty: request.test.entries[0].qty,
+        fillers: plan,
+        fillerCost: plan.reduce((sum, f) => sum + f.cost * f.qty, 0),
+      },
+    };
+  }, [repeats, repeatId, itemById, playerLevel, traderLevels]);
+  const card: CardTest | null = repeat ?? next;
+
   // A new suggestion starts with nothing picked.
-  const planKey = next
-    ? `${next.subject.id}:${next.plan.qty}:${next.plan.fillerTotal}`
-    : "";
+  const planKey = repeat
+    ? `repeat:${repeatId}`
+    : next
+      ? `${next.subject.id}:${next.plan.qty}:${next.plan.fillerTotal}`
+      : "";
   // After a swap, say so when no other items fit and the next gun shows.
   const swappedFor = useRef<string | null>(null);
   useEffect(() => {
@@ -315,6 +370,12 @@ export function BaseValueLab({
     notes: string;
   }): Promise<boolean> {
     if (sending) return false;
+    if (isPublic && !prefs.name.trim()) {
+      toast.error("Add your Discord name first.");
+      return false;
+    }
+    const clientId = prefs.clientId || crypto.randomUUID();
+    if (isPublic && !prefs.clientId) updatePrefs({ clientId });
     const skill = prefs.skill.trim() === "" ? undefined : Number(prefs.skill);
     const parsed = baseValueTestSchema.safeParse({
       testId: crypto.randomUUID(),
@@ -335,6 +396,11 @@ export function BaseValueLab({
       ...(prefs.played ? { playedMode: prefs.played } : {}),
       ...(prefs.name.trim() ? { contributor: prefs.name.trim() } : {}),
       ...(test.notes.trim() ? { notes: test.notes.trim() } : {}),
+      ...(!acceptsPublicTests
+        ? {}
+        : isPublic
+          ? { clientId }
+          : { testerCode: prefs.code.trim() }),
     });
     if (!parsed.success) {
       toast.error(
@@ -342,7 +408,9 @@ export function BaseValueLab({
           ? `Hideout Management must be 0–${MAX_HIDEOUT_SKILL}.`
           : parsed.error.issues.some((issue) => issue.path[0] === "gameVersion")
             ? "Use the numeric game version, e.g. 1.0.1, or leave it blank."
-            : "That test could not be sent.",
+            : parsed.error.issues.some((i) => i.path[0] === "testerCode")
+              ? "That tester code is not valid."
+              : "That test could not be sent.",
       );
       return false;
     }
@@ -360,7 +428,15 @@ export function BaseValueLab({
         );
       if (!response.ok || !body?.success)
         throw new Error(body?.error ?? "Could not save your result.");
-      setTests((current) => [...current, body.data as SharedTest]);
+      const saved = body.data as SharedTest & { status?: string };
+      setRepeatId(null);
+      if (saved.status === "pending") {
+        // Waiting for review, so it must not change the results shown here.
+        setSent(testReference(saved.id));
+        setSkip((current) => new Set(current).add(test.entries[0].subjectId));
+        return true;
+      }
+      setTests((current) => [...current, saved]);
       toast.success("Thanks! Result saved.");
       return true;
     } catch (error) {
@@ -374,16 +450,16 @@ export function BaseValueLab({
   }
 
   function send() {
-    if (!next || !timer) return;
-    const row = theories.rows.find((r) => r.subject.id === next.subject.id);
+    if (!card || !timer) return;
+    const row = theories.rows.find((r) => r.subject.id === card.subject.id);
     void submit({
       prediction: row && {
         api: row.subject.apiBaseValue ?? null,
         nested: row.nested,
         flat: row.flat,
       },
-      entries: [{ subjectId: next.subject.id, qty: next.plan.qty }],
-      fillers: next.plan.fillers,
+      entries: [{ subjectId: card.subject.id, qty: card.plan.qty }],
+      fillers: card.plan.fillers,
       timer,
       notes,
     });
@@ -391,9 +467,17 @@ export function BaseValueLab({
 
   const sendOther = (test: OtherTest) => submit(test);
 
+  const sender: ReactNode = isPublic && (
+    <DiscordName
+      value={prefs.name}
+      onChange={(name) => updatePrefs({ name })}
+    />
+  );
+
   const prefsSummary = [
+    acceptsPublicTests && !isPublic ? "Trusted tester" : null,
     prefs.played ? `Plays ${MODE_LABELS[prefs.played]}` : "Game mode not set",
-    prefs.name.trim() ? `as ${prefs.name.trim()}` : null,
+    !acceptsPublicTests && prefs.name.trim() ? `as ${prefs.name.trim()}` : null,
     prefs.skill ? `Hideout Management ${prefs.skill}` : null,
     prefs.level ? `level ${prefs.level}` : null,
     gameVersion.trim() ? `version ${gameVersion.trim()}` : null,
@@ -457,15 +541,28 @@ export function BaseValueLab({
                 ))}
               </div>
             </fieldset>
-            <label className="space-y-1 text-xs text-gray-400">
-              Your name (optional)
-              <Input
-                value={prefs.name}
-                maxLength={40}
-                onChange={(e) => updatePrefs({ name: e.target.value })}
-                placeholder="Shown next to your results"
-              />
-            </label>
+            {acceptsPublicTests ? (
+              <label className="space-y-1 text-xs text-gray-400">
+                Tester code (if you have one)
+                <Input
+                  type="password"
+                  autoComplete="off"
+                  value={prefs.code}
+                  maxLength={64}
+                  onChange={(e) => updatePrefs({ code: e.target.value })}
+                />
+              </label>
+            ) : (
+              <label className="space-y-1 text-xs text-gray-400">
+                Your name (optional)
+                <Input
+                  value={prefs.name}
+                  maxLength={40}
+                  onChange={(e) => updatePrefs({ name: e.target.value })}
+                  placeholder="Shown next to your results"
+                />
+              </label>
+            )}
             <label className="space-y-1 text-xs text-gray-400">
               Hideout Management level (optional)
               <Input
@@ -516,7 +613,7 @@ export function BaseValueLab({
         </>
       )}
 
-      {loadError && (
+      {loadError && view !== "overview" && (
         <div
           role="alert"
           className="mb-4 flex items-center gap-3 text-sm text-amber-200"
@@ -537,49 +634,73 @@ export function BaseValueLab({
       )}
 
       {view === "test" ? (
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6">
-          {loading || !items[priceMode] || !catalog ? (
-            <p
-              role="status"
-              className="flex items-center gap-2 text-sm text-gray-400"
-            >
-              <Loader2 className="h-4 w-4 animate-spin" /> Working out the next
-              test…
-            </p>
-          ) : !next ? (
-            <div className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-6 text-center">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
-              <p>
-                {skip.size > 0 || prefs.blocked.length > 0
-                  ? "Nothing left that you can test with the items you can get."
-                  : "Nothing left to test right now. Thank you!"}
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {skip.size > 0 && (
-                  <Button variant="outline" onClick={() => setSkip(new Set())}>
-                    Show the guns I skipped ({skip.size})
-                  </Button>
-                )}
-                {prefs.blocked.length > 0 && (
-                  <Button
-                    variant="outline"
-                    onClick={() => updatePrefs({ blocked: [] })}
-                  >
-                    Bring back swapped items ({prefs.blocked.length})
-                  </Button>
-                )}
-              </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr] lg:items-start">
+          {/* First on phones: it says what to screenshot before starting. */}
+          {isPublic && !sent && (
+            <div className="lg:col-start-2">
+              <HowItWorks />
             </div>
-          ) : (
-            <>
+          )}
+          <div
+            ref={mainPanel}
+            className="min-w-0 scroll-mt-16 sm:scroll-mt-32 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          >
+            {sent ? (
+              <TestSent
+                reference={sent}
+                onCopy={copyName}
+                onAnother={() => setSent(null)}
+              />
+            ) : loading || !items[priceMode] || !catalog ? (
+              <p
+                role="status"
+                className="flex items-center gap-2 text-sm text-gray-400"
+              >
+                <Loader2 className="h-4 w-4 animate-spin" /> Working out the
+                next test…
+              </p>
+            ) : !card ? (
+              <div className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-6 text-center">
+                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
+                <p>
+                  {skip.size > 0 || prefs.blocked.length > 0
+                    ? "Nothing left that you can test with the items you can get."
+                    : "Nothing left to test right now. Thank you!"}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {skip.size > 0 && (
+                    <Button
+                      variant="outline"
+                      onClick={() => setSkip(new Set())}
+                    >
+                      Show the guns I skipped ({skip.size})
+                    </Button>
+                  )}
+                  {prefs.blocked.length > 0 && (
+                    <Button
+                      variant="outline"
+                      onClick={() => updatePrefs({ blocked: [] })}
+                    >
+                      Bring back swapped items ({prefs.blocked.length})
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ) : (
               <TestCard
                 key={planKey}
-                next={next}
+                next={card}
                 fillers={fillers}
-                onSwap={(itemId) => {
-                  swappedFor.current = next.subject.id;
-                  updatePrefs({ blocked: [...prefs.blocked, itemId] });
-                }}
+                sender={sender}
+                onSwap={
+                  // A repeat only helps with the same items as before.
+                  repeat
+                    ? undefined
+                    : (itemId) => {
+                        swappedFor.current = card.subject.id;
+                        updatePrefs({ blocked: [...prefs.blocked, itemId] });
+                      }
+                }
                 timer={timer}
                 onTimer={setTimer}
                 notes={notes}
@@ -587,30 +708,49 @@ export function BaseValueLab({
                 sending={sending}
                 onSend={send}
                 onSkip={() =>
-                  setSkip((current) => new Set(current).add(next.subject.id))
+                  repeat
+                    ? setRepeatId(null)
+                    : setSkip((current) =>
+                        new Set(current).add(card.subject.id),
+                      )
                 }
               />
-              <aside className="mt-6 space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-5 lg:row-span-2 lg:mt-0">
-                <h2 className="font-medium">Each timer means</h2>
-                <TimerMeaning next={next} />
-              </aside>
-            </>
-          )}
-          {!loading && items[priceMode] && (
-            <div className="lg:col-start-1">
+            )}
+            {!sent && !loading && items[priceMode] && (
               <OtherTestForm
                 subjects={modeSubjects}
                 items={items[priceMode]}
                 sending={sending}
+                sender={sender}
                 onSubmit={sendOther}
               />
-            </div>
-          )}
+            )}
+          </div>
+          <aside className="space-y-6 lg:col-start-2">
+            {/* Would hint at the expected answer, so only for trusted testers. */}
+            {!isPublic && next && !repeat && (
+              <section className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-5">
+                <h2 className="font-medium">Each timer means</h2>
+                <TimerMeaning next={next} />
+              </section>
+            )}
+            <RepeatList
+              requests={repeats}
+              chosen={repeatId}
+              onChoose={(id) => {
+                setSent(null);
+                setRepeatId(id);
+              }}
+            />
+          </aside>
         </div>
+      ) : view === "overview" ? (
+        <LabOverview
+          theories={loading || !catalog ? null : theories}
+          tests={modeTests}
+        />
       ) : loadError ? null : loading || !catalog ? (
         <p role="status">Loading measurements...</p>
-      ) : view === "overview" ? (
-        <LabOverview theories={theories} tests={modeTests} />
       ) : view === "research" ? (
         <LabResearch theories={theories} tests={modeTests} />
       ) : (
@@ -655,6 +795,7 @@ export function BaseValueLab({
 function TestCard({
   next,
   fillers,
+  sender,
   onSwap,
   timer,
   onTimer,
@@ -664,10 +805,12 @@ function TestCard({
   onSend,
   onSkip,
 }: {
-  next: PickedTest;
+  next: CardTest;
   fillers: SiteFiller[];
+  /** Who is sending it, when the page needs to ask. */
+  sender?: ReactNode;
   /** Drops an item the tester can't get; the plan picks another. */
-  onSwap: (itemId: string) => void;
+  onSwap?: (itemId: string) => void;
   timer: Timer | null;
   onTimer: (t: Timer) => void;
   notes: string;
@@ -737,7 +880,9 @@ function TestCard({
               <div>
                 <span className="font-semibold">{f.qty}×</span> {f.name}
                 <span className="block text-xs text-gray-400">
-                  {sourceOf(f.itemId) ?? "Buy"} · about {rub(f.cost)} each
+                  {f.cost > 0
+                    ? `${f.source ?? sourceOf(f.itemId) ?? "Buy"} · about ${rub(f.cost)} each`
+                    : "No price found"}
                 </span>
               </div>
               <div className="flex shrink-0 gap-1">
@@ -751,7 +896,7 @@ function TestCard({
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
-                {f.itemId && !f.owned && (
+                {onSwap && f.itemId && !f.owned && (
                   <Button
                     type="button"
                     size="sm"
@@ -801,14 +946,16 @@ function TestCard({
         placeholder="Anything odd? (optional)"
       />
 
+      {sender}
+
       <div className="flex flex-wrap gap-2">
         <Button onClick={onSend} disabled={!timer || sending}>
           {sending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
           Send result
         </Button>
         <Button variant="ghost" onClick={onSkip} disabled={sending}>
-          <SkipForward className="mr-1 h-4 w-4" /> Can&apos;t do this one, next
-          gun
+          <SkipForward className="mr-1 h-4 w-4" />{" "}
+          {onSwap ? "Can’t do this one, next gun" : "Can’t do this one"}
         </Button>
       </div>
     </div>

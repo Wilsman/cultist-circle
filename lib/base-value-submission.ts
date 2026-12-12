@@ -2,8 +2,8 @@ import { z } from "zod";
 import { GAME_MODES } from "./game-mode";
 import { MAX_HIDEOUT_SKILL, TIMERS } from "./base-value-lab";
 
-// A test someone ran from the hidden Base Value Lab page. Shared by the
-// feedback Worker (validation) and the page (building the request).
+// A test someone ran from the Base Value Lab page. Shared by the feedback
+// Worker (validation) and the page (building the request).
 
 export const BASE_VALUE_SUBJECT_ID = /^[\w-]{1,120}$/;
 
@@ -60,7 +60,15 @@ export const baseValueTestSchema = z
     playedMode: z.enum(GAME_MODES).optional(),
     contributor: z.string().trim().max(40).optional(),
     notes: z.string().trim().max(300).optional(),
+    /** Random id kept in the sender's browser. Stored only as a hash. */
+    clientId: z.string().uuid().optional(),
+    /** A trusted tester's private code, in any case. Never stored with the test. */
+    testerCode: z.string().trim().toLowerCase().min(8).max(64).optional(),
   })
   .strict();
+
+/** The short code that ties a Discord screenshot to a test. */
+export const testReference = (testId: string) =>
+  `LAB-${testId.slice(0, 8).toUpperCase()}`;
 
 export type BaseValueTestSubmission = z.infer<typeof baseValueTestSchema>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,11 +59,14 @@ export function OtherTestForm({
   subjects,
   items,
   sending,
+  sender,
   onSubmit,
 }: {
   subjects: Subject[];
   items: readonly MinimalItem[];
   sending: boolean;
+  /** Who is sending it, when the page needs to ask. */
+  sender?: ReactNode;
   onSubmit: (test: OtherTest) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
@@ -309,6 +312,8 @@ export function OtherTestForm({
         onChange={(e) => setNotes(e.target.value)}
         placeholder="Anything odd? (optional)"
       />
+
+      {sender}
 
       <Button onClick={() => void send()} disabled={!ready || sending}>
         {sending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}

@@ -5,6 +5,8 @@ const FEEDBACK_PATH = "/api/submit-feedback";
 const BASE_VALUE_LAB_PATH = "/api/base-value-lab";
 // The page solves every test in the browser; this caps one GET's size.
 const BASE_VALUE_MAX_TESTS = 5000;
+// Public tests wait for review; this stops the queue growing without end.
+const BASE_VALUE_MAX_PENDING = 1000;
 const RECIPE_SUBMISSIONS_PATH = "/api/recipe-submissions";
 const RECIPE_FEEDBACK_PATH = "/api/recipe-feedback";
 const PUBLIC_RECIPES_PATH = "/api/recipes";
@@ -618,7 +620,8 @@ function parseRows(rows: BaseValueRow[]): JsonRecord[] {
   });
 }
 
-// Hidden Base Value Lab page: GET the shared subjects and tests, POST a test.
+// Base Value Lab page: GET the shared subjects and approved tests, POST a test.
+// A trusted tester's code approves a test at once; the rest wait for review.
 async function handleBaseValueLab(
   request: Request,
   env: Env,
@@ -653,7 +656,8 @@ async function handleBaseValueLab(
         ),
         env.DB.prepare(
           `SELECT data_json, source, contributor FROM base_value_tests
-           WHERE hidden = 0 ORDER BY created_at DESC LIMIT ?`,
+           WHERE hidden = 0 AND status = 'approved'
+           ORDER BY created_at DESC LIMIT ?`,
         ).bind(BASE_VALUE_MAX_TESTS),
       ]);
       return jsonResponse(
@@ -661,6 +665,7 @@ async function handleBaseValueLab(
           success: true,
           data: {
             acceptsPredictions: true,
+            acceptsPublicTests: true,
             subjects: parseRows(subjects?.results ?? []),
             tests: parseRows(tests?.results ?? []),
           },
@@ -754,6 +759,45 @@ async function handleBaseValueLab(
       );
     }
 
+    let tester: { id: string; name: string } | null = null;
+    if (payload.testerCode) {
+      tester = await env.DB.prepare(
+        `SELECT id, name FROM base_value_testers
+         WHERE code_hash = ? AND revoked = 0`,
+      )
+        .bind(await hashClientId(payload.testerCode))
+        .first<{ id: string; name: string }>();
+      // Not saved as pending, so a trusted tester notices the bad code.
+      if (!tester) {
+        return jsonResponse(
+          { success: false, error: "That tester code is not valid." },
+          401,
+          undefined,
+          origin,
+        );
+      }
+    } else {
+      const queue = await env.DB.prepare(
+        `SELECT COUNT(*) AS n FROM base_value_tests WHERE status = ?`,
+      )
+        .bind("pending")
+        .first<{ n: number }>();
+      if (Number(queue?.n ?? 0) >= BASE_VALUE_MAX_PENDING) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "The review queue is full. Please try again later.",
+          },
+          503,
+          undefined,
+          origin,
+        );
+      }
+    }
+    const status = tester ? "approved" : "pending";
+    // A trusted tester's name comes from their code, so nobody can borrow it.
+    const contributor = tester?.name ?? payload.contributor ?? "";
+
     const createdAt = new Date().toISOString();
     const test = {
       id: payload.testId,
@@ -774,16 +818,20 @@ async function handleBaseValueLab(
     };
     const result = await env.DB.prepare(
       `INSERT INTO base_value_tests
-         (id, mode, data_json, source, contributor, created_at)
-       VALUES (?, ?, ?, 'contributor', ?, ?)
+         (id, mode, data_json, source, contributor, created_at,
+          status, tester_id, client_hash)
+       VALUES (?, ?, ?, 'contributor', ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO NOTHING`,
     )
       .bind(
         payload.testId,
         payload.mode,
         JSON.stringify(test),
-        payload.contributor || null,
+        contributor || null,
         createdAt,
+        status,
+        tester?.id ?? null,
+        payload.clientId ? await hashClientId(payload.clientId) : null,
       )
       .run();
     if (!result.success) throw new Error("D1 insert was unsuccessful");
@@ -793,7 +841,8 @@ async function handleBaseValueLab(
         data: {
           ...test,
           source: "contributor",
-          contributor: payload.contributor || undefined,
+          contributor: contributor || undefined,
+          status,
         },
       },
       201,

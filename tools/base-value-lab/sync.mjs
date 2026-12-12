@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Moves Base Value Lab data between your local lab exports and the shared D1
- * tables behind the hidden /base-value-lab page.
+ * tables behind the /base-value-lab page.
  *
  * Usage:
  *   bun run lab:push -- <export.json> --local     # seed local D1 (bun run dev)
@@ -10,7 +10,8 @@
  *   bun run lab:suggest -- [out.json] [--local]   # single-part builds to add
  *
  * Push upserts subjects and your own tests. Tests people sent from the page
- * are never overwritten. Pull writes a file the local lab's Import accepts.
+ * are never overwritten. Pull writes a file the local lab's Import accepts,
+ * without tests that are still waiting for review.
  * Suggest writes single-part builds (one valuable part plus the mounts it
  * needs on a bare frame) for the guns already in the lab; push that file to
  * publish them.
@@ -29,7 +30,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseState } from "../../lib/base-value-lab";
 import { singlePartBuilds } from "../../lib/base-value-rule";
-import { hasFlag, queryD1 } from "../lib/local-d1.mjs";
+import { hasFlag, queryD1, sqlValue as sql } from "../lib/local-d1.mjs";
 
 const DATABASE = "cultist-circle-feedback";
 const CONFIG = "cloudflare/feedback/wrangler.jsonc";
@@ -41,11 +42,6 @@ if (!useLocal && !hasFlag("--remote") && command === "push") {
   console.error("Pass --local or --remote.");
   process.exit(1);
 }
-
-const sql = (v) =>
-  v === null || v === undefined
-    ? "NULL"
-    : `'${String(v).replaceAll("'", "''")}'`;
 
 // The local lab's item cache (written by `bun run lab`).
 const LAB_DIR = dirname(fileURLToPath(import.meta.url));
@@ -114,8 +110,8 @@ function push(file) {
   }
   for (const t of state.tests) {
     lines.push(
-      `INSERT INTO base_value_tests (id, mode, data_json, source, created_at)
-       VALUES (${sql(t.id)}, ${sql(t.mode)}, ${sql(JSON.stringify(t))}, 'owner', ${sql(t.createdAt)})
+      `INSERT INTO base_value_tests (id, mode, data_json, source, created_at, status)
+       VALUES (${sql(t.id)}, ${sql(t.mode)}, ${sql(JSON.stringify(t))}, 'owner', ${sql(t.createdAt)}, 'approved')
        ON CONFLICT(id) DO UPDATE SET mode = excluded.mode, data_json = excluded.data_json
        WHERE base_value_tests.source = 'owner';`,
     );
@@ -157,7 +153,7 @@ function pull(out) {
   ).map((r) => JSON.parse(r.data_json));
   const tests = parse(
     queryD1(
-      "SELECT data_json, source, contributor FROM base_value_tests WHERE hidden = 0 ORDER BY created_at",
+      "SELECT data_json, source, contributor FROM base_value_tests WHERE hidden = 0 AND status = 'approved' ORDER BY created_at",
       { useLocal },
     ),
   ).map(({ _r, ...t }) => {

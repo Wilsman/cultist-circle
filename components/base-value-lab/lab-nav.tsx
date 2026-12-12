@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const PAGES = [
-  { href: "/base-value-lab", title: "Overview" },
+  { href: "/base-value-lab", title: "Start" },
   { href: "/base-value-lab/test", title: "Test" },
   { href: "/base-value-lab/results", title: "Results" },
   { href: "/base-value-lab/charts", title: "Charts" },

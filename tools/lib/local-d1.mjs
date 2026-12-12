@@ -1,7 +1,7 @@
 /**
  * Shared helpers for the local-only review tools in tools/.
  *
- * queryD1 runs a read query through YOUR wrangler login (no extra Cloudflare
+ * queryD1 runs a query through YOUR wrangler login (no extra Cloudflare
  * auth), and serveStatic serves the tool pages on 127.0.0.1 only.
  */
 
@@ -18,6 +18,13 @@ export function argValue(name) {
 
 export function hasFlag(name) {
   return process.argv.includes(name);
+}
+
+/** A value as a SQL literal, for queries passed to wrangler as text. */
+export function sqlValue(v) {
+  return v === null || v === undefined
+    ? "NULL"
+    : `'${String(v).replaceAll("'", "''")}'`;
 }
 
 function runWrangler(query, useLocal) {
@@ -40,11 +47,11 @@ function runWrangler(query, useLocal) {
 }
 
 /**
- * Returns the result rows of one SQL statement, or exits with the wrangler
- * error. Remote queries are retried once because the D1 API occasionally
+ * Returns the result rows of one SQL statement, or throws the wrangler error.
+ * Remote queries are retried once because the D1 API occasionally
  * answers a valid login with a transient 7403.
  */
-export function queryD1(query, { useLocal = false } = {}) {
+export function runD1(query, { useLocal = false } = {}) {
   let result = runWrangler(query, useLocal);
   if (
     !useLocal &&
@@ -54,22 +61,20 @@ export function queryD1(query, { useLocal = false } = {}) {
     result = runWrangler(query, useLocal);
   }
 
-  if (result.error) {
-    console.error(`Could not run wrangler: ${result.error.message}`);
-    process.exit(1);
-  }
-  if (result.status !== 0) {
-    console.error((result.stderr || result.stdout || "wrangler failed").trim());
-    process.exit(result.status ?? 1);
-  }
+  if (result.error)
+    throw new Error(`Could not run wrangler: ${result.error.message}`);
+  if (result.status !== 0)
+    throw new Error(
+      (result.stderr || result.stdout || "wrangler failed").trim(),
+    );
 
   let parsed;
   try {
     parsed = JSON.parse(result.stdout);
   } catch {
-    console.error("Wrangler did not return JSON. Raw output:");
-    console.error(result.stdout.slice(0, 2000));
-    process.exit(1);
+    throw new Error(
+      `Wrangler did not return JSON. Raw output: ${result.stdout.slice(0, 2000)}`,
+    );
   }
 
   const chunks = Array.isArray(parsed) ? parsed : [parsed];
@@ -78,6 +83,16 @@ export function queryD1(query, { useLocal = false } = {}) {
     if (chunk && Array.isArray(chunk.results)) rows.push(...chunk.results);
   }
   return rows;
+}
+
+/** runD1 for command-line tools: prints the error and exits instead. */
+export function queryD1(query, options) {
+  try {
+    return runD1(query, options);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
 }
 
 const TYPES = {
@@ -101,16 +116,9 @@ function safeRelative(path) {
 
 /**
  * Serves files from `mounts` ({ "": rootDir, "prefix": otherDir }) on
- * 127.0.0.1, trying up to nine ports after the requested one. Never returns.
+ * 127.0.0.1. Never returns.
  */
-export async function serveStatic(mounts, { label = "Page" } = {}) {
-  const portRaw = argValue("--port") ?? "3210";
-  const port = Number.parseInt(portRaw, 10);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    console.error(`Invalid --port "${portRaw}".`);
-    process.exit(1);
-  }
-
+export async function serveStatic(mounts, options) {
   const prefixes = Object.keys(mounts)
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
@@ -143,6 +151,20 @@ export async function serveStatic(mounts, { label = "Page" } = {}) {
       });
     });
   };
+  await serveLocal(fetchHandler, options);
+}
+
+/**
+ * Serves a fetch handler on 127.0.0.1, trying up to nine ports after the
+ * requested one. Never returns.
+ */
+export async function serveLocal(fetchHandler, { label = "Page" } = {}) {
+  const portRaw = argValue("--port") ?? "3210";
+  const port = Number.parseInt(portRaw, 10);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    console.error(`Invalid --port "${portRaw}".`);
+    process.exit(1);
+  }
 
   let server;
   for (let candidate = port; candidate < port + 10; candidate++) {

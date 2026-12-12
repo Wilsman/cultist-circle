@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab review (local only)</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0a0a0b;
+        color: #e5e5e5;
+        font:
+          14px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 20px 14px 48px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      button {
+        background: #18181b;
+        color: #e5e5e5;
+        border: 1px solid #3f3f46;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #71717a;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      button.approve {
+        background: #14532d;
+        border-color: #22c55e;
+      }
+      .dim {
+        color: #a3a3a3;
+      }
+      .warn {
+        color: #fcd34d;
+      }
+      .error {
+        color: #fca5a5;
+        white-space: pre-wrap;
+      }
+      .card {
+        border: 1px solid #27272a;
+        background: #131316;
+        border-radius: 10px;
+        padding: 14px;
+        margin-top: 12px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        align-items: baseline;
+      }
+      .ref {
+        font:
+          600 15px ui-monospace,
+          monospace;
+      }
+      .timer {
+        font-size: 22px;
+        font-weight: 700;
+        color: #fcd34d;
+      }
+      .pill {
+        border: 1px solid #3f3f46;
+        border-radius: 999px;
+        padding: 1px 9px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .conflict,
+      .unknown {
+        border-color: #f87171;
+        color: #fca5a5;
+      }
+      .settles,
+      .narrows {
+        border-color: #fbbf24;
+        color: #fde68a;
+      }
+      .agrees {
+        border-color: #34d399;
+        color: #a7f3d0;
+      }
+      ul {
+        margin: 8px 0;
+        padding-left: 20px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .actions .last {
+        margin-left: auto;
+      }
+      code {
+        background: #27272a;
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Lab review</h1>
+          <span class="dim" id="source">Loading...</span>
+        </div>
+        <button id="reload" type="button">Reload</button>
+      </header>
+      <p class="dim">
+        Find the reference in Discord and check the screenshots against the
+        items and timer below. A result that agrees can still be made up, and a
+        surprising one can still be right.
+      </p>
+      <p class="error" id="error" role="alert"></p>
+      <main id="list"></main>
+    </div>
+    <script>
+      "use strict";
+      const VERDICTS = {
+        conflict: "Conflicts with the results",
+        settles: "Helps settle a conflict",
+        narrows: "Narrows the range",
+        agrees: "Agrees, changes nothing",
+        unknown: "Item is no longer in the lab",
+      };
+      const list = document.getElementById("list");
+      const error = document.getElementById("error");
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+      const rub = (n) => Math.round(n).toLocaleString("en-US") + " ₽";
+      const range = (r) =>
+        r.hi === null
+          ? r.lo > 0
+            ? "over " + rub(r.lo)
+            : "not measured"
+          : rub(r.lo) + " to " + rub(r.hi);
+
+      function card(t) {
+        const box = el("article", "card");
+        const top = el("div", "row");
+        top.append(
+          el("span", "timer", t.timer),
+          el("span", "ref", t.reference),
+          el("span", "pill " + t.verdict, VERDICTS[t.verdict]),
+        );
+        if (t.matches)
+          top.append(
+            el(
+              "span",
+              "pill",
+              t.matches +
+                (t.matches === 1 ? " matching report" : " matching reports"),
+            ),
+          );
+        box.append(top);
+
+        const who = el("div", "row");
+        who.append(
+          el("strong", "", t.name || "No name"),
+          el(
+            "span",
+            "dim",
+            t.approvedBefore +
+              " approved, " +
+              t.rejectedBefore +
+              " rejected before",
+          ),
+          el("span", "dim", new Date(t.sentAt).toLocaleString()),
+        );
+        box.append(who);
+        if (t.usesTesterName)
+          box.append(
+            el("p", "warn", "Uses a trusted tester's name but sent no code."),
+          );
+
+        const items = el("ul");
+        for (const it of t.items) {
+          const line = el("li", "", it.qty + "× " + it.name);
+          if (it.tested) line.style.fontWeight = "600";
+          if (it.value !== undefined)
+            line.append(el("span", "dim", " " + rub(it.value)));
+          if (it.problem)
+            line.append(el("span", "warn", " (" + it.problem + ")"));
+          items.append(line);
+        }
+        box.append(items);
+
+        for (const c of t.changes)
+          box.append(
+            el(
+              "div",
+              "dim",
+              c.name + ": " + range(c.before) + " → " + range(c.after),
+            ),
+          );
+        const extra = [
+          t.playedMode && "Plays " + t.playedMode,
+          t.skill !== undefined && "Hideout Management " + t.skill,
+          t.gameVersion && "Version " + t.gameVersion,
+        ].filter(Boolean);
+        if (extra.length) box.append(el("div", "dim", extra.join(" · ")));
+        if (t.notes) box.append(el("p", "", "“" + t.notes + "”"));
+        if (t.readyForCode) {
+          const tip = el("p", "warn", "Ready for a tester code: ");
+          tip.append(
+            el(
+              "code",
+              "",
+              'bun run lab:testers -- add "their name" --from ' + t.reference,
+            ),
+          );
+          box.append(tip);
+        }
+
+        const actions = el("div", "actions");
+        const button = (label, className, body, question) => {
+          const b = el("button", className, label);
+          b.type = "button";
+          b.onclick = () => {
+            if (!question || confirm(question)) void send(body);
+          };
+          actions.append(b);
+        };
+        button("Approve", "approve", { action: "approve", id: t.id });
+        button("Reject", "", { action: "reject", id: t.id });
+        if (t.clientHash)
+          button(
+            "Reject everything from this person",
+            "last",
+            { action: "reject-person", clientHash: t.clientHash },
+            "Reject every test this person sent, including approved ones?",
+          );
+        box.append(actions);
+        return box;
+      }
+
+      function show(data) {
+        document.getElementById("source").textContent =
+          (data.source === "live" ? "LIVE database" : "Local database") +
+          " · " +
+          data.pending.length +
+          " waiting";
+        list.replaceChildren(...data.pending.map(card));
+        if (!data.pending.length)
+          list.append(el("p", "dim", "Nothing is waiting for review."));
+      }
+
+      async function request(path, options) {
+        error.textContent = "";
+        for (const b of document.querySelectorAll("button")) b.disabled = true;
+        try {
+          const response = await fetch(path, options);
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Request failed");
+          show(data);
+        } catch (e) {
+          error.textContent = e.message;
+        } finally {
+          for (const b of document.querySelectorAll("button"))
+            b.disabled = false;
+        }
+      }
+      const send = (body) =>
+        request("/decide", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      document.getElementById("reload").onclick = () => void request("/queue");
+      void request("/queue");
+    </script>
+  </body>
+</html>

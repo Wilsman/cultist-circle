@@ -19,11 +19,32 @@ const valid = {
   contributor: "Tester",
 };
 
-function createEnv({ known = 1, limited = false } = {}) {
+function createEnv({
+  known = 1,
+  limited = false,
+  pending = 0,
+  tester = null as { id: string; name: string } | null,
+} = {}) {
   const run = vi.fn().mockResolvedValue({ success: true, meta: {} });
-  const first = vi.fn().mockResolvedValue({ n: known });
-  const bind = vi.fn().mockReturnValue({ run, first });
-  const prepare = vi.fn().mockReturnValue({ bind });
+  // The values bound to the INSERT, or undefined when nothing was saved.
+  const saved = vi.fn();
+  const lookups = vi.fn();
+  const prepare = vi.fn((sql: string) => ({
+    bind: (...values: unknown[]) => {
+      if (sql.includes("INSERT")) saved(sql, values);
+      else lookups(sql, values);
+      return {
+        run,
+        first: vi
+          .fn()
+          .mockResolvedValue(
+            sql.includes("base_value_testers")
+              ? tester
+              : { n: sql.includes("status = ?") ? pending : known },
+          ),
+      };
+    },
+  }));
   const batch = vi.fn().mockResolvedValue([
     {
       results: [
@@ -59,7 +80,7 @@ function createEnv({ known = 1, limited = false } = {}) {
     DB: { prepare, batch },
     FEEDBACK_RATE_LIMITER: { limit },
   } as unknown as Env;
-  return { env, prepare, bind, run, limit };
+  return { env, prepare, saved, lookups, run, limit };
 }
 
 function post(body: unknown, origin = "https://cultistcircle.com") {
@@ -76,7 +97,7 @@ function post(body: unknown, origin = "https://cultistcircle.com") {
 
 describe("Base Value Lab API", () => {
   test("returns shared subjects and tests, skipping unreadable rows", async () => {
-    const { env } = createEnv();
+    const { env, prepare } = createEnv();
     const response = await handleRequest(
       new Request(URL, { headers: { Origin: "https://cultistcircle.com" } }),
       env,
@@ -93,16 +114,28 @@ describe("Base Value Lab API", () => {
         contributor: "Tester",
       }),
     ]);
+    // Pending and rejected tests must never reach the page.
+    expect(prepare.mock.calls[1][0]).toContain("status = 'approved'");
   });
 
-  test("saves a contributor's test", async () => {
-    const { env, bind, prepare, limit } = createEnv();
+  test("keeps a public test out of the results until it is reviewed", async () => {
+    const { env, saved, limit } = createEnv();
     const response = await handleRequest(post(valid), env);
     expect(response.status).toBe(201);
     expect(limit).toHaveBeenCalledWith({ key: "bvl:203.0.113.7" });
-    expect(prepare.mock.calls[1][0]).toContain("ON CONFLICT(id) DO NOTHING");
-    const [id, mode, json, contributor] = bind.mock.calls[1];
-    expect([id, mode, contributor]).toEqual([valid.testId, "pve", "Tester"]);
+    expect(await response.json()).toMatchObject({
+      data: { status: "pending" },
+    });
+    const [sql, values] = saved.mock.calls[0];
+    expect(sql).toContain("ON CONFLICT(id) DO NOTHING");
+    const [id, mode, json, contributor, , status, testerId] = values;
+    expect([id, mode, contributor, status, testerId]).toEqual([
+      valid.testId,
+      "pve",
+      "Tester",
+      "pending",
+      null,
+    ]);
     expect(JSON.parse(json)).toMatchObject({
       id: valid.testId,
       entries: valid.entries,
@@ -112,12 +145,79 @@ describe("Base Value Lab API", () => {
     });
   });
 
+  test("approves a trusted tester's test under the name on their code", async () => {
+    const { env, saved, lookups } = createEnv({
+      tester: { id: "tester-1", name: "Trusted" },
+    });
+    const testerCode = "EXAMPLE-CODE-0000";
+    const response = await handleRequest(
+      post({ ...valid, contributor: "Someone else", testerCode }),
+      env,
+    );
+    expect(response.status).toBe(201);
+    const values = saved.mock.calls[0][1];
+    expect([values[3], values[5], values[6]]).toEqual([
+      "Trusted",
+      "approved",
+      "tester-1",
+    ]);
+    // Only the hash is looked up, and the code is not stored or echoed.
+    expect(JSON.stringify(lookups.mock.calls)).not.toContain(testerCode);
+    expect(JSON.stringify(values)).not.toContain(testerCode);
+    expect(await response.text()).not.toContain(testerCode);
+  });
+
+  test("accepts a tester code in any case", async () => {
+    const hashes = [];
+    for (const testerCode of ["EXAMPLE-CODE-0000", " example-Code-0000"]) {
+      const { env, lookups } = createEnv({
+        tester: { id: "tester-1", name: "Trusted" },
+      });
+      await handleRequest(post({ ...valid, testerCode }), env);
+      hashes.push(lookups.mock.calls[1].slice(1));
+    }
+    expect(JSON.stringify(hashes[0])).toMatch(/[0-9a-f]{64}/);
+    expect(hashes[0]).toEqual(hashes[1]);
+  });
+
+  test("refuses a wrong or revoked code instead of saving the test", async () => {
+    const { env, run, lookups } = createEnv();
+    const response = await handleRequest(
+      post({ ...valid, testerCode: "EXAMPLE-CODE-0000" }),
+      env,
+    );
+    expect(response.status).toBe(401);
+    expect(run).not.toHaveBeenCalled();
+    expect(lookups.mock.calls[1][0]).toContain("revoked = 0");
+  });
+
+  test("stores the sender's id only as a hash", async () => {
+    const { env, saved } = createEnv();
+    const clientId = "0b8c2a7e-6c0b-4d4e-9a49-6f1c6d2e5d11";
+    await handleRequest(post({ ...valid, clientId }), env);
+    const values = saved.mock.calls[0][1];
+    expect(values[7]).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(values)).not.toContain(clientId);
+  });
+
+  test("stops taking public tests when the review queue is full", async () => {
+    const { env, run } = createEnv({ pending: 1000 });
+    expect((await handleRequest(post(valid), env)).status).toBe(503);
+    expect(run).not.toHaveBeenCalled();
+    const trusted = createEnv({
+      pending: 1000,
+      tester: { id: "tester-1", name: "Trusted" },
+    });
+    const body = { ...valid, testerCode: "EXAMPLE-CODE-0000" };
+    expect((await handleRequest(post(body), trusted.env)).status).toBe(201);
+  });
+
   test("keeps the prediction and patch with the report, not as measured values", async () => {
-    const { env, bind } = createEnv();
+    const { env, saved } = createEnv();
     const prediction = { api: 100, nested: 150, flat: 151.75 };
     const body = { ...valid, prediction, gameVersion: "1.0.1" };
     expect((await handleRequest(post(body), env)).status).toBe(201);
-    expect(JSON.parse(bind.mock.calls[1][2])).toMatchObject({
+    expect(JSON.parse(saved.mock.calls[0][1][2])).toMatchObject({
       prediction,
       gameVersion: body.gameVersion,
       timer: valid.timer,
@@ -127,14 +227,14 @@ describe("Base Value Lab API", () => {
   });
 
   test("saves the game mode a contributor plays, when given", async () => {
-    const { env, bind } = createEnv();
+    const { env, saved } = createEnv();
     await handleRequest(post({ ...valid, playedMode: "season" }), env);
-    expect(JSON.parse(bind.mock.calls[1][2])).toMatchObject({
+    expect(JSON.parse(saved.mock.calls[0][1][2])).toMatchObject({
       playedMode: "season",
     });
     const plain = createEnv();
     await handleRequest(post(valid), plain.env);
-    expect(JSON.parse(plain.bind.mock.calls[1][2])).not.toHaveProperty(
+    expect(JSON.parse(plain.saved.mock.calls[0][1][2])).not.toHaveProperty(
       "playedMode",
     );
   });

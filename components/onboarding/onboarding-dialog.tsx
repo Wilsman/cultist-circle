@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
   animate,
@@ -365,6 +366,9 @@ export function OnboardingDialog() {
       return false;
     }
   });
+  // The lab explains itself, and this tour is about the calculator. It still
+  // shows once they move on to the rest of the site.
+  const inLab = (usePathname() ?? "").startsWith("/base-value-lab");
   const [[index, direction], setStep] = React.useState<[number, number]>([
     0, 1,
   ]);
@@ -395,7 +399,7 @@ export function OnboardingDialog() {
 
   return (
     <Dialog
-      open={open}
+      open={open && !inLab}
       onOpenChange={(v) => (v ? setOpen(true) : handleClose())}
     >
       <DialogContent
