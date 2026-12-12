@@ -22,7 +22,11 @@ import {
   type TranslatableMessage,
 } from "@/hooks/use-recipe-feedback";
 import { useLanguage } from "@/contexts/language-context";
-import { GAME_MODE_LABELS, type GameMode } from "@/lib/game-mode";
+import {
+  GAME_MODE_LABELS,
+  pickableGameModes,
+  type GameMode,
+} from "@/lib/game-mode";
 import {
   formatCompactRecency,
   formatLatestReport,
@@ -166,6 +170,7 @@ function VoteModePicker({
   const allowedMode = modeRestriction
     ? RESTRICTED_RECIPE_MODE[modeRestriction]
     : undefined;
+  const pickable = pickableGameModes(allowedMode);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -190,13 +195,15 @@ function VoteModePicker({
           {t("Choose game mode")}
         </p>
         <div
-          className="mt-2 grid grid-cols-3 gap-1.5"
+          className="mt-2 grid auto-cols-fr grid-flow-col gap-1.5"
           role="radiogroup"
           aria-label={t("Game mode for {vote} report", {
             vote: label.toLowerCase(),
           })}
         >
-          {FEEDBACK_MODES.map((mode) => {
+          {FEEDBACK_MODES.filter((mode) =>
+            pickable.includes(mode.value),
+          ).map((mode) => {
             const restricted =
               allowedMode !== undefined && mode.value !== allowedMode;
             const current = isCurrentVote && userMode === mode.value;

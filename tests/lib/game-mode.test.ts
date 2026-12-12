@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   fromTarkovJsonGameMode,
   getStoredGameMode,
+  pickableGameModes,
   toTarkovJsonGameMode,
 } from "@/lib/game-mode";
 
@@ -22,8 +23,20 @@ describe("game mode", () => {
   });
 
   test("restores valid persisted modes", () => {
-    expect(getStoredGameMode(storage({ gameMode: "season" }))).toBe("season");
+    expect(getStoredGameMode(storage({ gameMode: "pvp" }))).toBe("pvp");
     expect(getStoredGameMode(storage({ gameMode: "pve" }))).toBe("pve");
+  });
+
+  // Season is off between seasons. Update these when Season 2 starts.
+  test("offers no Season between seasons, unless it is already in use", () => {
+    expect(pickableGameModes()).toEqual(["pvp", "pve"]);
+    expect(pickableGameModes("season")).toEqual(["pvp", "pve", "season"]);
+  });
+
+  test("moves a saved Season choice to PVP between seasons", () => {
+    expect(
+      getStoredGameMode(storage({ gameMode: "season", isPVE: "true" })),
+    ).toBe("pvp");
   });
 
   test("migrates the legacy PVE boolean and defaults invalid values to PVP", () => {

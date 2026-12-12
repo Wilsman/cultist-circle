@@ -3,7 +3,11 @@
 import { useId } from "react";
 import { LayoutGroup, motion } from "framer-motion";
 import { useLanguage } from "@/contexts/language-context";
-import { GAME_MODE_LABELS, GAME_MODES, type GameMode } from "@/lib/game-mode";
+import {
+  GAME_MODE_LABELS,
+  pickableGameModes,
+  type GameMode,
+} from "@/lib/game-mode";
 
 interface ModeToggleProps {
   mode: GameMode;
@@ -33,11 +37,11 @@ export function ModeToggle({
       >
         <LayoutGroup id={layoutId}>
           <div
-            className="grid w-[216px] grid-cols-3 gap-0.5 sm:w-[228px]"
+            className="grid auto-cols-[72px] grid-flow-col gap-0.5 sm:auto-cols-[76px]"
             role="radiogroup"
             aria-label={t("Game mode")}
           >
-            {GAME_MODES.map((gameMode) => {
+            {pickableGameModes(mode).map((gameMode) => {
               const isActive = mode === gameMode;
               return (
                 <button

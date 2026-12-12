@@ -25,7 +25,11 @@ import {
 } from "@/components/ui/command";
 import { useItemsData } from "@/hooks/use-items-data";
 import { useLanguage } from "@/contexts/language-context";
-import { GAME_MODES, GAME_MODE_LABELS, type GameMode } from "@/lib/game-mode";
+import {
+  GAME_MODE_LABELS,
+  pickableGameModes,
+  type GameMode,
+} from "@/lib/game-mode";
 import {
   recipeSubmissionSchema,
   SPECIAL_RECIPE_TIMERS,
@@ -356,7 +360,7 @@ function SubmissionDialog({
                 {t("Game mode")}
               </legend>
               <div className="flex flex-wrap gap-2">
-                {GAME_MODES.map((mode) => (
+                {pickableGameModes(gameMode).map((mode) => (
                   <label
                     key={mode}
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${gameMode === mode ? "border-amber-400/60 bg-amber-400/10 text-amber-200" : "border-gray-700 text-gray-400"}`}

@@ -109,7 +109,7 @@ describe("Tarkov request status UI", () => {
     // Full-App render with real backoff waits: allow headroom under load.
   }, 15000);
 
-  it("switches the calculator to Season and persists the selection", async () => {
+  it("switches the calculator's game mode, persists it and hides Season between seasons", async () => {
     const { App } = await import("@/components/app");
     useItemsDataMock.mockReturnValue({
       data: [],
@@ -127,11 +127,12 @@ describe("Tarkov request status UI", () => {
     });
 
     renderWithLanguage(<App />);
-    fireEvent.click(await screen.findByRole("radio", { name: "Season" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "PVE" }));
+    expect(screen.queryByRole("radio", { name: "Season" })).toBeNull();
 
     await waitFor(() => {
-      expect(useItemsDataMock).toHaveBeenLastCalledWith("season");
-      expect(localStorage.getItem("gameMode")).toBe("season");
+      expect(useItemsDataMock).toHaveBeenLastCalledWith("pve");
+      expect(localStorage.getItem("gameMode")).toBe("pve");
     });
     // Full-App render with real backoff waits: allow headroom under load.
   }, 15000);
@@ -188,16 +189,5 @@ describe("Tarkov request status UI", () => {
       );
     });
     expect(fetchMinimalTarkovDataMock).toHaveBeenCalledTimes(2);
-
-    fireEvent.click(screen.getByRole("radio", { name: "Season" }));
-
-    await waitFor(() => {
-      expect(fetchMinimalTarkovDataMock).toHaveBeenCalledWith(
-        "pvp-season",
-        "en",
-        expect.any(Object),
-      );
-    });
-    expect(fetchMinimalTarkovDataMock).toHaveBeenCalledTimes(3);
   });
 });

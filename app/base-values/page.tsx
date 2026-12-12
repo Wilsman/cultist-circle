@@ -18,11 +18,11 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFavorites } from "@/hooks/use-favorites";
 import {
-  GAME_MODES,
   GAME_MODE_LABELS,
   GAME_MODE_STORAGE_KEY,
   LEGACY_PVE_STORAGE_KEY,
   getStoredGameMode,
+  pickableGameModes,
   toTarkovJsonGameMode,
   type GameMode,
 } from "@/lib/game-mode";
@@ -911,7 +911,7 @@ export default function ItemsTablePage() {
               role="radiogroup"
               aria-label={t("Game mode")}
             >
-              {GAME_MODES.map((gameMode) => (
+              {pickableGameModes(mode).map((gameMode) => (
                 <button
                   key={gameMode}
                   type="button"

@@ -57,7 +57,11 @@ import {
 } from "@/components/ui/select";
 import { CompleteRitualDialog } from "@/components/ritual-tracker/complete-ritual-dialog";
 import { useLanguage } from "@/contexts/language-context";
-import { GAME_MODE_LABELS, GAME_MODES, type GameMode } from "@/lib/game-mode";
+import {
+  GAME_MODE_LABELS,
+  pickableGameModes,
+  type GameMode,
+} from "@/lib/game-mode";
 import {
   deleteRitual,
   listRituals,
@@ -546,7 +550,7 @@ export function TrackerDashboard() {
             role="group"
             aria-label={t("Filter by game mode")}
           >
-            {(["all", ...GAME_MODES] as ModeFilter[]).map((mode) => (
+            {(["all", ...pickableGameModes()] as ModeFilter[]).map((mode) => (
               <button
                 key={mode}
                 type="button"

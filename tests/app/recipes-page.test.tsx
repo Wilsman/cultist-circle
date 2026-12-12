@@ -158,12 +158,12 @@ describe("RecipesPage completion tracker", () => {
       .map((checkbox) => checkbox.getAttribute("aria-label"));
   }
 
-  it("uses the persisted Season item dataset", () => {
-    localStorage.setItem("gameMode", "season");
+  it("uses the persisted game mode's item dataset", () => {
+    localStorage.setItem("gameMode", "pve");
 
     render(<RecipesPage />);
 
-    expect(useRecipeItemDataMock).toHaveBeenCalledWith("season");
+    expect(useRecipeItemDataMock).toHaveBeenCalledWith("pve");
   });
 
   it("marks one-time recipes with a crossed-out repeatable badge", () => {
