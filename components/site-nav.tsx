@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   Table,
   BookOpen,
+  FlaskConical,
   HelpCircle,
   Settings,
   Calculator,
@@ -46,6 +47,7 @@ const primaryLinks = [
   { href: "/tracker", label: "Tracker", icon: TimerReset },
   { href: "/scan", label: "Stash Scan", icon: ScanSearch },
   { href: "/base-values", label: "Base Values", icon: Table },
+  { href: "/base-value-lab", label: "Base Value Lab", icon: FlaskConical },
 ] as const;
 
 const isNewLink = (label: string) =>
@@ -91,7 +93,7 @@ function ItemSearchButton() {
       <span className="hidden text-[13px] font-medium text-slate-300 sm:inline">
         {t("Item Search")}
       </span>
-      <kbd className="hidden rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-sans text-[10px] font-medium text-slate-400 sm:inline">
+      <kbd className="hidden rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-sans text-[10px] font-medium text-slate-400 sm:inline lg:hidden xl:inline">
         {isMac ? "⌘ K" : "Ctrl K"}
       </kbd>
     </button>
@@ -236,27 +238,39 @@ export function SiteNav() {
           </Link>
 
           <div className="hidden min-w-0 items-center md:flex">
-            <div className="flex items-center gap-0.5">
+            <div className="flex min-w-0 items-center gap-0.5">
               {links.map(({ href, label, icon: Icon }) => {
                 const isActive = isActiveLink(href);
+                // The last link gives way first: its name wraps out of sight and
+                // leaves the icon when a language needs the room.
+                const isLab = href === "/base-value-lab";
 
                 return (
                   <Link
                     key={href}
                     href={href}
+                    title={isLab ? t(label) : undefined}
                     aria-label={t(label)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-0 text-[13px] font-medium transition-colors duration-150 lg:w-auto lg:px-3 ${
+                    className={`relative inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-0 text-[13px] font-medium transition-colors duration-150 lg:w-auto ${isLab ? "lg:min-w-0 lg:px-2" : "lg:px-2.5 xl:px-3"} ${
                       isActive
                         ? "text-slate-100"
                         : "text-slate-400 hover:bg-white/[0.035] hover:text-slate-100"
                     }`}
                   >
-                    <Icon
-                      className={`h-[17px] w-[17px] shrink-0 lg:hidden ${isActive ? "text-cyan-300" : "text-slate-500"}`}
-                      strokeWidth={1.8}
-                    />
-                    <span className="hidden lg:inline">{t(label)}</span>
+                    <span
+                      className={
+                        isLab
+                          ? "flex h-5 min-w-[17px] flex-wrap justify-center gap-x-1.5 overflow-hidden leading-5"
+                          : "contents"
+                      }
+                    >
+                      <Icon
+                        className={`h-[17px] w-[17px] shrink-0 ${isLab ? "my-px" : "lg:hidden"} ${isActive ? "text-cyan-300" : "text-slate-500"}`}
+                        strokeWidth={1.8}
+                      />
+                      <span className="hidden lg:inline">{t(label)}</span>
+                    </span>
                     {isNewLink(label) && (
                       <NewBadge className="hidden lg:inline-flex" />
                     )}

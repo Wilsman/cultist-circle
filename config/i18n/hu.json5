@@ -198,6 +198,7 @@
   "Base value per ₽ spent": "Alapérték elköltött ₽-ként",
   "Base Value Uncertainty:": "Bizonytalan alapérték:",
   "Base value uses the tested result. Item data adds up to {value}.": "Az alapérték a tesztelt eredményből származik. A tárgyadatok összege {value}.",
+  "Base Value Lab": "Alapérték-labor",
   "Base Value: High to Low": "Alapérték: csökkenő",
   "Base Value: Low to High": "Alapérték: növekvő",
   "Base Values": "Alapértékek",

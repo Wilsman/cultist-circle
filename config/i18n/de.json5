@@ -198,6 +198,7 @@
   "Base value per ₽ spent": "Basiswert pro ausgegebenem ₽",
   "Base Value Uncertainty:": "Unsicherer Basiswert:",
   "Base value uses the tested result. Item data adds up to {value}.": "Der Basiswert stammt aus dem getesteten Ergebnis. Die Gegenstandsdaten ergeben {value}.",
+  "Base Value Lab": "Basiswert-Labor",
   "Base Value: High to Low": "Basiswert: absteigend",
   "Base Value: Low to High": "Basiswert: aufsteigend",
   "Base Values": "Basiswerte",

@@ -198,6 +198,7 @@
   "Base value per ₽ spent": "Základní hodnota za každý utracený ₽",
   "Base Value Uncertainty:": "Nejistá základní hodnota:",
   "Base value uses the tested result. Item data adds up to {value}.": "Základní hodnota vychází z otestovaného výsledku. Data předmětů dávají součet {value}.",
+  "Base Value Lab": "Laboratoř základních hodnot",
   "Base Value: High to Low": "Základní hodnota: od nejvyšší",
   "Base Value: Low to High": "Základní hodnota: od nejnižší",
   "Base Values": "Základní hodnoty",

@@ -16,6 +16,7 @@ const DYNAMIC_KEYS = [
   "Tracker",
   "Stash Scan",
   "Base Values",
+  "Base Value Lab",
   "Help & FAQ",
   "Updates",
   "General",

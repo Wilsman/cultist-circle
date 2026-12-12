@@ -198,6 +198,7 @@
   "Base value per ₽ spent": "支出 ₽ あたりのベース値",
   "Base Value Uncertainty:": "ベース値の不確実性:",
   "Base value uses the tested result. Item data adds up to {value}.": "ベース値は検証済みの結果を使用しています。アイテムデータの合計は {value} です。",
+  "Base Value Lab": "ベース値ラボ",
   "Base Value: High to Low": "ベース値: 高い順",
   "Base Value: Low to High": "ベース値: 低い順",
   "Base Values": "ベース値",

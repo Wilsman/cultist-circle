@@ -198,6 +198,7 @@
   "Base value per ₽ spent": "Базовая стоимость на потраченный ₽",
   "Base Value Uncertainty:": "Неточность базовой стоимости:",
   "Base value uses the tested result. Item data adds up to {value}.": "Базовая стоимость взята из проверенного результата. По данным предметов сумма {value}.",
+  "Base Value Lab": "Лаборатория базовых цен",
   "Base Value: High to Low": "Базовая цена: по убыванию",
   "Base Value: Low to High": "Базовая цена: по возрастанию",
   "Base Values": "Базовые цены",
