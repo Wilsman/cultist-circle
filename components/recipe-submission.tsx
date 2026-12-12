@@ -27,7 +27,8 @@ import { useItemsData } from "@/hooks/use-items-data";
 import { useLanguage } from "@/contexts/language-context";
 import {
   GAME_MODE_LABELS,
-  pickableGameModes,
+  GAME_MODES,
+  isGameModeAvailable,
   type GameMode,
 } from "@/lib/game-mode";
 import {
@@ -360,16 +361,17 @@ function SubmissionDialog({
                 {t("Game mode")}
               </legend>
               <div className="flex flex-wrap gap-2">
-                {pickableGameModes(gameMode).map((mode) => (
+                {GAME_MODES.map((mode) => (
                   <label
                     key={mode}
-                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${gameMode === mode ? "border-amber-400/60 bg-amber-400/10 text-amber-200" : "border-gray-700 text-gray-400"}`}
+                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${isGameModeAvailable(mode) ? "cursor-pointer" : "cursor-not-allowed opacity-40"} ${gameMode === mode ? "border-amber-400/60 bg-amber-400/10 text-amber-200" : "border-gray-700 text-gray-400"}`}
                   >
                     <input
                       type="radio"
                       name="submission-mode"
                       value={mode}
                       checked={mode === gameMode}
+                      disabled={!isGameModeAvailable(mode)}
                       onChange={() => setGameMode(mode)}
                       className="accent-amber-400"
                     />

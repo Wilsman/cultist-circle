@@ -171,13 +171,13 @@ describe("RecipeFeedback component", () => {
     });
   });
 
-  it("offers no PVP Season report on regular recipes between seasons", async () => {
+  it("greys out PVP Season on regular recipes between seasons", async () => {
     renderFeedback();
     fireEvent.click(
       await screen.findByRole("button", { name: /mark as worked/i }),
     );
-    expect(screen.getAllByRole("radio")).toHaveLength(2);
-    expect(screen.queryByRole("radio", { name: "PVP-S" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "PVP" })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: "PVP-S" })).toBeDisabled();
   });
 
   it("opens a keyboard and touch accessible mode breakdown including legacy totals", async () => {
@@ -305,7 +305,7 @@ describe("RecipeFeedback component", () => {
     );
     expect(screen.getByRole("radio", { name: "PVP" })).toBeEnabled();
     expect(screen.getByRole("radio", { name: "PVE" })).toBeDisabled();
-    expect(screen.queryByRole("radio", { name: "PVP-S" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "PVP-S" })).toBeDisabled();
     expect(screen.getByText(/only be reported for PVP/i)).toBeInTheDocument();
   });
 

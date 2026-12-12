@@ -24,7 +24,7 @@ import {
 import { useLanguage } from "@/contexts/language-context";
 import {
   GAME_MODE_LABELS,
-  pickableGameModes,
+  isGameModeAvailable,
   type GameMode,
 } from "@/lib/game-mode";
 import {
@@ -170,7 +170,6 @@ function VoteModePicker({
   const allowedMode = modeRestriction
     ? RESTRICTED_RECIPE_MODE[modeRestriction]
     : undefined;
-  const pickable = pickableGameModes(allowedMode);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -195,18 +194,19 @@ function VoteModePicker({
           {t("Choose game mode")}
         </p>
         <div
-          className="mt-2 grid auto-cols-fr grid-flow-col gap-1.5"
+          className="mt-2 grid grid-cols-3 gap-1.5"
           role="radiogroup"
           aria-label={t("Game mode for {vote} report", {
             vote: label.toLowerCase(),
           })}
         >
-          {FEEDBACK_MODES.filter((mode) =>
-            pickable.includes(mode.value),
-          ).map((mode) => {
+          {FEEDBACK_MODES.map((mode) => {
             const restricted =
               allowedMode !== undefined && mode.value !== allowedMode;
             const current = isCurrentVote && userMode === mode.value;
+            // Recipes that only work in Season still take Season reports.
+            const unavailable =
+              allowedMode === undefined && !isGameModeAvailable(mode.value);
             return (
               <button
                 key={mode.value}
@@ -220,7 +220,7 @@ function VoteModePicker({
                     : mode.title
                 }
                 aria-checked={current}
-                disabled={restricted || current}
+                disabled={restricted || unavailable || current}
                 onClick={() => {
                   onSelect(mode.value);
                   setOpen(false);
@@ -230,7 +230,7 @@ function VoteModePicker({
                   current
                     ? "border-blue-400/40 bg-blue-500/20 text-blue-200"
                     : "border-gray-700/80 bg-gray-950/45 text-gray-400 hover:border-gray-600 hover:bg-gray-800 hover:text-gray-100",
-                  restricted &&
+                  (restricted || (unavailable && !current)) &&
                     "cursor-not-allowed border-gray-800 text-gray-700 opacity-60 hover:border-gray-800 hover:bg-gray-950/45 hover:text-gray-700",
                 )}
               >

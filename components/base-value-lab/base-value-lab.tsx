@@ -59,7 +59,7 @@ import {
   type BaseValueTestSubmission,
 } from "@/lib/base-value-submission";
 import {
-  pickableGameModes,
+  isGameModeAvailable,
   toTarkovJsonGameMode,
   type GameMode,
 } from "@/lib/game-mode";
@@ -70,9 +70,7 @@ const MODE_LABELS: Record<GameMode, string> = {
   season: "PvP Season",
 };
 // Order of the game mode buttons.
-const PLAYED_MODES = (["pve", "pvp", "season"] as const).filter((mode) =>
-  pickableGameModes().includes(mode),
-);
+const PLAYED_MODES: readonly GameMode[] = ["pve", "pvp", "season"];
 
 async function copyName(name: string) {
   try {
@@ -448,6 +446,7 @@ export function BaseValueLab({
                     size="sm"
                     variant={m === prefs.played ? "default" : "outline"}
                     aria-pressed={m === prefs.played}
+                    disabled={!isGameModeAvailable(m)}
                     onClick={() => {
                       updatePrefs({ played: m === prefs.played ? null : m });
                       setSkip(new Set());

@@ -18,11 +18,12 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFavorites } from "@/hooks/use-favorites";
 import {
+  GAME_MODES,
   GAME_MODE_LABELS,
   GAME_MODE_STORAGE_KEY,
   LEGACY_PVE_STORAGE_KEY,
   getStoredGameMode,
-  pickableGameModes,
+  isGameModeAvailable,
   toTarkovJsonGameMode,
   type GameMode,
 } from "@/lib/game-mode";
@@ -911,12 +912,13 @@ export default function ItemsTablePage() {
               role="radiogroup"
               aria-label={t("Game mode")}
             >
-              {pickableGameModes(mode).map((gameMode) => (
+              {GAME_MODES.map((gameMode) => (
                 <button
                   key={gameMode}
                   type="button"
                   role="radio"
                   aria-checked={mode === gameMode}
+                  disabled={!isGameModeAvailable(gameMode)}
                   onClick={() => {
                     startTransition(() => {
                       setMode(gameMode);
@@ -929,10 +931,10 @@ export default function ItemsTablePage() {
                       }));
                     });
                   }}
-                  className={`h-7 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
+                  className={`h-7 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 ${
                     mode === gameMode
                       ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-muted-foreground enabled:hover:text-foreground"
                   }`}
                 >
                   {GAME_MODE_LABELS[gameMode]}

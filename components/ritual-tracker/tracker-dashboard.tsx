@@ -59,7 +59,8 @@ import { CompleteRitualDialog } from "@/components/ritual-tracker/complete-ritua
 import { useLanguage } from "@/contexts/language-context";
 import {
   GAME_MODE_LABELS,
-  pickableGameModes,
+  GAME_MODES,
+  isGameModeAvailable,
   type GameMode,
 } from "@/lib/game-mode";
 import {
@@ -550,12 +551,13 @@ export function TrackerDashboard() {
             role="group"
             aria-label={t("Filter by game mode")}
           >
-            {(["all", ...pickableGameModes()] as ModeFilter[]).map((mode) => (
+            {(["all", ...GAME_MODES] as ModeFilter[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
+                disabled={mode !== "all" && !isGameModeAvailable(mode)}
                 onClick={() => setModeFilter(mode)}
-                className={`rounded-full px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${modeFilter === mode ? "bg-amber-400 text-black" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}
+                className={`rounded-full px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 disabled:cursor-not-allowed disabled:opacity-40 ${modeFilter === mode ? "bg-amber-400 text-black" : "text-slate-400 enabled:hover:bg-white/5 enabled:hover:text-white"}`}
               >
                 {mode === "all" ? t("All modes") : t(GAME_MODE_LABELS[mode])}
               </button>

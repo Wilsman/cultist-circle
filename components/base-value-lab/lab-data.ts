@@ -7,7 +7,7 @@ import {
   type LabTest,
   type Subject,
 } from "@/lib/base-value-lab";
-import { pickableGameModes, type GameMode } from "@/lib/game-mode";
+import { AVAILABLE_GAME_MODES, type GameMode } from "@/lib/game-mode";
 import type { BaseValueTestSubmission } from "@/lib/base-value-submission";
 
 export const LAB_ENDPOINT = `${process.env.NODE_ENV === "development" ? "" : "https://cultist-circle-feedback.cultistcircle.workers.dev"}/api/base-value-lab`;
@@ -36,7 +36,7 @@ export function loadPrefs(): Prefs {
   try {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
     return {
-      played: pickableGameModes().find((mode) => mode === raw.played) ?? null,
+      played: AVAILABLE_GAME_MODES.find((mode) => mode === raw.played) ?? null,
       name: typeof raw.name === "string" ? raw.name : "",
       skill: typeof raw.skill === "string" ? raw.skill : "",
       level: typeof raw.level === "string" ? raw.level : "",

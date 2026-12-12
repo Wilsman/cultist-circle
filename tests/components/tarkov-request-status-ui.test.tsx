@@ -109,7 +109,7 @@ describe("Tarkov request status UI", () => {
     // Full-App render with real backoff waits: allow headroom under load.
   }, 15000);
 
-  it("switches the calculator's game mode, persists it and hides Season between seasons", async () => {
+  it("switches the calculator's game mode, persists it and greys out Season between seasons", async () => {
     const { App } = await import("@/components/app");
     useItemsDataMock.mockReturnValue({
       data: [],
@@ -128,7 +128,7 @@ describe("Tarkov request status UI", () => {
 
     renderWithLanguage(<App />);
     fireEvent.click(await screen.findByRole("radio", { name: "PVE" }));
-    expect(screen.queryByRole("radio", { name: "Season" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Season" })).toBeDisabled();
 
     await waitFor(() => {
       expect(useItemsDataMock).toHaveBeenLastCalledWith("pve");

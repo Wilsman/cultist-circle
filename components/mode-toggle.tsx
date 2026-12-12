@@ -5,7 +5,8 @@ import { LayoutGroup, motion } from "framer-motion";
 import { useLanguage } from "@/contexts/language-context";
 import {
   GAME_MODE_LABELS,
-  pickableGameModes,
+  GAME_MODES,
+  isGameModeAvailable,
   type GameMode,
 } from "@/lib/game-mode";
 
@@ -37,11 +38,11 @@ export function ModeToggle({
       >
         <LayoutGroup id={layoutId}>
           <div
-            className="grid auto-cols-[72px] grid-flow-col gap-0.5 sm:auto-cols-[76px]"
+            className="grid w-[216px] grid-cols-3 gap-0.5 sm:w-[228px]"
             role="radiogroup"
             aria-label={t("Game mode")}
           >
-            {pickableGameModes(mode).map((gameMode) => {
+            {GAME_MODES.map((gameMode) => {
               const isActive = mode === gameMode;
               return (
                 <button
@@ -49,11 +50,12 @@ export function ModeToggle({
                   type="button"
                   role="radio"
                   aria-checked={isActive}
+                  disabled={!isGameModeAvailable(gameMode)}
                   onClick={() => onModeChange(gameMode)}
-                  className={`relative isolate flex h-9 items-center justify-center rounded-full px-2 text-[13px] font-semibold leading-none tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
+                  className={`relative isolate flex h-9 items-center justify-center rounded-full px-2 text-[13px] font-semibold leading-none tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-40 ${
                     isActive
                       ? "text-white"
-                      : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
+                      : "text-slate-400 enabled:hover:bg-white/[0.04] enabled:hover:text-slate-200"
                   }`}
                 >
                   {isActive && (

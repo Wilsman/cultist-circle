@@ -15,8 +15,8 @@ import {
   DEFAULT_PLAYER_LEVEL,
 } from "@/config/flea-level-requirements";
 import {
+  AVAILABLE_GAME_MODES,
   GAME_MODE_STORAGE_KEY,
-  pickableGameModes,
   type GameMode,
 } from "@/lib/game-mode";
 
@@ -43,7 +43,7 @@ export function useAppSettings() {
   const [gameMode, setGameMode] = useLocalStorageString<GameMode>(
     GAME_MODE_STORAGE_KEY,
     "pvp",
-    pickableGameModes(),
+    AVAILABLE_GAME_MODES,
   );
 
   // Sort option

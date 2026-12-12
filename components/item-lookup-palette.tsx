@@ -35,9 +35,11 @@ import {
   tarkovRecipes,
 } from "@/data/recipes";
 import {
+  AVAILABLE_GAME_MODES,
+  GAME_MODES,
   GAME_MODE_LABELS,
   getStoredGameMode,
-  pickableGameModes,
+  isGameModeAvailable,
   type GameMode,
 } from "@/lib/game-mode";
 import { getTraderAvatar } from "@/lib/trader-avatars";
@@ -840,19 +842,20 @@ function PaletteBody({
           title={t("Switch game mode (Tab)")}
           className="flex shrink-0 items-center rounded-lg bg-white/[0.04] p-0.5 ring-1 ring-inset ring-white/[0.06]"
         >
-          {pickableGameModes(mode).map((option) => (
+          {GAME_MODES.map((option) => (
             <button
               key={option}
               type="button"
               role="radio"
               aria-checked={option === mode}
+              disabled={!isGameModeAvailable(option)}
               tabIndex={-1}
               onClick={() => onModeChange(option)}
               className={cn(
-                "h-6 rounded-md px-2 text-[11px] font-semibold tracking-wide transition-colors focus-visible:ring-0 focus-visible:ring-offset-0",
+                "h-6 rounded-md px-2 text-[11px] font-semibold tracking-wide transition-colors focus-visible:ring-0 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-40",
                 option === mode
                   ? "bg-cyan-300/[0.12] text-cyan-200 shadow-[inset_0_0_0_1px_rgba(103,232,249,0.25)]"
-                  : "text-slate-500 hover:text-slate-300",
+                  : "text-slate-500 enabled:hover:text-slate-300",
               )}
             >
               {GAME_MODE_LABELS[option]}
@@ -1047,7 +1050,7 @@ export default function ItemLookupPalette({
 
   const cycleMode = (direction: 1 | -1) => {
     setMode((current) => {
-      const modes = pickableGameModes(current);
+      const modes = AVAILABLE_GAME_MODES;
       const position = modes.indexOf(current);
       return modes[(position + direction + modes.length) % modes.length];
     });
