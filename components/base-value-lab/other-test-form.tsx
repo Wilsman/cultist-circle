@@ -10,10 +10,13 @@ import { gunVersion } from "@/lib/base-value-site";
 
 export interface OtherTest {
   entries: { subjectId: string; qty: number }[];
-  fillers: { itemId: string; name: string; baseValue: number; qty: number }[];
+  fillers: { itemId?: string; name: string; baseValue: number; qty: number }[];
   timer: Timer;
   notes: string;
 }
+
+/** The oldest tests only have the item's name. */
+const fillerKey = (f: OtherTest["fillers"][number]) => f.itemId ?? f.name;
 
 const MAX_ENTRIES = 5;
 const MAX_FILLERS = 10;
@@ -53,13 +56,15 @@ function QtyInput({
 /**
  * For a tester who sacrificed something other than the suggested test (or lost
  * the card, for instance by refreshing the page): they say exactly what went
- * into the circle and what timer they got.
+ * into the circle and what timer they got. With `editing` it changes a test
+ * that was already sent.
  */
 export function OtherTestForm({
   subjects,
   items,
   sending,
   sender,
+  editing,
   onSubmit,
 }: {
   subjects: Subject[];
@@ -67,16 +72,24 @@ export function OtherTestForm({
   sending: boolean;
   /** Who is sending it. */
   sender?: ReactNode;
+  /** The sent test to change, and what saving it means. */
+  editing?: {
+    test: Omit<OtherTest, "timer"> & { timer: Timer | null };
+    note: string;
+    onClose: () => void;
+  };
   onSubmit: (test: OtherTest) => Promise<boolean>;
 }) {
-  const [open, setOpen] = useState(false);
-  const [entries, setEntries] = useState<{ subjectId: string; qty: number }[]>(
-    [],
+  const [open, setOpen] = useState(Boolean(editing));
+  const [entries, setEntries] = useState<OtherTest["entries"]>(
+    editing?.test.entries ?? [],
   );
-  const [fillers, setFillers] = useState<OtherTest["fillers"]>([]);
+  const [fillers, setFillers] = useState<OtherTest["fillers"]>(
+    editing?.test.fillers ?? [],
+  );
   const [search, setSearch] = useState("");
-  const [timer, setTimer] = useState<Timer | null>(null);
-  const [notes, setNotes] = useState("");
+  const [timer, setTimer] = useState<Timer | null>(editing?.test.timer ?? null);
+  const [notes, setNotes] = useState(editing?.test.notes ?? "");
 
   const options = useMemo(
     () =>
@@ -115,7 +128,7 @@ export function OtherTestForm({
   async function send() {
     if (!ready || !timer || sending) return;
     const saved = await onSubmit({ entries, fillers, timer, notes });
-    if (saved) reset();
+    if (saved && !editing) reset();
   }
 
   if (!open) {
@@ -132,17 +145,19 @@ export function OtherTestForm({
     <div className="mt-4 space-y-5 rounded-xl border border-gray-700 bg-gray-900/70 p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-medium">I did a different test</p>
+          <p className="font-medium">
+            {editing ? "Edit test" : "I did a different test"}
+          </p>
           <p className="mt-1 text-sm text-gray-400">
-            Say exactly what you put in the circle and the timer you got.
-            Include everything that was in there.
+            {editing?.note ??
+              "Say exactly what you put in the circle and the timer you got. Include everything that was in there."}
           </p>
         </div>
         <Button
           variant="ghost"
           size="icon"
           aria-label="Close"
-          onClick={() => setOpen(false)}
+          onClick={() => (editing ? editing.onClose() : setOpen(false))}
         >
           <X className="h-4 w-4" />
         </Button>
@@ -224,7 +239,7 @@ export function OtherTestForm({
       <section className="space-y-2">
         <h3 className="text-sm font-medium">Any other items in the circle</h3>
         {fillers.map((f) => (
-          <div key={f.itemId} className="flex items-center gap-2">
+          <div key={fillerKey(f)} className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm">{f.name}</span>
             <QtyInput
               label={`Quantity of ${f.name}`}
@@ -232,7 +247,7 @@ export function OtherTestForm({
               onChange={(qty) =>
                 setFillers((current) =>
                   current.map((c) =>
-                    c.itemId === f.itemId ? { ...c, qty } : c,
+                    fillerKey(c) === fillerKey(f) ? { ...c, qty } : c,
                   ),
                 )
               }
@@ -243,7 +258,7 @@ export function OtherTestForm({
               aria-label={`Remove ${f.name}`}
               onClick={() =>
                 setFillers((current) =>
-                  current.filter((c) => c.itemId !== f.itemId),
+                  current.filter((c) => fillerKey(c) !== fillerKey(f)),
                 )
               }
             >
@@ -317,7 +332,7 @@ export function OtherTestForm({
 
       <Button onClick={() => void send()} disabled={!ready || sending}>
         {sending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-        Send result
+        {editing ? "Save changes" : "Send result"}
       </Button>
     </div>
   );

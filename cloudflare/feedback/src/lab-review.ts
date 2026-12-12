@@ -24,12 +24,14 @@ type ReviewRow = {
   approved_before: number | null;
   rejected_before: number | null;
   reviewed_at: string | null;
+  edited_at: string | null;
   reviewer: string | null;
 };
 
 // Discord IDs stay here. The page only needs names.
 const SELECT_TESTS = `
   SELECT t.id, t.data_json, t.status, t.created_at, t.reviewed_at,
+         t.edited_at,
          COALESCE(u.username, t.contributor) AS username, u.display_name,
          t.discord_id IS ?1 AS own,
          c.approved AS approved_before, c.rejected AS rejected_before,
@@ -60,6 +62,7 @@ function toReview(row: ReviewRow): JsonRecord[] {
         approvedBefore: row.approved_before ?? 0,
         rejectedBefore: row.rejected_before ?? 0,
         reviewedAt: row.reviewed_at,
+        editedAt: row.edited_at,
         reviewer: row.reviewer,
       },
     ];
@@ -85,12 +88,16 @@ async function loadReviews(env: Env, discordId: string) {
   };
 }
 
-/** Saves a decision. False when the test can't take it (any more). */
+/**
+ * Saves a decision. False when the test can't take it (any more), or when its
+ * sender has changed it since the reviewer loaded it (`editedAt`).
+ */
 async function decide(
   env: Env,
   discordId: string,
   action: "approve" | "reject" | "undo",
   id: string,
+  editedAt: string | null,
 ): Promise<boolean> {
   const statement =
     action === "undo"
@@ -104,12 +111,13 @@ async function decide(
           `UPDATE base_value_tests
            SET status = ?3, reviewed_by = ?2, reviewed_at = ?4
            WHERE id = ?1 AND hidden = 0 AND status = 'pending'
-             AND discord_id IS NOT ?2`,
+             AND discord_id IS NOT ?2 AND edited_at IS ?5`,
         ).bind(
           id,
           discordId,
           action === "approve" ? "approved" : "rejected",
           new Date().toISOString(),
+          editedAt,
         );
   const result = await statement.run();
   return result.meta.changes > 0;
@@ -143,7 +151,11 @@ export async function handleLabReview(
       const contentType = request.headers.get("content-type")?.toLowerCase();
       if (!contentType?.startsWith("application/json"))
         return fail("Invalid request.", 400);
-      let body: { id?: unknown; action?: unknown } | null = null;
+      let body: {
+        id?: unknown;
+        action?: unknown;
+        editedAt?: unknown;
+      } | null = null;
       try {
         body = JSON.parse((await readBoundedBody(request)) ?? "");
       } catch {
@@ -157,8 +169,10 @@ export async function handleLabReview(
         (action !== "approve" && action !== "reject" && action !== "undo")
       )
         return fail("Invalid request.", 400);
-      if (!(await decide(env, user.discordId, action, id)))
-        return fail("Someone has already dealt with that test.", 409);
+      const editedAt =
+        typeof body?.editedAt === "string" ? body.editedAt : null;
+      if (!(await decide(env, user.discordId, action, id, editedAt)))
+        return fail("That test was just changed or already reviewed.", 409);
     }
 
     return jsonResponse(

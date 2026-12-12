@@ -41,6 +41,8 @@ interface Review {
   approvedBefore: number;
   rejectedBefore: number;
   reviewedAt: string | null;
+  /** When the sender last changed it. */
+  editedAt: string | null;
   reviewer: string | null;
 }
 interface Reviews {
@@ -73,20 +75,24 @@ const VERDICTS: Record<Verdict, { text: string; className: string }> = {
     className: "border-gray-600 text-gray-300",
   },
 };
-const PILL = "rounded-full border px-2.5 py-0.5 text-xs font-medium";
+export const PILL = "rounded-full border px-2.5 py-0.5 text-xs font-medium";
 
 const rub = (n: number) => `${Math.round(n).toLocaleString("en-US")} ₽`;
 function range({ lo, hi }: Range) {
   if (hi < Infinity) return `${rub(lo)} to ${rub(hi)}`;
   return lo > 0 ? `over ${rub(lo)}` : "not measured";
 }
-const when = (iso: string) =>
+export const when = (iso: string) =>
   new Date(iso).toLocaleString(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
   });
 
-async function request(body?: { id: string; action: Action }) {
+async function request(body?: {
+  id: string;
+  action: Action;
+  editedAt: string | null;
+}) {
   const response = await fetch(`${LAB_ENDPOINT}?view=review`, {
     credentials: "include",
     cache: "no-store",
@@ -105,7 +111,7 @@ async function request(body?: { id: string; action: Action }) {
   return json.data;
 }
 
-async function copyReference(reference: string) {
+export async function copyReference(reference: string) {
   try {
     await navigator.clipboard.writeText(reference);
     toast.success(`Copied ${reference}`);
@@ -150,7 +156,7 @@ export function ReviewPage() {
   );
 }
 
-function Loading() {
+export function Loading() {
   return (
     <p role="status" className="flex items-center gap-2 text-sm text-gray-400">
       <Loader2 className="h-4 w-4 animate-spin" /> Loading…
@@ -222,7 +228,9 @@ function ReviewList() {
   async function decide(review: Review, action: Action) {
     setBusy(true);
     try {
-      setReviews(await request({ id: review.id, action }));
+      setReviews(
+        await request({ id: review.id, action, editedAt: review.editedAt }),
+      );
       const reference = testReference(review.id);
       toast.success(
         action === "undo"
@@ -364,7 +372,7 @@ function ReviewList() {
   );
 }
 
-function label(id: string, subjects: readonly Subject[]) {
+export function label(id: string, subjects: readonly Subject[]) {
   const subject = subjects.find((s) => s.id === id);
   if (!subject) return "Unknown item";
   const version = gunVersion(subject);
@@ -438,6 +446,7 @@ function WaitingTest({
         <span className="block text-xs text-gray-400">
           {when(review.sentAt)} · {review.approvedBefore} approved,{" "}
           {review.rejectedBefore} rejected before
+          {review.editedAt && ` · edited ${when(review.editedAt)}`}
         </span>
       </p>
 

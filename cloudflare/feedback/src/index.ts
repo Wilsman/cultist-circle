@@ -10,6 +10,7 @@ import {
 } from "./http";
 import { handleInbox, INBOX_PATH } from "./inbox";
 import { getLabUser, handleLabAuth } from "./lab-auth";
+import { handleMyTests, subjectsExist } from "./lab-mine";
 import { handleLabReview } from "./lab-review";
 
 const FEEDBACK_PATH = "/api/submit-feedback";
@@ -666,14 +667,7 @@ async function handleBaseValueLab(
   const payload = parsed.data;
 
   try {
-    const ids = payload.entries.map((e) => e.subjectId);
-    const known = await env.DB.prepare(
-      `SELECT COUNT(*) AS n FROM base_value_subjects
-       WHERE mode = ? AND hidden = 0 AND id IN (${ids.map(() => "?").join(", ")})`,
-    )
-      .bind(payload.mode, ...ids)
-      .first<{ n: number }>();
-    if (Number(known?.n ?? 0) !== ids.length) {
+    if (!(await subjectsExist(env, payload.mode, payload.entries))) {
       return jsonResponse(
         { success: false, error: "That item is no longer being tested." },
         400,
@@ -696,11 +690,17 @@ async function handleBaseValueLab(
     }
     const { tester } = user;
     if (!tester) {
+      // A test its sender took back still counts for a day, so sending and
+      // taking back can't get around the limit.
       const queue = await env.DB.prepare(
         `SELECT COUNT(*) AS n, COALESCE(SUM(discord_id = ?), 0) AS mine
-         FROM base_value_tests WHERE status = 'pending'`,
+         FROM base_value_tests
+         WHERE status = 'pending' AND (hidden = 0 OR withdrawn_at > ?)`,
       )
-        .bind(user.discordId)
+        .bind(
+          user.discordId,
+          new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+        )
         .first<{ n: number; mine: number }>();
       const error =
         Number(queue?.mine ?? 0) >= BASE_VALUE_MAX_PENDING_EACH
@@ -948,11 +948,10 @@ export async function handleRequest(
   }
   if (url.pathname === BASE_VALUE_LAB_PATH) {
     // A query, not a path of its own, so ../api already passes it on.
-    if (
-      url.searchParams.get("view") === "review" &&
-      request.method !== "OPTIONS"
-    ) {
-      return handleLabReview(request, env);
+    if (request.method !== "OPTIONS") {
+      const view = url.searchParams.get("view");
+      if (view === "review") return handleLabReview(request, env);
+      if (view === "mine") return handleMyTests(request, env);
     }
     return handleBaseValueLab(request, env);
   }

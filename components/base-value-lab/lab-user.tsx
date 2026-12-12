@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { loginUrl, type Account } from "@/hooks/use-account";
 
@@ -49,6 +50,9 @@ export function SignedInAs({
           ? "Your tests count straight away."
           : "We check your test before it counts."}
       </span>
+      <Link href="/base-value-lab/my-tests" className="text-sky-300 underline">
+        My tests
+      </Link>
       <button
         type="button"
         onClick={onLogOut}

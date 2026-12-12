@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/hooks/use-account";
@@ -15,17 +16,31 @@ const PAGES = [
   { href: "/base-value-lab/charts", title: "Charts" },
   { href: "/base-value-lab/research", title: "Research" },
 ] as const;
+const MY_TESTS_PAGE = { href: "/base-value-lab/my-tests", title: "My tests" };
 const REVIEW_PAGE = { href: "/base-value-lab/review", title: "Review" };
 
 function LabNav() {
   // Trailing slashes are trimmed so "/base-value-lab/" still matches.
   const path = usePathname().replace(/\/+$/, "") || "/";
   const { user } = useAccount();
-  const pages = user?.canReview ? [...PAGES, REVIEW_PAGE] : PAGES;
+  const pages = [
+    ...PAGES,
+    ...(user ? [MY_TESTS_PAGE] : []),
+    ...(user?.canReview ? [REVIEW_PAGE] : []),
+  ];
+  // The links don't all fit on a phone, so bring the open page's into view.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const link = nav.current?.querySelector<HTMLElement>("[aria-current]");
+    if (nav.current && link)
+      nav.current.scrollLeft =
+        link.offsetLeft - nav.current.offsetLeft - nav.current.clientWidth / 2;
+  }, [path, pages.length]);
   return (
     <nav
+      ref={nav}
       aria-label="Base Value Lab"
-      className="flex h-full flex-1 justify-between text-[13px] sm:flex-none sm:justify-start sm:gap-1 sm:text-sm"
+      className="flex h-full min-w-0 flex-1 justify-between gap-2 overflow-x-auto text-[13px] [scrollbar-width:none] sm:flex-none sm:justify-start sm:gap-1 sm:text-sm"
     >
       {pages.map((p) => {
         const current = path === p.href;

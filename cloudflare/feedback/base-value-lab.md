@@ -17,6 +17,20 @@ Public testers post two screenshots in #basevalue-lab on Discord with the
 `LAB-XXXXXXXX` reference the page gives them. It is the first part of the test's
 id.
 
+## My tests
+
+`/base-value-lab/my-tests` shows people everything they sent, through `GET` and
+`POST /api/base-value-lab?view=mine`. The Worker matches the login's Discord ID,
+so nobody can see or change another person's tests.
+
+- Undo hides a test (`hidden` and `withdrawn_at`). Put back undoes that. A test
+  the owner hid has no `withdrawn_at`, so its sender can't bring it back.
+- An edited test waits for review, unless a trusted tester edits one of their
+  counted tests. The first version stays in `original_json`.
+- A review decision fails when the sender edited the test after the reviewer
+  loaded it.
+- An undone test still counts towards the limit of 20 for a day.
+
 ## Discord login
 
 It uses the CultistBot application, with the `identify` scope only. The Worker
@@ -97,7 +111,8 @@ bun run lab:testers -- reviewer "Name" --remote --off
 ```
 
 `add` trusts a Discord account. Their Discord name works once they have logged in,
-their user ID always does. It also brings back someone you revoked.
+their user ID always does. It also brings back someone you revoked, and links the
+tests they sent before Discord login to their account.
 
 `reviewer` lets a trusted tester review other people's tests, and `--off` stops
 that.

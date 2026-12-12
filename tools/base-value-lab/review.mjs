@@ -62,7 +62,7 @@ function refresh() {
       "SELECT data_json FROM base_value_subjects WHERE hidden = 0",
     ).map((r) => JSON.parse(r.data_json)),
     tests: query(
-      `SELECT t.id, t.data_json, t.contributor, t.created_at, t.status,
+      `SELECT t.id, t.data_json, t.contributor, t.created_at, t.status, t.edited_at,
               t.discord_id, u.username, u.display_name
        FROM base_value_tests t
        LEFT JOIN lab_users u ON u.discord_id = t.discord_id
@@ -111,6 +111,7 @@ function queue() {
       id: row.id,
       reference: testReference(row.id),
       sentAt: row.created_at,
+      editedAt: row.edited_at,
       name: row.username ?? row.contributor,
       displayName: row.display_name,
       discordId: row.discord_id,
@@ -190,13 +191,15 @@ function trust(discordId) {
 }
 
 /** Returns how many tests changed, or null for a bad request. */
-function decide({ action, id, discordId }) {
+function decide({ action, id, discordId, editedAt }) {
   const now = sqlValue(new Date().toISOString());
   if ((action === "approve" || action === "reject") && UUID.test(id ?? "")) {
     return query(
       `UPDATE base_value_tests SET status = '${action === "approve" ? "approved" : "rejected"}',
          reviewed_by = NULL, reviewed_at = ${now}
-       WHERE id = ${sqlValue(id)} AND status = 'pending' RETURNING id`,
+       WHERE id = ${sqlValue(id)} AND status = 'pending'
+         AND hidden = 0
+         AND edited_at IS ${editedAt ? sqlValue(editedAt) : "NULL"} RETURNING id`,
     ).length;
   }
   if (!DISCORD_ID.test(discordId ?? "")) return null;

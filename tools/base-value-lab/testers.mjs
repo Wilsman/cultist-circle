@@ -85,6 +85,13 @@ function add() {
        (SELECT id FROM base_value_testers WHERE discord_id = ${sqlValue(discordId)})
      WHERE discord_id = ${sqlValue(discordId)}`,
   );
+  // Tests from before Discord login only name the tester. Adding the account
+  // shows them on that person's My tests page.
+  query(
+    `UPDATE base_value_tests SET discord_id = ${sqlValue(discordId)}
+     WHERE discord_id IS NULL AND tester_id =
+       (SELECT id FROM base_value_testers WHERE discord_id = ${sqlValue(discordId)})`,
+  );
   console.log(`${trimmed} is trusted. Their new tests count straight away.`);
 }
 
@@ -115,8 +122,10 @@ function revoke() {
   console.log(`${tester.name} is no longer trusted. New tests need review.`);
   if (hasFlag("--hide-tests")) {
     const hidden = query(
-      `UPDATE base_value_tests SET hidden = 1
-       WHERE tester_id = ${sqlValue(tester.id)} AND hidden = 0 RETURNING id`,
+      // Without withdrawn_at, they can't put back a test they undid before.
+      `UPDATE base_value_tests SET hidden = 1, withdrawn_at = NULL
+       WHERE tester_id = ${sqlValue(tester.id)}
+         AND (hidden = 0 OR withdrawn_at IS NOT NULL) RETURNING id`,
     );
     console.log(`Hid ${hidden.length} of their tests from the results.`);
   }

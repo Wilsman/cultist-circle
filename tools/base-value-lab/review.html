@@ -258,8 +258,16 @@
           };
           actions.append(b);
         };
-        button("Approve", "approve", { action: "approve", id: t.id });
-        button("Reject", "", { action: "reject", id: t.id });
+        button("Approve", "approve", {
+          action: "approve",
+          id: t.id,
+          editedAt: t.editedAt,
+        });
+        button("Reject", "", {
+          action: "reject",
+          id: t.id,
+          editedAt: t.editedAt,
+        });
         if (t.discordId) {
           button(
             "Trust this person",
