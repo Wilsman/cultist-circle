@@ -24,7 +24,7 @@ import { ItemPicture } from "./item-picture";
 import { k, MODE_LABELS, TONE } from "./labels";
 import { LAB_WIDTH } from "./lab-nav";
 import { LabOverview } from "./overview";
-import { DiscordLogin, ReplaceCode, SignedInAs } from "./lab-user";
+import { DiscordLogin, SignedInAs } from "./lab-user";
 import { HowItWorks, RepeatList, TestSent } from "./public-test";
 import { LabResearch } from "./research";
 import { TheoryResults, TimerMeaning } from "./theories";
@@ -192,10 +192,8 @@ export function BaseValueLab({
   useEffect(() => {
     if (view === "test") void checkAccount();
   }, [view]);
-  const code = user?.trusted ? "" : prefs.code.trim();
   // Everyone else's tests wait for review before they count.
-  const isTrusted = Boolean(user?.trusted || code);
-  const canSend = Boolean(user || code);
+  const isTrusted = Boolean(user?.trusted);
   const played = prefs.played;
   const mode = useMemo(() => labMode(subjects, played), [subjects, played]);
   // Filler prices follow the mode the tester plays.
@@ -412,7 +410,6 @@ export function BaseValueLab({
       ...(skill !== undefined ? { hideoutSkill: skill } : {}),
       ...(prefs.played ? { playedMode: prefs.played } : {}),
       ...(test.notes.trim() ? { notes: test.notes.trim() } : {}),
-      ...(code ? { testerCode: code } : {}),
     });
     if (!parsed.success) {
       toast.error(
@@ -420,9 +417,7 @@ export function BaseValueLab({
           ? `Hideout Management must be 0–${MAX_HIDEOUT_SKILL}.`
           : parsed.error.issues.some((issue) => issue.path[0] === "gameVersion")
             ? "Use the numeric game version, e.g. 1.0.1, or leave it blank."
-            : parsed.error.issues.some((i) => i.path[0] === "testerCode")
-              ? "That tester code is not valid."
-              : "That test could not be sent.",
+            : "That test could not be sent.",
       );
       return false;
     }
@@ -443,8 +438,6 @@ export function BaseValueLab({
       if (response.status === 401) void refreshAccount();
       if (!response.ok || !body?.success)
         throw new Error(body?.error ?? "Could not save your result.");
-      // A code used while logged in moves that tester to their account.
-      if (code && user) void refreshAccount();
       const saved = body.data as SharedTest & { status?: string };
       setRepeatId(null);
       if (saved.status === "pending") {
@@ -492,8 +485,6 @@ export function BaseValueLab({
           toast.error("Could not log you out. Please try again.");
       }}
     />
-  ) : checked ? (
-    <ReplaceCode repeatId={repeatId} />
   ) : null;
 
   const prefsSummary = [
@@ -568,18 +559,6 @@ export function BaseValueLab({
                 ))}
               </div>
             </fieldset>
-            {!user?.trusted && (
-              <label className="space-y-1 text-xs text-gray-400">
-                Tester code (if you have one)
-                <Input
-                  type="password"
-                  autoComplete="off"
-                  value={prefs.code}
-                  maxLength={64}
-                  onChange={(e) => updatePrefs({ code: e.target.value })}
-                />
-              </label>
-            )}
             <label className="space-y-1 text-xs text-gray-400">
               Hideout Management level (optional)
               <Input
@@ -711,7 +690,7 @@ export function BaseValueLab({
                 fillers={fillers}
                 sender={sender}
                 login={
-                  canSend ? null : checked ? (
+                  user ? null : checked ? (
                     <DiscordLogin repeatId={repeatId} />
                   ) : (
                     <p role="status" className="text-sm text-gray-400">
@@ -743,7 +722,7 @@ export function BaseValueLab({
                 }
               />
             )}
-            {canSend && !sent && !loading && items[priceMode] && (
+            {user && !sent && !loading && items[priceMode] && (
               <OtherTestForm
                 subjects={modeSubjects}
                 items={items[priceMode]}

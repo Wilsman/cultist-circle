@@ -51,8 +51,7 @@ The site must come last: it needs the new address and login.
 
 1. `bunx wrangler d1 migrations apply cultist-circle-feedback --remote --config cloudflare/feedback/wrangler.jsonc`
 2. `bun run feedback:deploy` straight after, and `bun run api:deploy` if
-   `cloudflare/api` changed. Until the site is deployed, only testers with a
-   code can send tests.
+   `cloudflare/api` changed.
 3. Check that `https://api.cultistcircle.com/auth/me` answers.
 4. Deploy the site.
 
@@ -91,29 +90,20 @@ approved tests.
 
 ```powershell
 bun run lab:testers -- list --remote
+bun run lab:testers -- add "Name" their.discord.name --remote
 bun run lab:testers -- revoke "Name" --remote --hide-tests
-bun run lab:testers -- link "Name" their.discord.name --remote
 bun run lab:testers -- reviewer "Name" --remote
 bun run lab:testers -- reviewer "Name" --remote --off
 ```
 
-`reviewer` lets a linked tester review other people's tests, and `--off` stops
+`add` trusts a Discord account. Their Discord name works once they have logged in,
+their user ID always does. It also brings back someone you revoked.
+
+`reviewer` lets a trusted tester review other people's tests, and `--off` stops
 that.
 
 `revoke` sends that person's new tests back to review, and `--hide-tests` takes
 every test linked to them out of the results.
 
-Before Discord login, testers had private codes, and those still work. Sending
-one test with the code while logged in moves the tester to their account. `link`
-does the same from their Discord name once they have logged in, or from their user
-ID. `add` still makes codes:
-
-```powershell
-bun run lab:testers -- add "Name" --remote
-bun run lab:testers -- add "Name" --code "words-you-pick" --remote
-bun run lab:testers -- add "Name" --claim "Old name" --remote
-```
-
-`add` prints the code once. Only its hash is stored, so send it privately and
-make a new one if it is lost. `--claim` links tests from before codes existed, by
-the name on them. Never write a real code or Discord ID in this repo.
+Testers had private codes before Discord login. Those no longer work, and the
+`code_hash` column is unused. Never write a real Discord ID in this repo.

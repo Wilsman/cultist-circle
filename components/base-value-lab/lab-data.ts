@@ -33,8 +33,6 @@ export interface Prefs {
   level: string;
   /** Filler items the tester can't get, so suggestions avoid them. */
   blocked: string[];
-  /** A trusted tester's private code, from before Discord login. */
-  code: string;
 }
 
 export const EMPTY_PREFS: Prefs = {
@@ -42,7 +40,6 @@ export const EMPTY_PREFS: Prefs = {
   skill: "",
   level: "",
   blocked: [],
-  code: "",
 };
 
 export function loadPrefs(): Prefs {
@@ -55,7 +52,6 @@ export function loadPrefs(): Prefs {
       blocked: Array.isArray(raw.blocked)
         ? raw.blocked.filter((id: unknown) => typeof id === "string")
         : [],
-      code: typeof raw.code === "string" ? raw.code : "",
     };
   } catch {
     return EMPTY_PREFS;

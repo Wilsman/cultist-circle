@@ -175,7 +175,7 @@ function trust(discordId) {
   // Discord names aren't proof of who someone was before login existed.
   if (taken)
     throw new Error(
-      `There is already a tester called ${taken.name}. If this is the same person, run: bun run lab:testers -- link "${taken.name}" ${discordId} ${useLocal ? "--local" : "--remote"}`,
+      `There is already a tester called ${taken.name}. If this is the same person, run: bun run lab:testers -- add "${taken.name}" ${discordId} ${useLocal ? "--local" : "--remote"}`,
     );
   query(
     `INSERT INTO base_value_testers (id, name, discord_id, created_at)

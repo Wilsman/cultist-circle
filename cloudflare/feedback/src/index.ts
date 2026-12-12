@@ -682,36 +682,7 @@ async function handleBaseValueLab(
     }
 
     const user = await getLabUser(request, env);
-    let tester = user?.tester ?? null;
-    // Codes came before Discord login. The first test sent with both moves the
-    // tester to their account, and the code is no longer needed.
-    if (!tester && payload.testerCode) {
-      const codeHash = await sha256Hex(payload.testerCode);
-      tester = await env.DB.prepare(
-        `SELECT id, name FROM base_value_testers
-         WHERE code_hash = ? AND revoked = 0`,
-      )
-        .bind(codeHash)
-        .first<{ id: string; name: string }>();
-      // Not saved as pending, so a trusted tester notices the bad code.
-      if (!tester) {
-        return jsonResponse(
-          { success: false, error: "That tester code is not valid." },
-          401,
-          undefined,
-          origin,
-        );
-      }
-      if (user) {
-        await env.DB.prepare(
-          `UPDATE OR IGNORE base_value_testers SET discord_id = ?
-           WHERE id = ? AND discord_id IS NULL`,
-        )
-          .bind(user.discordId, tester.id)
-          .run();
-      }
-    }
-    if (!user && !tester) {
+    if (!user) {
       return jsonResponse(
         {
           success: false,
@@ -722,12 +693,13 @@ async function handleBaseValueLab(
         origin,
       );
     }
+    const { tester } = user;
     if (!tester) {
       const queue = await env.DB.prepare(
         `SELECT COUNT(*) AS n, COALESCE(SUM(discord_id = ?), 0) AS mine
          FROM base_value_tests WHERE status = 'pending'`,
       )
-        .bind(user?.discordId ?? null)
+        .bind(user.discordId)
         .first<{ n: number; mine: number }>();
       const error =
         Number(queue?.mine ?? 0) >= BASE_VALUE_MAX_PENDING_EACH
@@ -740,7 +712,7 @@ async function handleBaseValueLab(
     }
     const status = tester ? "approved" : "pending";
     // Never a name the sender typed, so nobody can borrow someone else's.
-    const contributor = tester?.name ?? user?.username ?? null;
+    const contributor = tester?.name ?? user.username;
 
     const createdAt = new Date().toISOString();
     const test = {
@@ -775,7 +747,7 @@ async function handleBaseValueLab(
         createdAt,
         status,
         tester?.id ?? null,
-        user?.discordId ?? null,
+        user.discordId,
       )
       .run();
     if (!result.success) throw new Error("D1 insert was unsuccessful");
@@ -785,7 +757,7 @@ async function handleBaseValueLab(
         data: {
           ...test,
           source: "contributor",
-          contributor: contributor ?? undefined,
+          contributor,
           status,
         },
       },

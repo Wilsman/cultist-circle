@@ -1,34 +1,26 @@
 #!/usr/bin/env bun
 /**
  * Trusted Base Value Lab testers. Their tests count straight away; everyone
- * else's wait for `bun run lab:review`, which also has a button to trust
- * someone's Discord account. Codes are the older way and still work.
+ * else's wait for review. `bun run lab:review` also has a button to trust the
+ * sender of a test.
  *
  * Usage (add --local for the local D1 database, --remote for the live one):
  *   bun run lab:testers -- list --remote
- *   bun run lab:testers -- add "Name" --remote
- *   bun run lab:testers -- link "Name" 123456789012345678 --remote
- *   bun run lab:testers -- link "Name" their.discord.name --remote
+ *   bun run lab:testers -- add "Name" their.discord.name --remote
  *   bun run lab:testers -- reviewer "Name" --remote [--off]
- *   bun run lab:testers -- add "Name" --claim "Old name" --remote
- *   bun run lab:testers -- add "Name" --code "words-you-pick" --remote
  *   bun run lab:testers -- revoke "Name" --remote [--hide-tests]
  *
- * The code is printed once and only its hash is stored, so send it to the
- * tester privately. Lost it? Revoke, then add them again.
- * link ties a tester to their Discord account, so they can log in instead of
- * using the code. Sending one test with both does the same. Their Discord name
- * works once they have logged in on the site, their user ID always does.
+ * add trusts a Discord account, under the name shown on their tests. Their
+ * Discord name works once they have logged in on the site, their user ID (the
+ * long number) always does. Use it again to bring back someone you revoked, or
+ * when they change account.
  * reviewer lets them approve and reject other people's tests on the site's
  * Review page. --off takes that away again.
- * --claim links approved tests from before codes existed, by the name on them.
- * --code sets your own code (8-64 characters) instead of a random one. Capitals
- * don't matter. Use a different one for each tester and keep it out of git.
  * --hide-tests takes every test linked to the tester out of the results.
  */
 
-import { createHash, randomInt, randomUUID } from "node:crypto";
-import { argValue, hasFlag, queryD1, sqlValue } from "../lib/local-d1.mjs";
+import { randomUUID } from "node:crypto";
+import { hasFlag, queryD1, sqlValue } from "../lib/local-d1.mjs";
 
 const [command, name] = process.argv.slice(2);
 const useLocal = hasFlag("--local");
@@ -43,15 +35,6 @@ function fail(message) {
   process.exit(1);
 }
 
-// No 0/O or 1/I/L, so it survives being read out or typed by hand.
-const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-const newCode = () =>
-  Array.from({ length: 4 }, () =>
-    Array.from({ length: 5 }, () => ALPHABET[randomInt(ALPHABET.length)]).join(
-      "",
-    ),
-  ).join("-");
-
 function list() {
   const rows = query(
     `SELECT t.name, t.revoked, t.created_at, t.discord_id, t.can_review,
@@ -62,49 +45,8 @@ function list() {
   if (!rows.length) console.log("No trusted testers yet.");
   for (const r of rows)
     console.log(
-      `  ${r.name}: ${r.tests} test${r.tests === 1 ? "" : "s"} counted, added ${r.created_at.slice(0, 10)}${r.discord_id ? ", logs in with Discord" : ", uses a code"}${r.can_review ? ", can review" : ""}${r.revoked ? ", REVOKED" : ""}`,
+      `  ${r.name}: ${r.tests} test${r.tests === 1 ? "" : "s"} counted, added ${r.created_at.slice(0, 10)}${r.discord_id ? "" : ", no Discord account"}${r.can_review ? ", can review" : ""}${r.revoked ? ", REVOKED" : ""}`,
     );
-}
-
-function add() {
-  const trimmed = name.trim();
-  if (!trimmed || trimmed.length > 40) fail("Use a name of 1-40 characters.");
-  const [taken] = query(
-    `SELECT id, revoked FROM base_value_testers WHERE name = ${sqlValue(trimmed)}`,
-  );
-  if (taken && !taken.revoked)
-    fail(`${trimmed} already has a code. Revoke it first.`);
-
-  const chosen = hasFlag("--code") ? (argValue("--code") ?? "").trim() : null;
-  if (
-    chosen !== null &&
-    (!/^[ -~]{8,64}$/.test(chosen) || chosen.startsWith("--"))
-  )
-    fail("--code needs 8-64 plain characters.");
-
-  const code = chosen ?? newCode();
-  const hash = createHash("sha256").update(code.toLowerCase()).digest("hex");
-  const id = taken?.id ?? randomUUID();
-  query(
-    taken
-      ? `UPDATE base_value_testers SET code_hash = '${hash}', revoked = 0 WHERE id = ${sqlValue(id)}`
-      : `INSERT INTO base_value_testers (id, name, code_hash, created_at)
-         VALUES (${sqlValue(id)}, ${sqlValue(trimmed)}, '${hash}', ${sqlValue(new Date().toISOString())})`,
-  );
-  const oldName = argValue("--claim");
-  if (oldName) {
-    // Tests sent since then carry an account or hash, so a copied name can't match.
-    const claimed = query(
-      `UPDATE base_value_tests SET tester_id = ${sqlValue(id)}
-       WHERE contributor = ${sqlValue(oldName)} AND source = 'contributor'
-         AND status = 'approved' AND tester_id IS NULL AND client_hash IS NULL
-         AND discord_id IS NULL
-       RETURNING id`,
-    );
-    console.log(`Linked ${claimed.length} earlier tests from ${oldName}.`);
-  }
-  console.log(`Tester code for ${trimmed} (shown once, send it privately):`);
-  console.log(`  ${code}`);
 }
 
 /** The account's ID, from the ID itself or the unique Discord name. */
@@ -120,19 +62,30 @@ function findAccount(account) {
   return found[0].discord_id;
 }
 
-function link() {
+function add() {
+  const trimmed = name.trim();
+  if (!trimmed || trimmed.length > 40) fail("Use a name of 1-40 characters.");
   const discordId = findAccount(process.argv[4] ?? "");
-  const [tester] = query(
-    `SELECT id, name FROM base_value_testers WHERE name = ${sqlValue(name.trim())}`,
+  const [other] = query(
+    `SELECT name FROM base_value_testers
+     WHERE discord_id = ${sqlValue(discordId)} AND name != ${sqlValue(trimmed)}`,
   );
-  if (!tester) fail(`No tester called ${name}.`);
+  if (other) fail(`That account is already on the list as ${other.name}.`);
+  // Reviewing was allowed for the old account, so a new one starts without it.
   query(
-    `UPDATE base_value_testers SET discord_id = ${sqlValue(discordId)} WHERE id = ${sqlValue(tester.id)}`,
+    `INSERT INTO base_value_testers (id, name, discord_id, created_at)
+     VALUES (${sqlValue(randomUUID())}, ${sqlValue(trimmed)}, ${sqlValue(discordId)}, ${sqlValue(new Date().toISOString())})
+     ON CONFLICT(name) DO UPDATE SET
+       discord_id = excluded.discord_id,
+       revoked = 0,
+       can_review = CASE WHEN discord_id IS excluded.discord_id THEN can_review ELSE 0 END`,
   );
   query(
-    `UPDATE base_value_tests SET tester_id = ${sqlValue(tester.id)} WHERE discord_id = ${sqlValue(discordId)}`,
+    `UPDATE base_value_tests SET tester_id =
+       (SELECT id FROM base_value_testers WHERE discord_id = ${sqlValue(discordId)})
+     WHERE discord_id = ${sqlValue(discordId)}`,
   );
-  console.log(`${tester.name} can now log in with Discord.`);
+  console.log(`${trimmed} is trusted. Their new tests count straight away.`);
 }
 
 function reviewer() {
@@ -142,7 +95,7 @@ function reviewer() {
   if (!tester) fail(`No tester called ${name}.`);
   const on = !hasFlag("--off");
   if (on && (tester.revoked || !tester.discord_id))
-    fail(`${tester.name} must be trusted and linked to Discord first.`);
+    fail(`${tester.name} is not trusted. Use add first.`);
   query(
     `UPDATE base_value_testers SET can_review = ${on ? 1 : 0} WHERE id = ${sqlValue(tester.id)}`,
   );
@@ -172,10 +125,9 @@ function revoke() {
 const named = name && !name.startsWith("--");
 if (command === "list") list();
 else if (command === "add" && named) add();
-else if (command === "link" && named) link();
 else if (command === "reviewer" && named) reviewer();
 else if (command === "revoke" && named) revoke();
 else
   fail(
-    'Usage: testers.mjs list | add "Name" [--claim "Old name"] [--code "words-you-pick"] | link "Name" <Discord name or user ID> | reviewer "Name" [--off] | revoke "Name" [--hide-tests], with --local or --remote',
+    'Usage: testers.mjs list | add "Name" <Discord name or user ID> | reviewer "Name" [--off] | revoke "Name" [--hide-tests], with --local or --remote',
   );

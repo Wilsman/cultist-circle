@@ -63,8 +63,8 @@ export const baseValueTestSchema = z
     notes: z.string().trim().max(300).optional(),
     /** Ignored, like contributor. */
     clientId: z.string().uuid().optional(),
-    /** A trusted tester's private code, in any case. Never stored with the test. */
-    testerCode: z.string().trim().toLowerCase().min(8).max(64).optional(),
+    /** Ignored too. Trusted testers had codes before Discord login. */
+    testerCode: z.string().max(64).optional(),
   })
   .strict();
 

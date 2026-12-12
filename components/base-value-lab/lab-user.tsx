@@ -27,19 +27,6 @@ export function DiscordLogin({ repeatId }: { repeatId: string | null }) {
   );
 }
 
-/** For testers who still use a code. One test sent with both links them. */
-export function ReplaceCode({ repeatId }: { repeatId: string | null }) {
-  return (
-    <p className="text-sm text-gray-300">
-      Using your tester code.{" "}
-      <a href={testLogin(repeatId)} className="text-sky-300 underline">
-        Log in with Discord
-      </a>{" "}
-      and send one test, and you won’t need the code again.
-    </p>
-  );
-}
-
 export function SignedInAs({
   user,
   onLogOut,
