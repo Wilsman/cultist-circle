@@ -1,29 +1,54 @@
 # Base Value Lab tests
 
-Anyone can send a test from `/base-value-lab/test` to `POST /api/base-value-lab`.
+Anyone can look at the lab. To send a test to `POST /api/base-value-lab`, people
+log in with Discord.
 
-- With a trusted tester's code, the test is `approved` and counts at once. The
-  name shown comes from the code, not from what the sender typed.
-- Without a code, the test is `pending`. `GET /api/base-value-lab` never returns
-  pending or rejected tests, so they can't affect the ranges, theories or charts.
-- A wrong or revoked code is refused with 401. It is not saved as pending.
+- A trusted tester's test is `approved` and counts at once.
+- Everyone else's is `pending`. `GET /api/base-value-lab` never returns pending
+  or rejected tests, so they can't affect the ranges, theories or charts.
+- The name shown comes from the login, never from what the sender typed.
 
 Requests share the feedback rate limit (5 a minute per IP), body size limit and
-origin allowlist. Public tests stop at 1,000 waiting. All of this runs on the
-Worker and D1; nothing here uses Vercel functions or stores images.
+origin allowlist. Up to 20 tests can wait per person and 1,000 in total. All of
+this runs on the Worker and D1; nothing here uses Vercel functions or stores
+images.
 
-Public testers post two screenshots in #basevalue-lab on Discord with the `LAB-XXXXXXXX` reference
-the page gives them. It is the first part of the test's id.
+Public testers post two screenshots in #basevalue-lab on Discord with the
+`LAB-XXXXXXXX` reference the page gives them. It is the first part of the test's
+id.
+
+## Discord login
+
+It uses the CultistBot application, with the `identify` scope only. The Worker
+keeps the Discord ID, username, display name and picture, and throws Discord's
+token away. The browser gets a random 90-day cookie and the database keeps its hash.
+
+The account menu in the site nav remembers the login in the browser. It asks the
+Worker who is logged in once per page load, but only for people who logged in
+before. Everyone else makes no request, except on the Test page.
+
+- The cookie needs a cultistcircle.com address, so the lab talks to
+  `api.cultistcircle.com`. Everything else still uses the workers.dev address.
+- These redirects must be set under OAuth2 on the Discord application:
+  `https://api.cultistcircle.com/auth/discord/callback` and
+  `http://localhost:3000/auth/discord/callback`.
+- Discord accepts PKCE without the application's secret. If that changes, run
+  `bunx wrangler secret put DISCORD_CLIENT_SECRET --config cloudflare/feedback/wrangler.jsonc`.
+- Locally, open the site on `http://localhost:3000`, not `127.0.0.1`. Cookies
+  differ between the two.
+
+To delete someone's data, remove their rows from `lab_sessions` and `lab_users`,
+and clear `discord_id` and `contributor` on their rows in `base_value_tests`.
 
 ## Release order
 
-The site must come last: the old Worker rejects the new fields.
+The site must come last: it needs the new address and login.
 
-1. Apply the migration. It marks every existing test as approved.
-   `bunx wrangler d1 migrations apply cultist-circle-feedback --remote --config cloudflare/feedback/wrangler.jsonc`
-2. `bun run feedback:deploy` straight after. Until then, tests sent through the
-   old Worker are saved as pending.
-3. Make codes for the trusted testers (below).
+1. `bunx wrangler d1 migrations apply cultist-circle-feedback --remote --config cloudflare/feedback/wrangler.jsonc`
+2. `bun run feedback:deploy` straight after, which also creates
+   `api.cultistcircle.com`. Until the site is deployed, only testers with a code
+   can send tests.
+3. Check that `https://api.cultistcircle.com/auth/me` answers.
 4. Deploy the site.
 
 ## Review
@@ -33,31 +58,39 @@ bun run lab:review             # live queue
 bun run lab:review -- --local  # local D1, to try it
 ```
 
-Find the reference in Discord, compare the screenshots, then approve or reject.
-Each test shows what approving it would do: conflict, help settle a conflict,
-narrow the range or change nothing. Agreeing with the results is not proof, and
-disagreeing is not a reason to reject. Tests that match someone else's report
-are listed first.
+Find the reference in Discord, check the same person posted it, compare the
+screenshots, then approve or reject. Each test shows what approving it would do:
+conflict, help settle a conflict, narrow the range or change nothing. Agreeing
+with the results is not proof, and disagreeing is not a reason to reject. Tests
+that match someone else's report are listed first.
 
 Item values are checked against the local lab's cache. Run `bun run lab` once to
 make or refresh it.
 
 ## Trusted testers
 
+Press "Trust this person" on the review page. It says when someone has five
+approved tests.
+
 ```powershell
 bun run lab:testers -- list --remote
-bun run lab:testers -- add "Name" --remote
-bun run lab:testers -- add "Name" --from LAB-1A2B3C4D --remote
-bun run lab:testers -- add "Name" --claim "Old name" --remote
-bun run lab:testers -- add "Name" --code "words-you-pick" --remote
 bun run lab:testers -- revoke "Name" --remote --hide-tests
+bun run lab:testers -- link "Name" 123456789012345678 --remote
+```
+
+`revoke` sends that person's new tests back to review, and `--hide-tests` takes
+every test linked to them out of the results.
+
+Before Discord login, testers had private codes, and those still work. Sending
+one test with the code while logged in moves the tester to their account. `link`
+does the same from their Discord user ID. `add` still makes codes:
+
+```powershell
+bun run lab:testers -- add "Name" --remote
+bun run lab:testers -- add "Name" --code "words-you-pick" --remote
+bun run lab:testers -- add "Name" --claim "Old name" --remote
 ```
 
 `add` prints the code once. Only its hash is stored, so send it privately and
-make a new one if it is lost. The tester enters it under "Your details" on the
-Test page. `--from` links the tests that person sent before they had a code, and
-`--claim` links tests from before codes existed, by the name on them. `--code`
-sets a code you pick instead of a random one; give each tester a different one
-and never write a real one in this repo. The review
-page says when someone has five approved tests and gives the command.
-`--hide-tests` takes every test linked to that tester out of the results.
+make a new one if it is lost. `--claim` links tests from before codes existed, by
+the name on them. Never write a real code or Discord ID in this repo.

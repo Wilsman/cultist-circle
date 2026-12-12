@@ -1,0 +1,56 @@
+// Request and response helpers shared by the Worker's endpoints.
+
+export const ALLOWED_ORIGINS = new Set([
+  "https://cultistcircle.com",
+  "https://beta.cultistcircle.com",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+]);
+
+export type JsonRecord = Record<string, unknown>;
+
+export function jsonResponse(
+  body: JsonRecord,
+  status = 200,
+  headers?: HeadersInit,
+  origin?: string,
+) {
+  const responseHeaders = new Headers(headers);
+  if (!responseHeaders.has("Cache-Control")) {
+    responseHeaders.set("Cache-Control", "no-store");
+  }
+  if (origin) {
+    responseHeaders.set("Access-Control-Allow-Origin", origin);
+    // Lets our own pages send the lab login cookie.
+    responseHeaders.set("Access-Control-Allow-Credentials", "true");
+    responseHeaders.set("Vary", "Origin");
+  }
+
+  return Response.json(body, {
+    status,
+    headers: responseHeaders,
+  });
+}
+
+export function getAllowedOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  return origin && ALLOWED_ORIGINS.has(origin) ? origin : null;
+}
+
+export function getRateLimitKey(request: Request) {
+  return (
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown-client"
+  );
+}
+
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}

@@ -9,8 +9,9 @@ import {
 } from "@/lib/base-value-lab";
 import { AVAILABLE_GAME_MODES, type GameMode } from "@/lib/game-mode";
 import type { BaseValueTestSubmission } from "@/lib/base-value-submission";
+import { LAB_API } from "@/lib/lab-api";
 
-export const LAB_ENDPOINT = `${process.env.NODE_ENV === "development" ? "" : "https://cultist-circle-feedback.cultistcircle.workers.dev"}/api/base-value-lab`;
+export const LAB_ENDPOINT = `${LAB_API}/api/base-value-lab`;
 /** Invite that opens the lab's own channel. */
 export const DISCORD_URL = "https://discord.gg/MQa7WFbDkf";
 export const DISCORD_CHANNEL = "#basevalue-lab";
@@ -27,26 +28,21 @@ export type ApiBody = { success?: boolean; error?: string; data?: unknown };
 export interface Prefs {
   /** Game mode the tester plays, if they said. Optional. */
   played: GameMode | null;
-  name: string;
   skill: string;
   /** Player level, to keep the flea out of suggestions until it unlocks. */
   level: string;
   /** Filler items the tester can't get, so suggestions avoid them. */
   blocked: string[];
-  /** A trusted tester's private code. Their tests count straight away. */
+  /** A trusted tester's private code, from before Discord login. */
   code: string;
-  /** Random id that groups one browser's tests during review. */
-  clientId: string;
 }
 
 export const EMPTY_PREFS: Prefs = {
   played: null,
-  name: "",
   skill: "",
   level: "",
   blocked: [],
   code: "",
-  clientId: "",
 };
 
 export function loadPrefs(): Prefs {
@@ -54,14 +50,12 @@ export function loadPrefs(): Prefs {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
     return {
       played: AVAILABLE_GAME_MODES.find((mode) => mode === raw.played) ?? null,
-      name: typeof raw.name === "string" ? raw.name : "",
       skill: typeof raw.skill === "string" ? raw.skill : "",
       level: typeof raw.level === "string" ? raw.level : "",
       blocked: Array.isArray(raw.blocked)
         ? raw.blocked.filter((id: unknown) => typeof id === "string")
         : [],
       code: typeof raw.code === "string" ? raw.code : "",
-      clientId: typeof raw.clientId === "string" ? raw.clientId : "",
     };
   } catch {
     return EMPTY_PREFS;
@@ -81,7 +75,6 @@ export async function fetchLab(): Promise<{
   subjects: Subject[];
   tests: SharedTest[];
   acceptsPredictions: boolean;
-  acceptsPublicTests: boolean;
 }> {
   const response = await fetch(LAB_ENDPOINT, { cache: "no-store" });
   const body = (await response.json()) as ApiBody;
@@ -90,7 +83,6 @@ export async function fetchLab(): Promise<{
     subjects: Subject[];
     tests: SharedTest[];
     acceptsPredictions?: boolean;
-    acceptsPublicTests?: boolean;
   };
   const ids = new Set(raw.subjects.map((s) => s.id));
   const usable = raw.tests.filter((t) =>
@@ -105,7 +97,6 @@ export async function fetchLab(): Promise<{
   const extra = new Map(usable.map((t) => [t.id, t]));
   return {
     acceptsPredictions: raw.acceptsPredictions === true,
-    acceptsPublicTests: raw.acceptsPublicTests === true,
     subjects: state.subjects,
     tests: state.tests.map((t) => ({
       ...t,

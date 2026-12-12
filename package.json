@@ -23,7 +23,7 @@
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "feedback:dev": "wrangler dev --config cloudflare/feedback/wrangler.jsonc --port 8787",
+    "feedback:dev": "wrangler dev --config cloudflare/feedback/wrangler.jsonc --port 8787 --var AUTH_ORIGIN:http://localhost:3000",
     "feedback:types": "wrangler types cloudflare/feedback/worker-configuration.d.ts --config cloudflare/feedback/wrangler.jsonc",
     "feedback:types:check": "wrangler types cloudflare/feedback/worker-configuration.d.ts --config cloudflare/feedback/wrangler.jsonc --check",
     "feedback:deploy:dry": "wrangler deploy --config cloudflare/feedback/wrangler.jsonc --dry-run",

@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+/** Page width shared by the lab bar and every lab page, so they line up. */
+export const LAB_WIDTH =
+  "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 2xl:max-w-[100rem]";
+
 const PAGES = [
   { href: "/base-value-lab", title: "Start" },
   { href: "/base-value-lab/test", title: "Test" },
@@ -48,7 +52,7 @@ function LabNav() {
 export function LabHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-gray-800 bg-[#101720]/95 backdrop-blur sm:top-[57px]">
-      <div className="mx-auto flex h-12 w-full max-w-3xl items-center gap-5 px-4 lg:max-w-6xl">
+      <div className={`${LAB_WIDTH} flex h-12 items-center gap-5`}>
         <h1 className="sr-only whitespace-nowrap text-sm font-medium text-gray-100 sm:not-sr-only">
           Base Value Lab
         </h1>

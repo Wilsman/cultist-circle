@@ -1,5 +1,13 @@
 import { recipeSubmissionSchema } from "../../../lib/recipe-submission";
 import { baseValueTestSchema } from "../../../lib/base-value-submission";
+import {
+  getAllowedOrigin,
+  getRateLimitKey,
+  jsonResponse,
+  sha256Hex,
+  type JsonRecord,
+} from "./http";
+import { getLabUser, handleLabAuth } from "./lab-auth";
 
 const FEEDBACK_PATH = "/api/submit-feedback";
 const BASE_VALUE_LAB_PATH = "/api/base-value-lab";
@@ -7,6 +15,8 @@ const BASE_VALUE_LAB_PATH = "/api/base-value-lab";
 const BASE_VALUE_MAX_TESTS = 5000;
 // Public tests wait for review; this stops the queue growing without end.
 const BASE_VALUE_MAX_PENDING = 1000;
+// Keeps one account from filling that queue.
+const BASE_VALUE_MAX_PENDING_EACH = 20;
 const RECIPE_SUBMISSIONS_PATH = "/api/recipe-submissions";
 const RECIPE_FEEDBACK_PATH = "/api/recipe-feedback";
 const PUBLIC_RECIPES_PATH = "/api/recipes";
@@ -21,13 +31,6 @@ const RECIPE_VOTES = ["worked", "didnt_work"] as const;
 const RECIPE_GAME_MODES = ["pvp", "pve", "season"] as const;
 const CLIENT_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const ALLOWED_ORIGINS = new Set([
-  "https://cultistcircle.com",
-  "https://beta.cultistcircle.com",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-]);
-
 type FeedbackType = (typeof FEEDBACK_TYPES)[number];
 type RecipeVote = (typeof RECIPE_VOTES)[number];
 type RecipeGameMode = (typeof RECIPE_GAME_MODES)[number];
@@ -87,34 +90,6 @@ type RecipeStatsRow = {
   last_didnt_work_pve_at: string | null;
   last_didnt_work_season_at: string | null;
 };
-
-type JsonRecord = Record<string, unknown>;
-
-function jsonResponse(
-  body: JsonRecord,
-  status = 200,
-  headers?: HeadersInit,
-  origin?: string,
-) {
-  const responseHeaders = new Headers(headers);
-  if (!responseHeaders.has("Cache-Control")) {
-    responseHeaders.set("Cache-Control", "no-store");
-  }
-  if (origin) {
-    responseHeaders.set("Access-Control-Allow-Origin", origin);
-    responseHeaders.set("Vary", "Origin");
-  }
-
-  return Response.json(body, {
-    status,
-    headers: responseHeaders,
-  });
-}
-
-function getAllowedOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  return origin && ALLOWED_ORIGINS.has(origin) ? origin : null;
-}
 
 async function readBoundedBody(request: Request): Promise<string | null> {
   const contentLength = request.headers.get("content-length");
@@ -231,24 +206,6 @@ function parseRecipeFeedbackPayload(
     clientId: payload.clientId,
     gameMode: (payload.gameMode ?? null) as RecipeGameMode | null,
   };
-}
-
-function getRateLimitKey(request: Request) {
-  return (
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown-client"
-  );
-}
-
-async function hashClientId(clientId: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(clientId),
-  );
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
 }
 
 function mapRecipeStats(
@@ -457,7 +414,7 @@ async function handleRecipeFeedback(
     );
   }
 
-  const clientHash = await hashClientId(payload.clientId);
+  const clientHash = await sha256Hex(payload.clientId);
   const updatedAt = new Date().toISOString();
 
   try {
@@ -621,7 +578,8 @@ function parseRows(rows: BaseValueRow[]): JsonRecord[] {
 }
 
 // Base Value Lab page: GET the shared subjects and approved tests, POST a test.
-// A trusted tester's code approves a test at once; the rest wait for review.
+// Sending needs a Discord login. A trusted account's tests are approved at
+// once; the rest wait for review.
 async function handleBaseValueLab(
   request: Request,
   env: Env,
@@ -636,6 +594,7 @@ async function handleBaseValueLab(
       status: 204,
       headers: {
         "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
         "Access-Control-Allow-Methods": "GET, POST",
         "Access-Control-Allow-Headers": "Content-Type",
         "Access-Control-Max-Age": "86400",
@@ -759,13 +718,17 @@ async function handleBaseValueLab(
       );
     }
 
-    let tester: { id: string; name: string } | null = null;
-    if (payload.testerCode) {
+    const user = await getLabUser(request, env);
+    let tester = user?.tester ?? null;
+    // Codes came before Discord login. The first test sent with both moves the
+    // tester to their account, and the code is no longer needed.
+    if (!tester && payload.testerCode) {
+      const codeHash = await sha256Hex(payload.testerCode);
       tester = await env.DB.prepare(
         `SELECT id, name FROM base_value_testers
          WHERE code_hash = ? AND revoked = 0`,
       )
-        .bind(await hashClientId(payload.testerCode))
+        .bind(codeHash)
         .first<{ id: string; name: string }>();
       // Not saved as pending, so a trusted tester notices the bad code.
       if (!tester) {
@@ -776,27 +739,45 @@ async function handleBaseValueLab(
           origin,
         );
       }
-    } else {
-      const queue = await env.DB.prepare(
-        `SELECT COUNT(*) AS n FROM base_value_tests WHERE status = ?`,
-      )
-        .bind("pending")
-        .first<{ n: number }>();
-      if (Number(queue?.n ?? 0) >= BASE_VALUE_MAX_PENDING) {
-        return jsonResponse(
-          {
-            success: false,
-            error: "The review queue is full. Please try again later.",
-          },
-          503,
-          undefined,
-          origin,
-        );
+      if (user) {
+        await env.DB.prepare(
+          `UPDATE OR IGNORE base_value_testers SET discord_id = ?
+           WHERE id = ? AND discord_id IS NULL`,
+        )
+          .bind(user.discordId, tester.id)
+          .run();
       }
     }
+    if (!user && !tester) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Log in with Discord first. Reload the page to see how.",
+        },
+        401,
+        undefined,
+        origin,
+      );
+    }
+    if (!tester) {
+      const queue = await env.DB.prepare(
+        `SELECT COUNT(*) AS n, COALESCE(SUM(discord_id = ?), 0) AS mine
+         FROM base_value_tests WHERE status = 'pending'`,
+      )
+        .bind(user?.discordId ?? null)
+        .first<{ n: number; mine: number }>();
+      const error =
+        Number(queue?.mine ?? 0) >= BASE_VALUE_MAX_PENDING_EACH
+          ? `You have ${BASE_VALUE_MAX_PENDING_EACH} tests waiting for review. Please wait until we have checked them.`
+          : Number(queue?.n ?? 0) >= BASE_VALUE_MAX_PENDING
+            ? "The review queue is full. Please try again later."
+            : null;
+      if (error)
+        return jsonResponse({ success: false, error }, 503, undefined, origin);
+    }
     const status = tester ? "approved" : "pending";
-    // A trusted tester's name comes from their code, so nobody can borrow it.
-    const contributor = tester?.name ?? payload.contributor ?? "";
+    // Never a name the sender typed, so nobody can borrow someone else's.
+    const contributor = tester?.name ?? user?.username ?? null;
 
     const createdAt = new Date().toISOString();
     const test = {
@@ -819,7 +800,7 @@ async function handleBaseValueLab(
     const result = await env.DB.prepare(
       `INSERT INTO base_value_tests
          (id, mode, data_json, source, contributor, created_at,
-          status, tester_id, client_hash)
+          status, tester_id, discord_id)
        VALUES (?, ?, ?, 'contributor', ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO NOTHING`,
     )
@@ -827,11 +808,11 @@ async function handleBaseValueLab(
         payload.testId,
         payload.mode,
         JSON.stringify(test),
-        contributor || null,
+        contributor,
         createdAt,
         status,
         tester?.id ?? null,
-        payload.clientId ? await hashClientId(payload.clientId) : null,
+        user?.discordId ?? null,
       )
       .run();
     if (!result.success) throw new Error("D1 insert was unsuccessful");
@@ -841,7 +822,7 @@ async function handleBaseValueLab(
         data: {
           ...test,
           source: "contributor",
-          contributor: contributor || undefined,
+          contributor: contributor ?? undefined,
           status,
         },
       },
@@ -1032,6 +1013,8 @@ export async function handleRequest(
   if (url.pathname === BASE_VALUE_LAB_PATH) {
     return handleBaseValueLab(request, env);
   }
+  const authResponse = await handleLabAuth(request, env);
+  if (authResponse) return authResponse;
 
   if (
     url.pathname !== FEEDBACK_PATH &&

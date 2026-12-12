@@ -12,6 +12,7 @@
  *   bun run lab:review -- --port 3220
  */
 
+import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,9 +25,9 @@ import { hasFlag, runD1, serveLocal, sqlValue } from "../lib/local-d1.mjs";
 const DIR = dirname(fileURLToPath(import.meta.url));
 const useLocal = hasFlag("--local");
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const HASH = /^[0-9a-f]{64}$/;
-/** Approved tests before someone is worth giving a code. */
-const READY_FOR_CODE = 5;
+const DISCORD_ID = /^[0-9]{15,22}$/;
+/** Approved tests before someone is worth trusting. */
+const READY_TO_TRUST = 5;
 
 const query = (text) => runD1(text, { useLocal });
 
@@ -52,17 +53,19 @@ function fillerProblem(mode, filler) {
     : `item data says ${value.toLocaleString("en-US")}`;
 }
 
-let rows = { subjects: [], tests: [], testers: [] };
+let rows = { subjects: [], tests: [] };
 function refresh() {
   rows = {
     subjects: query(
       "SELECT data_json FROM base_value_subjects WHERE hidden = 0",
     ).map((r) => JSON.parse(r.data_json)),
     tests: query(
-      `SELECT id, data_json, contributor, created_at, status, tester_id, client_hash
-       FROM base_value_tests WHERE hidden = 0 ORDER BY created_at`,
+      `SELECT t.id, t.data_json, t.contributor, t.created_at, t.status,
+              t.discord_id, u.username, u.display_name
+       FROM base_value_tests t
+       LEFT JOIN lab_users u ON u.discord_id = t.discord_id
+       WHERE t.hidden = 0 ORDER BY t.created_at`,
     ),
-    testers: query("SELECT id, name, revoked FROM base_value_testers"),
   };
 }
 
@@ -83,10 +86,11 @@ function queue() {
   const parse = (row) => JSON.parse(row.data_json);
   const approved = rows.tests.filter((r) => r.status === "approved").map(parse);
   const waiting = rows.tests.filter((r) => r.status === "pending");
-  const by = (hash, status) =>
-    hash
-      ? rows.tests.filter((r) => r.client_hash === hash && r.status === status)
-          .length
+  const by = (discordId, status) =>
+    discordId
+      ? rows.tests.filter(
+          (r) => r.discord_id === discordId && r.status === status,
+        ).length
       : 0;
 
   const pending = waiting.map((row) => {
@@ -98,20 +102,19 @@ function queue() {
         t &&
         t.timer === test.timer &&
         setupKey(t) === setupKey(test) &&
-        other.client_hash !== row.client_hash
+        other.discord_id !== row.discord_id
       );
     };
-    const name = row.contributor?.trim().toLowerCase();
     return {
       id: row.id,
       reference: testReference(row.id),
       sentAt: row.created_at,
-      name: row.contributor,
-      clientHash: row.client_hash,
-      approvedBefore: by(row.client_hash, "approved"),
-      rejectedBefore: by(row.client_hash, "rejected"),
-      readyForCode: by(row.client_hash, "approved") >= READY_FOR_CODE,
-      usesTesterName: rows.testers.some((t) => t.name.toLowerCase() === name),
+      name: row.username ?? row.contributor,
+      displayName: row.display_name,
+      discordId: row.discord_id,
+      approvedBefore: by(row.discord_id, "approved"),
+      rejectedBefore: by(row.discord_id, "rejected"),
+      readyToTrust: by(row.discord_id, "approved") >= READY_TO_TRUST,
       timer: test.timer,
       playedMode: test.playedMode,
       skill: test.hideoutSkill,
@@ -155,18 +158,52 @@ function queue() {
 
 const finite = (n) => (Number.isFinite(n) ? n : null);
 
-/** Returns how many tests changed. */
-function decide({ action, id, clientHash }) {
+/** Makes a Discord account a trusted tester. */
+function trust(discordId) {
+  const id = sqlValue(discordId);
+  const [user] = query(
+    `SELECT username FROM lab_users WHERE discord_id = ${id}`,
+  );
+  if (!user) throw new Error("That account has not logged in.");
+  const name = sqlValue(user.username);
+  const [taken] = query(
+    `SELECT name FROM base_value_testers
+     WHERE name = ${name} AND discord_id IS NOT ${id}`,
+  );
+  // Discord names aren't proof of who someone was before login existed.
+  if (taken)
+    throw new Error(
+      `There is already a tester called ${taken.name}. If this is the same person, run: bun run lab:testers -- link "${taken.name}" ${discordId} ${useLocal ? "--local" : "--remote"}`,
+    );
+  query(
+    `INSERT INTO base_value_testers (id, name, discord_id, created_at)
+     VALUES (${sqlValue(randomUUID())}, ${name}, ${id}, ${sqlValue(new Date().toISOString())})
+     ON CONFLICT(discord_id) DO UPDATE SET revoked = 0`,
+  );
+  query(
+    `UPDATE base_value_tests SET tester_id =
+       (SELECT id FROM base_value_testers WHERE discord_id = ${id})
+     WHERE discord_id = ${id}`,
+  );
+}
+
+/** Returns how many tests changed, or null for a bad request. */
+function decide({ action, id, discordId }) {
   if ((action === "approve" || action === "reject") && UUID.test(id ?? "")) {
     return query(
       `UPDATE base_value_tests SET status = '${action === "approve" ? "approved" : "rejected"}'
        WHERE id = ${sqlValue(id)} AND status = 'pending' RETURNING id`,
     ).length;
   }
-  if (action === "reject-person" && HASH.test(clientHash ?? "")) {
+  if (!DISCORD_ID.test(discordId ?? "")) return null;
+  if (action === "trust") {
+    trust(discordId);
+    return 0;
+  }
+  if (action === "reject-person") {
     return query(
       `UPDATE base_value_tests SET status = 'rejected'
-       WHERE client_hash = ${sqlValue(clientHash)} AND status != 'rejected' RETURNING id`,
+       WHERE discord_id = ${sqlValue(discordId)} AND status != 'rejected' RETURNING id`,
     ).length;
   }
   return null;

@@ -65,7 +65,7 @@ export function OtherTestForm({
   subjects: Subject[];
   items: readonly MinimalItem[];
   sending: boolean;
-  /** Who is sending it, when the page needs to ask. */
+  /** Who is sending it. */
   sender?: ReactNode;
   onSubmit: (test: OtherTest) => Promise<boolean>;
 }) {

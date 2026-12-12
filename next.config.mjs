@@ -38,6 +38,10 @@ const nextConfig = {
         destination: "http://127.0.0.1:8787/api/base-value-lab",
       },
       {
+        source: "/auth/:path*",
+        destination: "http://127.0.0.1:8787/auth/:path*",
+      },
+      {
         source: "/api/recipe-submissions",
         destination: "http://127.0.0.1:8787/api/recipe-submissions",
       },

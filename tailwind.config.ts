@@ -122,10 +122,15 @@ const config: Config = {
             transform: "rotate(360deg)",
           },
         },
+        "lab-dial": {
+          from: { strokeDashoffset: "1" },
+          to: { strokeDashoffset: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "lab-dial": "lab-dial 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
         shimmer: "shimmer 2s infinite",
         overlayShow: "overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1)",
         contentShow: "contentShow 150ms cubic-bezier(0.16, 1, 0.3, 1)",

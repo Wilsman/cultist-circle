@@ -21,8 +21,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { k, TONE } from "./labels";
+import { LAB_WIDTH } from "./lab-nav";
 import { LabOverview } from "./overview";
-import { DiscordName, HowItWorks, RepeatList, TestSent } from "./public-test";
+import { DiscordLogin, ReplaceCode, SignedInAs } from "./lab-user";
+import { HowItWorks, RepeatList, TestSent } from "./public-test";
 import { LabResearch } from "./research";
 import { TheoryResults, TimerMeaning } from "./theories";
 import { OtherTestForm, type OtherTest } from "./other-test-form";
@@ -37,6 +39,13 @@ import {
   type Prefs,
   type SharedTest,
 } from "./lab-data";
+import {
+  checkAccount,
+  logOut,
+  refreshAccount,
+  useAccount,
+} from "@/hooks/use-account";
+import { onStoredValueChange } from "@/hooks/use-local-storage-state";
 import {
   fetchItemCatalog,
   fetchMinimalTarkovData,
@@ -125,7 +134,6 @@ export function BaseValueLab({
 }) {
   const [acceptsPredictions, setAcceptsPredictions] = useState(false);
   const [gameVersion, setGameVersion] = useState("");
-  const [acceptsPublicTests, setAcceptsPublicTests] = useState(false);
   const [prefs, setPrefs] = useState<Prefs>(EMPTY_PREFS);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tests, setTests] = useState<SharedTest[]>([]);
@@ -156,6 +164,8 @@ export function BaseValueLab({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPrefs(loadPrefs());
+    // Set when a login started from a repeat.
+    setRepeatId(new URLSearchParams(window.location.search).get("repeat"));
   }, []);
   const updatePrefs = (next: Partial<Prefs>) =>
     setPrefs((current) => {
@@ -168,7 +178,6 @@ export function BaseValueLab({
     try {
       const lab = await fetchLab();
       setAcceptsPredictions(lab.acceptsPredictions);
-      setAcceptsPublicTests(lab.acceptsPublicTests);
       setSubjects(lab.subjects);
       setTests(lab.tests);
     } catch {
@@ -183,8 +192,14 @@ export function BaseValueLab({
     void load();
   }, [load]);
 
-  // Without a tester code, a test waits for review before it counts.
-  const isPublic = acceptsPublicTests && !prefs.code.trim();
+  const { user, checked } = useAccount();
+  useEffect(() => {
+    if (view === "test") void checkAccount();
+  }, [view]);
+  const code = user?.trusted ? "" : prefs.code.trim();
+  // Everyone else's tests wait for review before they count.
+  const isTrusted = Boolean(user?.trusted || code);
+  const canSend = Boolean(user || code);
   const played = prefs.played;
   const mode = useMemo(() => labMode(subjects, played), [subjects, played]);
   // Filler prices follow the mode the tester plays.
@@ -253,13 +268,16 @@ export function BaseValueLab({
     Record<string, number> | undefined
   >();
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("traderLevels");
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved) setTraderLevels(JSON.parse(saved));
-    } catch {
-      // No saved levels: every trader offer stays allowed.
-    }
+    const read = () => {
+      try {
+        const saved = localStorage.getItem("traderLevels");
+        if (saved) setTraderLevels(JSON.parse(saved));
+      } catch {
+        // No saved levels: every trader offer stays allowed.
+      }
+    };
+    read();
+    return onStoredValueChange("traderLevels", read);
   }, []);
   const fillers = useMemo(
     () =>
@@ -370,12 +388,6 @@ export function BaseValueLab({
     notes: string;
   }): Promise<boolean> {
     if (sending) return false;
-    if (isPublic && !prefs.name.trim()) {
-      toast.error("Add your Discord name first.");
-      return false;
-    }
-    const clientId = prefs.clientId || crypto.randomUUID();
-    if (isPublic && !prefs.clientId) updatePrefs({ clientId });
     const skill = prefs.skill.trim() === "" ? undefined : Number(prefs.skill);
     const parsed = baseValueTestSchema.safeParse({
       testId: crypto.randomUUID(),
@@ -394,13 +406,8 @@ export function BaseValueLab({
         : {}),
       ...(skill !== undefined ? { hideoutSkill: skill } : {}),
       ...(prefs.played ? { playedMode: prefs.played } : {}),
-      ...(prefs.name.trim() ? { contributor: prefs.name.trim() } : {}),
       ...(test.notes.trim() ? { notes: test.notes.trim() } : {}),
-      ...(!acceptsPublicTests
-        ? {}
-        : isPublic
-          ? { clientId }
-          : { testerCode: prefs.code.trim() }),
+      ...(code ? { testerCode: code } : {}),
     });
     if (!parsed.success) {
       toast.error(
@@ -418,6 +425,7 @@ export function BaseValueLab({
     try {
       const response = await fetch(LAB_ENDPOINT, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
@@ -426,8 +434,12 @@ export function BaseValueLab({
         throw new Error(
           "Too many results at once. Wait a minute and try again.",
         );
+      // The login may have run out, so show the button again.
+      if (response.status === 401) void refreshAccount();
       if (!response.ok || !body?.success)
         throw new Error(body?.error ?? "Could not save your result.");
+      // A code used while logged in moves that tester to their account.
+      if (code && user) void refreshAccount();
       const saved = body.data as SharedTest & { status?: string };
       setRepeatId(null);
       if (saved.status === "pending") {
@@ -467,17 +479,21 @@ export function BaseValueLab({
 
   const sendOther = (test: OtherTest) => submit(test);
 
-  const sender: ReactNode = isPublic && (
-    <DiscordName
-      value={prefs.name}
-      onChange={(name) => updatePrefs({ name })}
+  const sender: ReactNode = user ? (
+    <SignedInAs
+      user={user}
+      onLogOut={async () => {
+        if (!(await logOut()))
+          toast.error("Could not log you out. Please try again.");
+      }}
     />
-  );
+  ) : checked ? (
+    <ReplaceCode repeatId={repeatId} />
+  ) : null;
 
   const prefsSummary = [
-    acceptsPublicTests && !isPublic ? "Trusted tester" : null,
+    isTrusted ? "Trusted tester" : null,
     prefs.played ? `Plays ${MODE_LABELS[prefs.played]}` : "Game mode not set",
-    !acceptsPublicTests && prefs.name.trim() ? `as ${prefs.name.trim()}` : null,
     prefs.skill ? `Hideout Management ${prefs.skill}` : null,
     prefs.level ? `level ${prefs.level}` : null,
     gameVersion.trim() ? `version ${gameVersion.trim()}` : null,
@@ -494,8 +510,14 @@ export function BaseValueLab({
   );
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 text-gray-100 lg:max-w-6xl">
-      {view !== "test" && catalog?.size === 0 && (
+    <main
+      className={
+        view === "overview"
+          ? "w-full text-gray-100"
+          : `${LAB_WIDTH} py-8 text-gray-100`
+      }
+    >
+      {(view === "results" || view === "research") && catalog?.size === 0 && (
         <p role="status" className="mb-4 text-sm text-amber-300">
           Item data unavailable. Nested predictions are missing, not failed
           tests.
@@ -541,7 +563,7 @@ export function BaseValueLab({
                 ))}
               </div>
             </fieldset>
-            {acceptsPublicTests ? (
+            {!user?.trusted && (
               <label className="space-y-1 text-xs text-gray-400">
                 Tester code (if you have one)
                 <Input
@@ -550,16 +572,6 @@ export function BaseValueLab({
                   value={prefs.code}
                   maxLength={64}
                   onChange={(e) => updatePrefs({ code: e.target.value })}
-                />
-              </label>
-            ) : (
-              <label className="space-y-1 text-xs text-gray-400">
-                Your name (optional)
-                <Input
-                  value={prefs.name}
-                  maxLength={40}
-                  onChange={(e) => updatePrefs({ name: e.target.value })}
-                  placeholder="Shown next to your results"
                 />
               </label>
             )}
@@ -636,9 +648,9 @@ export function BaseValueLab({
       {view === "test" ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr] lg:items-start">
           {/* First on phones: it says what to screenshot before starting. */}
-          {isPublic && !sent && (
+          {checked && !isTrusted && !sent && (
             <div className="lg:col-start-2">
-              <HowItWorks />
+              <HowItWorks loggedIn={Boolean(user)} />
             </div>
           )}
           <div
@@ -692,6 +704,15 @@ export function BaseValueLab({
                 next={card}
                 fillers={fillers}
                 sender={sender}
+                login={
+                  canSend ? null : checked ? (
+                    <DiscordLogin repeatId={repeatId} />
+                  ) : (
+                    <p role="status" className="text-sm text-gray-400">
+                      Checking your login…
+                    </p>
+                  )
+                }
                 onSwap={
                   // A repeat only helps with the same items as before.
                   repeat
@@ -716,7 +737,7 @@ export function BaseValueLab({
                 }
               />
             )}
-            {!sent && !loading && items[priceMode] && (
+            {canSend && !sent && !loading && items[priceMode] && (
               <OtherTestForm
                 subjects={modeSubjects}
                 items={items[priceMode]}
@@ -728,7 +749,7 @@ export function BaseValueLab({
           </div>
           <aside className="space-y-6 lg:col-start-2">
             {/* Would hint at the expected answer, so only for trusted testers. */}
-            {!isPublic && next && !repeat && (
+            {isTrusted && next && !repeat && (
               <section className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-5">
                 <h2 className="font-medium">Each timer means</h2>
                 <TimerMeaning next={next} />
@@ -796,6 +817,7 @@ function TestCard({
   next,
   fillers,
   sender,
+  login,
   onSwap,
   timer,
   onTimer,
@@ -807,8 +829,10 @@ function TestCard({
 }: {
   next: CardTest;
   fillers: SiteFiller[];
-  /** Who is sending it, when the page needs to ask. */
+  /** Who is sending it. */
   sender?: ReactNode;
+  /** Shown in place of the timers until the tester can send. */
+  login: ReactNode;
   /** Drops an item the tester can't get; the plan picks another. */
   onSwap?: (itemId: string) => void;
   timer: Timer | null;
@@ -918,41 +942,49 @@ function TestCard({
         </p>
       )}
 
-      <fieldset className="space-y-2">
-        <legend className="mb-2 font-medium">What timer did you get?</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {TIMERS.map((t) => (
-            <Button
-              key={t}
-              type="button"
-              variant={timer === t ? "default" : "outline"}
-              aria-pressed={timer === t}
-              onClick={() => onTimer(t)}
-              className="h-auto flex-col py-2"
-            >
-              <span className="text-base font-semibold">{t}</span>
-              <span className="text-[11px] opacity-70">
-                {timerLabel(t).replace(/^\S+ /, "")}
-              </span>
-            </Button>
-          ))}
-        </div>
-      </fieldset>
+      {login ?? (
+        <>
+          <fieldset className="space-y-2">
+            <legend className="mb-2 font-medium">
+              What timer did you get?
+            </legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {TIMERS.map((t) => (
+                <Button
+                  key={t}
+                  type="button"
+                  variant={timer === t ? "default" : "outline"}
+                  aria-pressed={timer === t}
+                  onClick={() => onTimer(t)}
+                  className="h-auto flex-col py-2"
+                >
+                  <span className="text-base font-semibold">{t}</span>
+                  <span className="text-[11px] opacity-70">
+                    {timerLabel(t).replace(/^\S+ /, "")}
+                  </span>
+                </Button>
+              ))}
+            </div>
+          </fieldset>
 
-      <Input
-        value={notes}
-        maxLength={300}
-        onChange={(e) => onNotes(e.target.value)}
-        placeholder="Anything odd? (optional)"
-      />
+          <Input
+            value={notes}
+            maxLength={300}
+            onChange={(e) => onNotes(e.target.value)}
+            placeholder="Anything odd? (optional)"
+          />
 
-      {sender}
+          {sender}
+        </>
+      )}
 
       <div className="flex flex-wrap gap-2">
-        <Button onClick={onSend} disabled={!timer || sending}>
-          {sending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-          Send result
-        </Button>
+        {!login && (
+          <Button onClick={onSend} disabled={!timer || sending}>
+            {sending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+            Send result
+          </Button>
+        )}
         <Button variant="ghost" onClick={onSkip} disabled={sending}>
           <SkipForward className="mr-1 h-4 w-4" />{" "}
           {onSwap ? "Can’t do this one, next gun" : "Can’t do this one"}

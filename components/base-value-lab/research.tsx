@@ -165,7 +165,7 @@ export function LabResearch({ theories, tests }: ResearchProps) {
 
 function ResearchLog() {
   return (
-    <section id="log" className={`space-y-4 ${ANCHOR}`}>
+    <section id="log" className={`max-w-5xl space-y-4 ${ANCHOR}`}>
       <h3 className="text-lg font-medium text-gray-100">Research log</h3>
       <article className="space-y-2 border-l-2 border-amber-400 pl-4">
         <h4 className="font-medium text-gray-100">

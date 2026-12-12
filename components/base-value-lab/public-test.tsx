@@ -1,39 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { RepeatRequest } from "@/lib/base-value-review";
 import { gunVersion } from "@/lib/base-value-site";
 import { DISCORD_CHANNEL, DISCORD_URL } from "./lab-data";
 
-/** The name box a public tester fills in right before sending. */
-export function DiscordName({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (name: string) => void;
-}) {
-  return (
-    <label className="block space-y-1">
-      <span className="font-medium">Your Discord name</span>
-      <Input
-        value={value}
-        maxLength={40}
-        autoComplete="off"
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <span className="block text-xs text-gray-400">
-        So we can match your screenshots. It is shown next to your test once we
-        approve it.
-      </span>
-    </label>
-  );
-}
-
-const STEPS: ReactNode[] = [
+const STEPS = [
   "Put exactly the listed items in the circle.",
   "Screenshot the items before you start.",
   "Start the ritual and screenshot the timer.",
@@ -41,13 +14,14 @@ const STEPS: ReactNode[] = [
   `Post both screenshots in ${DISCORD_CHANNEL} on our Discord.`,
 ];
 
-export function HowItWorks() {
+export function HowItWorks({ loggedIn }: { loggedIn: boolean }) {
+  const steps = loggedIn ? STEPS : ["Log in with Discord.", ...STEPS];
   return (
     <section className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-5">
       <h2 className="font-medium">How to do a test</h2>
       <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-300">
-        {STEPS.map((step, i) => (
-          <li key={i}>{step}</li>
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
         ))}
       </ol>
       <p className="text-sm text-gray-400">

@@ -58,9 +58,10 @@ export const baseValueTestSchema = z
     hideoutSkill: z.number().int().min(0).max(MAX_HIDEOUT_SKILL).optional(),
     /** Game mode the tester played in, when they said. */
     playedMode: z.enum(GAME_MODES).optional(),
+    /** Ignored. Sent by pages opened before Discord login existed. */
     contributor: z.string().trim().max(40).optional(),
     notes: z.string().trim().max(300).optional(),
-    /** Random id kept in the sender's browser. Stored only as a hash. */
+    /** Ignored, like contributor. */
     clientId: z.string().uuid().optional(),
     /** A trusted tester's private code, in any case. Never stored with the test. */
     testerCode: z.string().trim().toLowerCase().min(8).max(64).optional(),

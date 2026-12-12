@@ -19,10 +19,24 @@ const valid = {
   contributor: "Tester",
 };
 
+const SENDER = {
+  discord_id: "100000000000000001",
+  username: "sender",
+  display_name: "Sender",
+  tester_id: null as string | null,
+  tester_name: null as string | null,
+};
+const TRUSTED = { ...SENDER, tester_id: "tester-1", tester_name: "Trusted" };
+const COOKIE = `__Host-lab_session=${"a".repeat(43)}`;
+
 function createEnv({
   known = 1,
   limited = false,
   pending = 0,
+  mine = 0,
+  // Who the login cookie belongs to, and whether that account is trusted.
+  user = SENDER as typeof SENDER | null,
+  // Who a tester code belongs to.
   tester = null as { id: string; name: string } | null,
 } = {}) {
   const run = vi.fn().mockResolvedValue({ success: true, meta: {} });
@@ -38,9 +52,13 @@ function createEnv({
         first: vi
           .fn()
           .mockResolvedValue(
-            sql.includes("base_value_testers")
-              ? tester
-              : { n: sql.includes("status = ?") ? pending : known },
+            sql.includes("lab_sessions")
+              ? user
+              : sql.includes("base_value_testers")
+                ? tester
+                : sql.includes("status = 'pending'")
+                  ? { n: pending, mine }
+                  : { n: known },
           ),
       };
     },
@@ -79,17 +97,22 @@ function createEnv({
   const env = {
     DB: { prepare, batch },
     FEEDBACK_RATE_LIMITER: { limit },
+    AUTH_ORIGIN: "https://api.cultistcircle.com",
   } as unknown as Env;
   return { env, prepare, saved, lookups, run, limit };
 }
 
-function post(body: unknown, origin = "https://cultistcircle.com") {
+function post(
+  body: unknown,
+  { origin = "https://cultistcircle.com", cookie = COOKIE } = {},
+) {
   return new Request(URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Origin: origin,
       "CF-Connecting-IP": "203.0.113.7",
+      ...(cookie ? { Cookie: cookie } : {}),
     },
     body: JSON.stringify(body),
   });
@@ -128,13 +151,15 @@ describe("Base Value Lab API", () => {
     });
     const [sql, values] = saved.mock.calls[0];
     expect(sql).toContain("ON CONFLICT(id) DO NOTHING");
-    const [id, mode, json, contributor, , status, testerId] = values;
-    expect([id, mode, contributor, status, testerId]).toEqual([
+    const [id, mode, json, contributor, , status, testerId, discordId] = values;
+    // The name comes from the login, not from the one the sender typed.
+    expect([id, mode, contributor, status, testerId, discordId]).toEqual([
       valid.testId,
       "pve",
-      "Tester",
+      "sender",
       "pending",
       null,
+      SENDER.discord_id,
     ]);
     expect(JSON.parse(json)).toMatchObject({
       id: valid.testId,
@@ -145,72 +170,107 @@ describe("Base Value Lab API", () => {
     });
   });
 
-  test("approves a trusted tester's test under the name on their code", async () => {
-    const { env, saved, lookups } = createEnv({
-      tester: { id: "tester-1", name: "Trusted" },
-    });
-    const testerCode = "EXAMPLE-CODE-0000";
-    const response = await handleRequest(
-      post({ ...valid, contributor: "Someone else", testerCode }),
-      env,
-    );
+  test("asks for a Discord login before saving a test", async () => {
+    for (const { env, request, run } of [
+      { ...createEnv(), request: post(valid, { cookie: "" }) },
+      { ...createEnv({ user: null }), request: post(valid) },
+    ]) {
+      const response = await handleRequest(request, env);
+      expect(response.status).toBe(401);
+      expect(run).not.toHaveBeenCalled();
+    }
+  });
+
+  test("looks the login cookie up by its hash only", async () => {
+    const { env, lookups } = createEnv();
+    await handleRequest(post(valid), env);
+    const [sql, values] = lookups.mock.calls.find(([text]) =>
+      text.includes("lab_sessions"),
+    )!;
+    expect(sql).toContain("s.expires_at > ?");
+    expect(sql).toContain("t.revoked = 0");
+    expect(values[0]).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  test("approves a trusted account's test at once, even with a full queue", async () => {
+    const { env, saved } = createEnv({ user: TRUSTED, pending: 1000 });
+    const response = await handleRequest(post(valid), env);
     expect(response.status).toBe(201);
     const values = saved.mock.calls[0][1];
-    expect([values[3], values[5], values[6]]).toEqual([
+    expect([values[3], values[5], values[6], values[7]]).toEqual([
       "Trusted",
       "approved",
       "tester-1",
+      SENDER.discord_id,
     ]);
-    // Only the hash is looked up, and the code is not stored or echoed.
-    expect(JSON.stringify(lookups.mock.calls)).not.toContain(testerCode);
-    expect(JSON.stringify(values)).not.toContain(testerCode);
-    expect(await response.text()).not.toContain(testerCode);
   });
 
-  test("accepts a tester code in any case", async () => {
-    const hashes = [];
-    for (const testerCode of ["EXAMPLE-CODE-0000", " example-Code-0000"]) {
-      const { env, lookups } = createEnv({
-        tester: { id: "tester-1", name: "Trusted" },
-      });
-      await handleRequest(post({ ...valid, testerCode }), env);
-      hashes.push(lookups.mock.calls[1].slice(1));
-    }
-    expect(JSON.stringify(hashes[0])).toMatch(/[0-9a-f]{64}/);
-    expect(hashes[0]).toEqual(hashes[1]);
-  });
+  describe("tester codes from before Discord login", () => {
+    const testerCode = "EXAMPLE-CODE-0000";
+    const tester = { id: "tester-1", name: "Trusted" };
 
-  test("refuses a wrong or revoked code instead of saving the test", async () => {
-    const { env, run, lookups } = createEnv();
-    const response = await handleRequest(
-      post({ ...valid, testerCode: "EXAMPLE-CODE-0000" }),
-      env,
-    );
-    expect(response.status).toBe(401);
-    expect(run).not.toHaveBeenCalled();
-    expect(lookups.mock.calls[1][0]).toContain("revoked = 0");
-  });
-
-  test("stores the sender's id only as a hash", async () => {
-    const { env, saved } = createEnv();
-    const clientId = "0b8c2a7e-6c0b-4d4e-9a49-6f1c6d2e5d11";
-    await handleRequest(post({ ...valid, clientId }), env);
-    const values = saved.mock.calls[0][1];
-    expect(values[7]).toMatch(/^[0-9a-f]{64}$/);
-    expect(JSON.stringify(values)).not.toContain(clientId);
-  });
-
-  test("stops taking public tests when the review queue is full", async () => {
-    const { env, run } = createEnv({ pending: 1000 });
-    expect((await handleRequest(post(valid), env)).status).toBe(503);
-    expect(run).not.toHaveBeenCalled();
-    const trusted = createEnv({
-      pending: 1000,
-      tester: { id: "tester-1", name: "Trusted" },
+    test("still approve a test without a login, and are never stored", async () => {
+      const { env, saved, lookups } = createEnv({ tester, user: null });
+      const response = await handleRequest(
+        post({ ...valid, testerCode }, { cookie: "" }),
+        env,
+      );
+      expect(response.status).toBe(201);
+      const values = saved.mock.calls[0][1];
+      expect([values[3], values[5], values[6]]).toEqual([
+        "Trusted",
+        "approved",
+        "tester-1",
+      ]);
+      expect(JSON.stringify(lookups.mock.calls)).not.toContain(testerCode);
+      expect(JSON.stringify(values)).not.toContain(testerCode);
+      expect(await response.text()).not.toContain(testerCode);
     });
-    const body = { ...valid, testerCode: "EXAMPLE-CODE-0000" };
-    expect((await handleRequest(post(body), trusted.env)).status).toBe(201);
+
+    test("move the tester to their account when sent while logged in", async () => {
+      const { env, lookups } = createEnv({ tester });
+      await handleRequest(post({ ...valid, testerCode }), env);
+      const linked = lookups.mock.calls.find(([sql]) => sql.includes("UPDATE"));
+      expect(linked?.[0]).toContain("discord_id IS NULL");
+      expect(linked?.[1]).toEqual([SENDER.discord_id, "tester-1"]);
+    });
+
+    test("work in any case", async () => {
+      const hashes = [];
+      for (const code of [testerCode, " example-Code-0000"]) {
+        const { env, lookups } = createEnv({ tester, user: null });
+        await handleRequest(
+          post({ ...valid, testerCode: code }, { cookie: "" }),
+          env,
+        );
+        hashes.push(
+          lookups.mock.calls.find(([sql]) => sql.includes("code_hash"))?.[1],
+        );
+      }
+      expect(JSON.stringify(hashes[0])).toMatch(/[0-9a-f]{64}/);
+      expect(hashes[0]).toEqual(hashes[1]);
+    });
+
+    test("are refused when wrong or revoked, instead of saving the test", async () => {
+      const { env, run, lookups } = createEnv();
+      const response = await handleRequest(post({ ...valid, testerCode }), env);
+      expect(response.status).toBe(401);
+      expect(run).not.toHaveBeenCalled();
+      const lookup = lookups.mock.calls.find(([sql]) =>
+        sql.includes("code_hash"),
+      );
+      expect(lookup?.[0]).toContain("revoked = 0");
+    });
   });
+
+  test.each([{ pending: 1000 }, { pending: 20, mine: 20 }])(
+    "stops taking public tests at the limit %o",
+    async (queue) => {
+      const { env, run } = createEnv(queue);
+      expect((await handleRequest(post(valid), env)).status).toBe(503);
+      expect(run).not.toHaveBeenCalled();
+    },
+  );
 
   test("keeps the prediction and patch with the report, not as measured values", async () => {
     const { env, saved } = createEnv();
@@ -271,8 +331,12 @@ describe("Base Value Lab API", () => {
   test("blocks other sites and rate-limited clients", async () => {
     const blocked = createEnv();
     expect(
-      (await handleRequest(post(valid, "https://evil.example"), blocked.env))
-        .status,
+      (
+        await handleRequest(
+          post(valid, { origin: "https://evil.example" }),
+          blocked.env,
+        )
+      ).status,
     ).toBe(403);
     const limited = createEnv({ limited: true });
     expect((await handleRequest(post(valid), limited.env)).status).toBe(429);

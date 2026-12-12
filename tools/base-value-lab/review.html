@@ -197,6 +197,9 @@
         const who = el("div", "row");
         who.append(
           el("strong", "", t.name || "No name"),
+          ...(t.displayName && t.displayName !== t.name
+            ? [el("span", "", "shown on Discord as " + t.displayName)]
+            : []),
           el(
             "span",
             "dim",
@@ -208,10 +211,6 @@
           el("span", "dim", new Date(t.sentAt).toLocaleString()),
         );
         box.append(who);
-        if (t.usesTesterName)
-          box.append(
-            el("p", "warn", "Uses a trusted tester's name but sent no code."),
-          );
 
         const items = el("ul");
         for (const it of t.items) {
@@ -240,17 +239,15 @@
         ].filter(Boolean);
         if (extra.length) box.append(el("div", "dim", extra.join(" · ")));
         if (t.notes) box.append(el("p", "", "“" + t.notes + "”"));
-        if (t.readyForCode) {
-          const tip = el("p", "warn", "Ready for a tester code: ");
-          tip.append(
+        if (t.readyToTrust)
+          box.append(
             el(
-              "code",
-              "",
-              'bun run lab:testers -- add "their name" --from ' + t.reference,
+              "p",
+              "warn",
+              t.approvedBefore +
+                " approved tests, so you could trust them now.",
             ),
           );
-          box.append(tip);
-        }
 
         const actions = el("div", "actions");
         const button = (label, className, body, question) => {
@@ -263,13 +260,22 @@
         };
         button("Approve", "approve", { action: "approve", id: t.id });
         button("Reject", "", { action: "reject", id: t.id });
-        if (t.clientHash)
+        if (t.discordId) {
+          button(
+            "Trust this person",
+            "last",
+            { action: "trust", discordId: t.discordId },
+            "Count every new test from " +
+              t.name +
+              " without review? Tests already waiting still need your answer.",
+          );
           button(
             "Reject everything from this person",
-            "last",
-            { action: "reject-person", clientHash: t.clientHash },
+            "",
+            { action: "reject-person", discordId: t.discordId },
             "Reject every test this person sent, including approved ones?",
           );
+        }
         box.append(actions);
         return box;
       }

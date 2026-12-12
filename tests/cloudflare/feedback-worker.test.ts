@@ -179,6 +179,8 @@ function createEnvironment({
       dump: vi.fn(),
     },
     FEEDBACK_RATE_LIMITER: { limit: limitMock },
+    AUTH_ORIGIN: "https://api.cultistcircle.com",
+    DISCORD_CLIENT_ID: "1211115429569761390",
   };
 
   return { env, bindMock, limitMock, prepareMock, runMock };
@@ -523,6 +525,8 @@ describe("Cloudflare recipe feedback API", () => {
         dump: vi.fn(),
       },
       FEEDBACK_RATE_LIMITER: { limit: limitMock },
+      AUTH_ORIGIN: "https://api.cultistcircle.com",
+      DISCORD_CLIENT_ID: "1211115429569761390",
     } as Env;
 
     return { env, batchMock, limitMock, prepareMock };
