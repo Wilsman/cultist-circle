@@ -214,26 +214,63 @@ describe("Base Value Lab hidden rule", () => {
     expect(fit.tested).toHaveLength(3);
   });
 
-  test("the picker splits a gun between the two predictions", () => {
-    const pick = pickTest({
-      subjects,
-      results,
-      fillers,
-      skip: new Set(),
-      copyCost: () => 50_000,
-      catalog,
-    })!;
-    const { nested, flat } = pick.theory!;
-    const lo = Math.min(nested, flat);
-    const hi = Math.max(nested, flat);
-    expect(pick.plan.splitAt).toBeGreaterThan(lo);
-    expect(pick.plan.splitAt).toBeLessThan(hi);
-    // One timer backs each rule.
-    const backs = (v: number) =>
-      pick.plan.outcomes.filter((o) => o.implies.lo <= v && v <= o.implies.hi);
-    expect(backs(nested)).toHaveLength(1);
-    expect(backs(flat)).toHaveLength(1);
-    expect(backs(nested)[0].timer).not.toBe(backs(flat)[0].timer);
+  describe("the picker checks the nested prediction", () => {
+    const gun = subjects[1];
+    const nested = nestedValue(gun, catalog)!;
+    const margin = Math.max(400, nested * 0.04);
+    // A filler every 100, so any split can be reached.
+    const any: FillerOption[] = Array.from({ length: 300 }, (_, i) => ({
+      ...fillers[0],
+      itemId: `filler-${i}`,
+      baseValue: (i + 1) * 100,
+    }));
+    const pickWith = (range?: { lo: number; hi: number }, testCount = 1) =>
+      pickTest({
+        subjects: [gun],
+        results: new Map(
+          range
+            ? [
+                [
+                  gun.id,
+                  { subjectId: gun.id, range, testCount, status: "narrowing" },
+                ],
+              ]
+            : [],
+        ) as unknown as typeof results,
+        fillers: any,
+        skip: new Set(),
+        copyCost: () => 50_000,
+        catalog,
+      });
+
+    test("right next to it, so only one timer fits", () => {
+      const pick = pickWith()!;
+      expect(pick.theory).toEqual({ nested });
+      const gap = Math.abs(pick.plan.splitAt - nested);
+      expect(gap).toBeGreaterThan(margin * 0.3);
+      expect(gap).toBeLessThan(margin * 2);
+      expect(
+        pick.plan.outcomes.filter(
+          (o) => o.implies.lo <= nested && nested <= o.implies.hi,
+        ),
+      ).toHaveLength(1);
+    });
+
+    test("from the side that is still open", () => {
+      const below = pickWith({ lo: nested - margin, hi: nested * 2 })!;
+      expect(below.plan.splitAt).toBeGreaterThan(nested);
+      const above = pickWith({ lo: 0, hi: nested + margin })!;
+      expect(above.plan.splitAt).toBeLessThan(nested);
+    });
+
+    test("not once both sides are close, or it is already wrong", () => {
+      expect(
+        pickWith({ lo: nested - margin, hi: nested + margin })?.theory,
+      ).toBeUndefined();
+      expect(
+        pickWith({ lo: nested + 1, hi: nested * 2 })?.theory,
+      ).toBeUndefined();
+    });
   });
 
   test("without slot data the picker narrows guns one at a time", () => {

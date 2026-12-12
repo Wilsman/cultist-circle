@@ -1,5 +1,5 @@
-// The hidden rule behind gun base values. Two candidates are tested side by
-// side, and the picker aims each test at a gun where they disagree:
+// The hidden rule behind gun base values. Two candidates are compared, and the
+// picker aims each test right next to what the nested rule predicts:
 //
 // - Nested: each item counts its base value once for itself and once more for
 //   every item it hangs from. Gun 1×, a part on the gun 2×, a part on that
@@ -200,24 +200,24 @@ export function fits(row: TheoryRow, rule: "nested" | "flat"): boolean | null {
   return v === null || !row.measured ? null : inside(v, row.measured);
 }
 
-/** What the two rules predict for the gun under test. */
+/** What the nested rule predicts for the gun under test. */
 export interface TheoryTest {
   nested: number;
-  flat: number;
-  /** The flat rule's parts multiplier. */
-  multiplier: number | null;
 }
 
 export type PickedTest = NextTest & { theory?: TheoryTest };
 
 const ITEM_PENALTY = 2_000;
-// Roubles a split right between the two predictions is worth.
-const MARGIN_WEIGHT = 400_000;
+/** What one earlier test on a gun counts for, so untested guns come first. */
+const TESTED_PENALTY = 50_000;
+/** How close to the prediction a test splits: 4% of it, or this if more. */
+const MIN_MARGIN = 400;
 
 /**
- * The next test: a gun where the two rules predict different timers, split
- * between them so the result backs one rule. Falls back to narrowing guns
- * one at a time once no gun can tell them apart.
+ * The next test: one that checks the nested prediction by splitting just below
+ * or just above it, so a wrong prediction shows up as the wrong timer. Guns
+ * with few tests and cheap setups come first. Once every prediction is held in
+ * from both sides, falls back to narrowing guns one at a time.
  */
 export function pickTest({
   subjects,
@@ -236,43 +236,40 @@ export function pickTest({
   catalog: Catalog;
   settings?: LabSettings;
 }): PickedTest | null {
-  const { multiplier, rows } = compareTheories(subjects, results, catalog);
   let best: { pick: PickedTest; score: number } | null = null;
-  for (const { subject, result, measured, nested, flat } of rows) {
-    if (skip.has(subject.id) || nested === null || flat === null) continue;
+  for (const subject of subjects) {
+    // Bare guns match their API value already.
+    if (skip.has(subject.id) || subject.kind === "weapon-bare") continue;
+    const result = results.get(subject.id);
     if (result?.status === "conflict") continue;
-    const lo = Math.min(nested, flat);
-    const hi = Math.max(nested, flat);
-    if (hi - lo < 100) continue;
-    // This gun's own tests already back one rule.
-    const range = measured ?? { lo: 0, hi: Infinity };
-    if (!inside(nested, range) || !inside(flat, range)) continue;
+    const nested = nestedValue(subject, catalog);
+    if (nested === null) continue;
+    const range = isMeasured(result) ? result.range : { lo: 0, hi: Infinity };
+    // Already shown wrong, so there is nothing left to check.
+    if (!inside(nested, range)) continue;
+    const margin = Math.max(MIN_MARGIN, nested * 0.04);
     const cost = copyCost(subject);
-    const plan = planAt(
-      { subject, result, fillers, settings, copyCost: cost },
-      range,
-      (lo + hi) / 2,
-      (hi - lo) * 0.4,
-    );
-    if (!plan || plan.splitAt <= lo || plan.splitAt >= hi) continue;
-    // Room on each side, so a small error in either rule can't flip it.
-    const margin = Math.min(plan.splitAt - lo, hi - plan.splitAt) / hi;
-    const items = plan.qty + plan.fillers.reduce((n, f) => n + f.qty, 0);
-    const score =
-      plan.fillerCost +
-      (plan.qty - 1) * cost +
-      items * ITEM_PENALTY -
-      margin * MARGIN_WEIGHT;
-    if (!best || score < best.score)
-      best = {
-        pick: {
-          subject,
-          result,
-          plan,
-          theory: { nested, flat, multiplier },
-        },
-        score,
-      };
+    for (const side of [-1, 1]) {
+      const room = side < 0 ? nested - range.lo : range.hi - nested;
+      if (room <= margin * 1.5) continue;
+      const plan = planAt(
+        { subject, result, fillers, settings, copyCost: cost },
+        range,
+        nested + side * margin,
+        margin * 0.5,
+      );
+      // Too close to the prediction and a rounding error could flip the timer.
+      const gap = plan && (plan.splitAt - nested) * side;
+      if (!plan || gap === null || gap < margin * 0.4 || gap >= room) continue;
+      const items = plan.qty + plan.fillers.reduce((n, f) => n + f.qty, 0);
+      const score =
+        plan.fillerCost +
+        plan.qty * cost +
+        items * ITEM_PENALTY +
+        (result?.testCount ?? 0) * TESTED_PENALTY;
+      if (!best || score < best.score)
+        best = { pick: { subject, result, plan, theory: { nested } }, score };
+    }
   }
   return (
     best?.pick ??

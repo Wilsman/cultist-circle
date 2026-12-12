@@ -311,12 +311,9 @@ export function TimerMeaning({ next }: { next: PickedTest }) {
   const { plan, theory } = next;
   const backs = (r: { lo: number; hi: number }) => {
     if (!theory) return span(r);
-    const n = r.lo <= theory.nested && theory.nested <= r.hi;
-    const f = r.lo <= theory.flat && theory.flat <= r.hi;
-    if (n && f) return "Both rules";
-    if (n) return ruleName("nested", theory.multiplier);
-    if (f) return ruleName("flat", theory.multiplier);
-    return "Neither rule";
+    return r.lo <= theory.nested && theory.nested <= r.hi
+      ? "Fits nested"
+      : "Nested is wrong for this gun";
   };
   return (
     <ul className="divide-y divide-gray-800 text-sm">
