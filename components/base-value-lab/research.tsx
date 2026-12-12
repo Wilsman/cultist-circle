@@ -339,8 +339,8 @@ function ResearchLog() {
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Small parts matter.</strong> A default P226R returned 4h.
-            Without its 500 ₽ front sight, it returned 3h. The first test was in
-            PvP and the second in PvE.
+            Without its 500&nbsp;₽ front sight, it returned 3h. The first test
+            was in PvP and the second in PvE.
           </li>
           <li>
             <strong>So does the part you remove.</strong> Four default MP5s
@@ -348,9 +348,10 @@ function ResearchLog() {
             dropped to 12h without magazines.
           </li>
           <li>
-            <strong>Our tightest range was the PB pistol.</strong> Adding 15,050
-            ₽ of loose items returned 4h and 15,300 ₽ returned 5h. That puts the
-            pistol between 34,701 and 34,950 ₽. Nested predicts 34,838 ₽.
+            <strong>Our tightest range was the PB pistol.</strong> Adding
+            15,050&nbsp;₽ of loose items returned 4h and 15,300&nbsp;₽ returned
+            5h. That puts the pistol between 34,701 and 34,950&nbsp;₽. Nested
+            predicts 34,838&nbsp;₽.
           </li>
           <li>
             <strong>Our first idea did not hold up.</strong> We tried a bonus
