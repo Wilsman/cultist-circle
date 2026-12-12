@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function BaseValueLabPage() {
-  return <BaseValueLab view="test" />;
+  return <BaseValueLab view="overview" />;
 }

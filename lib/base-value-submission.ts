@@ -41,6 +41,20 @@ export const baseValueTestSchema = z
       ),
     fillers: z.array(fillerSchema).max(10),
     timer: z.enum(TIMERS),
+    gameVersion: z
+      .string()
+      .trim()
+      .regex(/^\d+(?:\.\d+){1,6}$/)
+      .max(32)
+      .optional(),
+    prediction: z
+      .object({
+        nested: z.number().nonnegative().finite().nullable(),
+        flat: z.number().nonnegative().finite().nullable(),
+        api: z.number().nonnegative().finite().nullable(),
+      })
+      .strict()
+      .optional(),
     hideoutSkill: z.number().int().min(0).max(MAX_HIDEOUT_SKILL).optional(),
     /** Game mode the tester played in, when they said. */
     playedMode: z.enum(GAME_MODES).optional(),

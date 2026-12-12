@@ -7,12 +7,18 @@ import {
   type LabTest,
   type Subject,
 } from "@/lib/base-value-lab";
-import { type GameMode, isGameMode } from "@/lib/game-mode";
+import { pickableGameModes, type GameMode } from "@/lib/game-mode";
+import type { BaseValueTestSubmission } from "@/lib/base-value-submission";
 
 export const LAB_ENDPOINT = `${process.env.NODE_ENV === "development" ? "" : "https://cultist-circle-feedback.cultistcircle.workers.dev"}/api/base-value-lab`;
 const PREFS_KEY = "base-value-lab:prefs";
 
-export type SharedTest = LabTest & { source?: string; contributor?: string };
+export type SharedTest = LabTest & {
+  source?: string;
+  gameVersion?: string;
+  contributor?: string;
+  prediction?: BaseValueTestSubmission["prediction"];
+};
 export type ApiBody = { success?: boolean; error?: string; data?: unknown };
 
 export interface Prefs {
@@ -30,10 +36,7 @@ export function loadPrefs(): Prefs {
   try {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
     return {
-      played:
-        typeof raw.played === "string" && isGameMode(raw.played)
-          ? raw.played
-          : null,
+      played: pickableGameModes().find((mode) => mode === raw.played) ?? null,
       name: typeof raw.name === "string" ? raw.name : "",
       skill: typeof raw.skill === "string" ? raw.skill : "",
       level: typeof raw.level === "string" ? raw.level : "",
@@ -58,11 +61,16 @@ export function savePrefs(prefs: Prefs) {
 export async function fetchLab(): Promise<{
   subjects: Subject[];
   tests: SharedTest[];
+  acceptsPredictions: boolean;
 }> {
   const response = await fetch(LAB_ENDPOINT, { cache: "no-store" });
   const body = (await response.json()) as ApiBody;
   if (!response.ok || !body?.success) throw new Error(body?.error);
-  const raw = body.data as { subjects: Subject[]; tests: SharedTest[] };
+  const raw = body.data as {
+    subjects: Subject[];
+    tests: SharedTest[];
+    acceptsPredictions?: boolean;
+  };
   const ids = new Set(raw.subjects.map((s) => s.id));
   const usable = raw.tests.filter((t) =>
     t.entries?.every((e) => ids.has(e.subjectId)),
@@ -75,11 +83,14 @@ export async function fetchLab(): Promise<{
   });
   const extra = new Map(usable.map((t) => [t.id, t]));
   return {
+    acceptsPredictions: raw.acceptsPredictions === true,
     subjects: state.subjects,
     tests: state.tests.map((t) => ({
       ...t,
       source: extra.get(t.id)?.source,
       contributor: extra.get(t.id)?.contributor,
+      prediction: extra.get(t.id)?.prediction,
+      gameVersion: extra.get(t.id)?.gameVersion,
     })),
   };
 }

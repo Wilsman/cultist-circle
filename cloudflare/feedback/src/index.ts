@@ -660,6 +660,7 @@ async function handleBaseValueLab(
         {
           success: true,
           data: {
+            acceptsPredictions: true,
             subjects: parseRows(subjects?.results ?? []),
             tests: parseRows(tests?.results ?? []),
           },
@@ -761,6 +762,10 @@ async function handleBaseValueLab(
       entries: payload.entries,
       fillers: payload.fillers,
       timer: payload.timer,
+      ...(payload.gameVersion ? { gameVersion: payload.gameVersion } : {}),
+      ...(payload.prediction && payload.entries.length === 1
+        ? { prediction: payload.prediction }
+        : {}),
       ...(payload.hideoutSkill !== undefined
         ? { hideoutSkill: payload.hideoutSkill }
         : {}),

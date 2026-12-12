@@ -1,14 +1,19 @@
-// The Results tab: the two candidate rules, scored against every tested gun,
-// and the timer list for a test aimed between them.
+// The Results page: every gun's measured range next to each theory, with the
+// tests behind it, and the timer list for a test aimed between the theories.
 
+import { useEffect, useMemo, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import {
   fits,
   type PickedTest,
   type Theories,
   type TheoryRow,
 } from "@/lib/base-value-rule";
+import { evidence, testRange } from "@/lib/base-value-evidence";
+import { fillerTotal, type Range } from "@/lib/base-value-lab";
 import { gunVersion } from "@/lib/base-value-site";
-import { Glyph, k, mult, span } from "./labels";
+import type { SharedTest } from "./lab-data";
+import { Glyph, mult, span } from "./labels";
 
 type Rule = "nested" | "flat";
 
@@ -19,56 +24,15 @@ export const ruleName = (rule: Rule, multiplier: number | null) =>
       ? "Flat"
       : `Flat ${mult(multiplier)}`;
 
-/** Guns with parts: bare frames fit both rules, so they can't tell them apart. */
-const scored = (rows: readonly TheoryRow[]) =>
-  rows.filter((r) => r.subject.kind === "weapon" && r.measured);
+const number = (value?: number | null) =>
+  value == null
+    ? "–"
+    : value.toLocaleString("en-US", { maximumFractionDigits: 20 });
 
-function score(rows: readonly TheoryRow[], rule: Rule) {
-  const judged = scored(rows).filter((r) => fits(r, rule) !== null);
-  return {
-    fit: judged.filter((r) => fits(r, rule)).length,
-    of: judged.length,
-  };
-}
-
-function headline({ multiplier, rows }: Theories) {
-  const nested = score(rows, "nested");
-  const flat = score(rows, "flat");
-  if (!nested.of && !flat.of) return "No guns with parts tested yet";
-  const nestedAll = nested.fit === nested.of;
-  const flatAll = flat.fit === flat.of;
-  if (nestedAll && !flatAll)
-    return "Each part counts once more for every part it hangs from";
-  if (flatAll && !nestedAll && multiplier !== null)
-    return `Attached parts count ${mult(multiplier)} their base value`;
-  if (nestedAll) return "Both rules fit every tested gun";
-  return "Neither rule fits every tested gun";
-}
-
-function Score({
-  rule,
-  name,
-  fit,
-  of,
-}: {
-  rule: Rule;
-  name: string;
-  fit: number;
-  of: number;
-}) {
-  const all = of > 0 && fit === of;
-  return (
-    <div className="bg-gray-900 px-4 py-3">
-      <dt className="flex items-center gap-2 text-sm text-gray-400">
-        <Glyph mark={rule} />
-        {name}
-      </dt>
-      <dd className="mt-1 text-2xl font-medium tabular-nums tracking-tight">
-        <span className={all ? "text-gray-100" : "text-rose-300"}>{fit}</span>
-        <span className="text-gray-500"> / {of}</span>
-      </dd>
-    </div>
-  );
+function interval({ lo, hi }: Range) {
+  if (hi < lo) return "No possible value";
+  if (hi === Infinity) return `${number(lo)}+`;
+  return lo === hi ? number(lo) : `${number(lo)}–${number(hi)}`;
 }
 
 function Prediction({ row, rule }: { row: TheoryRow; rule: Rule }) {
@@ -85,92 +49,253 @@ function Prediction({ row, rule }: { row: TheoryRow; rule: Rule }) {
             : "text-rose-300 line-through decoration-rose-300/50"
       }
     >
-      {k(value)}
+      {Number.isInteger(value)
+        ? number(value)
+        : `≈${number(Math.round(value))}`}
       {ok === false && <span className="sr-only"> (misses)</span>}
     </span>
   );
 }
 
-export function TheoryResults({ theories }: { theories: Theories }) {
-  const { multiplier, rows } = theories;
-  const rules: Rule[] = ["nested", "flat"];
+interface ResultsProps {
+  theories: Theories;
+  tests: SharedTest[];
+  describe: (test: SharedTest) => string;
+}
+
+const RULES: Rule[] = ["nested", "flat"];
+// The header and every row share these columns from md up.
+const COLUMNS =
+  "md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]";
+// Shown on phones only, where the column headings don't fit.
+const CELL_LABEL = "block text-xs text-gray-400 md:hidden";
+
+const isConflict = (row: TheoryRow) => evidence(row).precision === "Conflict";
+const tagOf = (row: TheoryRow) => gunVersion(row.subject)?.tag ?? "Other";
+const nameOf = (row: TheoryRow) =>
+  gunVersion(row.subject)?.name ?? row.subject.name;
+
+export function TheoryResults({ theories, tests, describe }: ResultsProps) {
+  const [filter, setFilter] = useState("All");
+  // Versions of the same gun sit next to each other.
+  const rows = useMemo(
+    () =>
+      [...theories.rows].sort(
+        (a, b) =>
+          nameOf(a).localeCompare(nameOf(b)) ||
+          tagOf(a).localeCompare(tagOf(b)),
+      ),
+    [theories.rows],
+  );
+  const filters = [
+    { label: "All", rows },
+    ...[...new Set(rows.map(tagOf))].map((tag) => ({
+      label: tag,
+      rows: rows.filter((r) => tagOf(r) === tag),
+    })),
+    { label: "Conflicts", rows: rows.filter(isConflict) },
+  ].filter((f) => f.label === "All" || f.rows.length > 0);
+  const shown = filters.find((f) => f.label === filter) ?? filters[0];
+
+  // Rows only exist once the data has loaded, so the browser can't follow a
+  // link to one by itself.
+  useEffect(() => {
+    const row = document.getElementById(window.location.hash.slice(1));
+    if (!(row instanceof HTMLDetailsElement)) return;
+    row.open = true;
+    row.scrollIntoView();
+  }, []);
+
   return (
-    <section className="space-y-5">
-      <h2 className="text-xl font-semibold tracking-tight text-gray-100">
-        {headline(theories)}
-      </h2>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-gray-800 bg-gray-800">
-        {rules.map((rule) => (
-          <Score
-            key={rule}
-            rule={rule}
-            name={ruleName(rule, multiplier)}
-            {...score(rows, rule)}
-          />
-        ))}
-      </dl>
-      <div className="overflow-x-auto rounded-xl border border-gray-800">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-gray-500">
-            <tr>
-              <th className="whitespace-nowrap px-2 py-2 font-normal sm:px-3">
-                Gun
-              </th>
-              <th className="whitespace-nowrap px-2 py-2 text-right font-normal sm:px-3">
-                Measured
-              </th>
-              {rules.map((rule) => (
-                <th
-                  key={rule}
-                  className="whitespace-nowrap px-2 py-2 text-right font-normal sm:px-3"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <Glyph mark={rule} />
-                    {ruleName(rule, null)}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="tabular-nums">
-            {rows.map((row) => {
-              const version = gunVersion(row.subject);
-              const conflict = row.result?.status === "conflict";
-              return (
-                <tr key={row.subject.id} className="border-t border-gray-800">
-                  <td className="min-w-[5.5rem] px-2 py-2.5 sm:px-3">
-                    <span className="block text-gray-100">
-                      {version?.name ?? row.subject.name}
-                    </span>
-                    {version && (
-                      <span className="block text-xs text-gray-500">
-                        {version.tag}
-                      </span>
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right sm:px-3">
-                    {row.measured ? (
-                      span(row.measured)
-                    ) : conflict ? (
-                      <span className="text-rose-300">Conflict</span>
-                    ) : (
-                      <span className="text-gray-600">–</span>
-                    )}
-                  </td>
-                  {rules.map((rule) => (
-                    <td
-                      key={rule}
-                      className="whitespace-nowrap px-2 py-2.5 text-right sm:px-3"
-                    >
-                      <Prediction row={row} rule={rule} />
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+    <section className="space-y-4">
+      <div className="space-y-1">
+        <h2 className="text-2xl font-semibold tracking-tight text-gray-100">
+          Results by gun
+        </h2>
+        <p className="text-sm text-gray-400">
+          Open a gun to see its tests. Values are in ₽. A struck-through
+          prediction misses the measured range.
+        </p>
       </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
+        {filters.map((f) => (
+          <button
+            key={f.label}
+            type="button"
+            aria-pressed={f === shown}
+            onClick={() => setFilter(f.label)}
+            className={`rounded-full border px-3 py-1 text-xs ${
+              f === shown
+                ? "border-gray-100 bg-gray-100 text-gray-900"
+                : "border-gray-700 text-gray-300 hover:border-gray-500 hover:text-gray-100"
+            }`}
+          >
+            {f.label} <span className="tabular-nums">{f.rows.length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="divide-y divide-gray-800 rounded-xl border border-gray-800 text-sm tabular-nums">
+        <div
+          aria-hidden
+          className={`hidden gap-4 px-4 py-2 text-xs text-gray-400 md:grid ${COLUMNS}`}
+        >
+          <span className="pl-6">Gun</span>
+          <span className="text-amber-300">Measured</span>
+          <span>API</span>
+          {RULES.map((rule) => (
+            <span key={rule}>
+              <Glyph mark={rule} /> {ruleName(rule, theories.multiplier)}
+            </span>
+          ))}
+        </div>
+        {shown.rows.map((row) => {
+          const { subject, result } = row;
+          const { range, width, precision, repeated, readiness } =
+            evidence(row);
+          const history = tests.filter((t) =>
+            t.entries.some((e) => e.subjectId === subject.id),
+          );
+          return (
+            <details
+              key={subject.id}
+              id={subject.id}
+              className="group scroll-mt-16 open:bg-gray-900 sm:scroll-mt-28"
+            >
+              <summary
+                className={`grid cursor-pointer list-none grid-cols-2 gap-x-4 gap-y-2 p-4 hover:bg-gray-900 md:items-center md:py-3 [&::-webkit-details-marker]:hidden ${COLUMNS}`}
+              >
+                <span className="col-span-2 flex items-start gap-2 md:col-span-1">
+                  <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-90" />
+                  <span className="min-w-0">
+                    <strong className="font-medium text-gray-100">
+                      {nameOf(row)}
+                    </strong>{" "}
+                    <span className="text-gray-400">{tagOf(row)}</span>
+                    <span
+                      className={`block text-xs ${precision === "Conflict" ? "text-rose-300" : "text-gray-400"}`}
+                    >
+                      {precision} · {result?.testCount ?? 0} counted
+                    </span>
+                  </span>
+                </span>
+                <span>
+                  <span className={CELL_LABEL}>Measured</span>
+                  {range ? interval(range) : "–"}
+                </span>
+                <span>
+                  <span className={CELL_LABEL}>API</span>
+                  {number(subject.apiBaseValue)}
+                </span>
+                {RULES.map((rule) => (
+                  <span key={rule}>
+                    <span className={CELL_LABEL}>
+                      <Glyph mark={rule} /> {ruleName(rule, null)}
+                    </span>
+                    <Prediction row={row} rule={rule} />
+                  </span>
+                ))}
+              </summary>
+              <div className="mx-4 space-y-2 border-t border-gray-700 py-3 text-gray-300 md:ml-10">
+                {row.flat !== null && !Number.isInteger(row.flat) && (
+                  <p className="break-words">
+                    Unrounded flat estimate: {number(row.flat)} ₽
+                  </p>
+                )}
+                <p>
+                  Calculator: {readiness}.{" "}
+                  {range && (
+                    <>
+                      Spread:{" "}
+                      {Number.isFinite(width)
+                        ? `${number(width)} ₽`
+                        : "open-ended"}
+                      .
+                      {repeated
+                        ? " Both limits survive removing any one test."
+                        : " Limits not independently established."}
+                    </>
+                  )}
+                </p>
+                {precision === "Conflict" && (
+                  <p className="text-rose-300">
+                    No single value satisfies all counted tests. Flagged reports
+                    are still included.
+                  </p>
+                )}
+                {history.length === 0 && <p>No reports yet.</p>}
+                {history.map((test) => {
+                  const bound = testRange(test);
+                  const snapshot = test.prediction;
+                  return (
+                    <article
+                      key={test.id}
+                      className="space-y-1 border-t border-gray-800 py-2"
+                    >
+                      <p>
+                        <strong className="text-amber-300">
+                          {test.timer ?? "Pending"}
+                        </strong>{" "}
+                        {describe(test)}
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        {test.createdAt.slice(0, 10)} ·{" "}
+                        {test.contributor || test.source || "Unknown source"}
+                        {test.playedMode && ` · ${test.playedMode}`}
+                        {test.gameVersion && ` · Patch ${test.gameVersion}`}
+                        {test.hideoutSkill != null &&
+                          ` · Hideout ${test.hideoutSkill}`}
+                        {" · "}Fillers: {number(fillerTotal(test.fillers))} ₽
+                      </p>
+                      {test.excluded && (
+                        <p>Excluded · {test.notes || "No reason recorded"}</p>
+                      )}
+                      {result?.suspects.includes(test.id) && (
+                        <p className="text-rose-300">
+                          Check this report: removing it resolves the conflict.
+                        </p>
+                      )}
+                      {bound ? (
+                        <p>
+                          Implied per item: {interval(bound)} ₽
+                          {!test.excluded &&
+                            range &&
+                            bound.lo > 0 &&
+                            bound.lo === range.lo &&
+                            " · Lower limit"}
+                          {!test.excluded &&
+                            range &&
+                            Number.isFinite(bound.hi) &&
+                            bound.hi === range.hi &&
+                            " · Upper limit"}
+                        </p>
+                      ) : (
+                        test.timer && (
+                          <p>Mixed test: constrains the combined value only.</p>
+                        )
+                      )}
+                      <p className="text-xs text-gray-400">
+                        {snapshot
+                          ? `Suggested test snapshot: API ${number(snapshot.api)}, Nested ${number(snapshot.nested)}, Flat ${number(snapshot.flat)}`
+                          : "No saved prediction. Comparisons are retrospective."}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </details>
+          );
+        })}
+      </div>
+      <details className="text-sm text-gray-400">
+        <summary className="cursor-pointer hover:text-gray-100">
+          What the labels mean
+        </summary>
+        <p className="mt-2 max-w-2xl">
+          High precision means a spread of up to 500 ₽, narrowed up to 5,000 ₽.
+          Exact means one possible whole value; verified also requires
+          independent review. Nothing publishes automatically.
+        </p>
+      </details>
     </section>
   );
 }

@@ -112,6 +112,20 @@ describe("Base Value Lab API", () => {
     });
   });
 
+  test("keeps the prediction and patch with the report, not as measured values", async () => {
+    const { env, bind } = createEnv();
+    const prediction = { api: 100, nested: 150, flat: 151.75 };
+    const body = { ...valid, prediction, gameVersion: "1.0.1" };
+    expect((await handleRequest(post(body), env)).status).toBe(201);
+    expect(JSON.parse(bind.mock.calls[1][2])).toMatchObject({
+      prediction,
+      gameVersion: body.gameVersion,
+      timer: valid.timer,
+    });
+    const invalid = { ...body, prediction: { ...prediction, flat: -1 } };
+    expect((await handleRequest(post(invalid), env)).status).toBe(400);
+  });
+
   test("saves the game mode a contributor plays, when given", async () => {
     const { env, bind } = createEnv();
     await handleRequest(post({ ...valid, playedMode: "season" }), env);

@@ -10,7 +10,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { LabHeader } from "./lab-nav";
 import { RefreshCw, RotateCcw, Search } from "lucide-react";
 import { fetchItemCatalog } from "@/hooks/use-tarkov-api";
 import { solve } from "@/lib/base-value-lab";
@@ -129,17 +128,12 @@ export function BaseValueCharts() {
 
   return (
     <div className="text-neutral-300">
-      <div className="fixed inset-0 -z-10 bg-black" />
-      {/* Same place as on the Test and Results pages. */}
-      <div className="mx-auto w-full max-w-3xl px-4 pt-8 lg:max-w-6xl">
-        <LabHeader />
-      </div>
-      {/* Below the site nav (57px), which only stays put from sm up. */}
+      {/* Below the lab bar (49px) and, from sm up, the site nav (57px). */}
       <header
-        className="sticky top-0 z-20 flex h-12 sm:top-[57px] items-center gap-6 overflow-x-auto border-b border-neutral-900 bg-black/85 px-4 backdrop-blur sm:px-6"
+        className="sticky top-[49px] z-10 flex h-10 items-center gap-6 overflow-x-auto border-b border-gray-800 bg-[#101720]/95 px-4 backdrop-blur sm:top-[106px] sm:px-6"
         style={{ scrollbarWidth: "none" }}
       >
-        <nav aria-label="Charts" className="flex h-full gap-5 text-sm">
+        <nav aria-label="Charts" className="flex h-full gap-5 text-xs">
           {SECTIONS.map((s) => (
             <a
               key={s.id}
@@ -148,7 +142,7 @@ export function BaseValueCharts() {
               className={`flex h-full items-center whitespace-nowrap border-b ${
                 current === s.id
                   ? "border-neutral-100 text-neutral-100"
-                  : "border-transparent text-neutral-500 hover:text-neutral-300"
+                  : "border-transparent text-gray-400 hover:text-gray-100"
               }`}
             >
               {s.title}
@@ -222,8 +216,8 @@ export function BaseValueCharts() {
               <MultiplierChart theories={shown} {...hoverFor("multiplier")} />
             </Section>
           </div>
-          <aside className="border-t border-neutral-900 lg:border-l lg:border-t-0">
-            <div className="p-4 sm:p-6 lg:sticky lg:top-[106px] lg:max-h-[calc(100vh-106px)] lg:overflow-y-auto lg:p-5">
+          <aside className="border-t border-gray-800 lg:border-l lg:border-t-0">
+            <div className="p-4 sm:p-6 lg:sticky lg:top-[147px] lg:max-h-[calc(100vh-147px)] lg:overflow-y-auto lg:p-5">
               <GunList
                 guns={guns}
                 hidden={hidden}
@@ -265,7 +259,7 @@ function Section({
   return (
     <section
       id={id}
-      className="scroll-mt-12 border-b sm:scroll-mt-[106px] border-neutral-900 px-4 py-6 sm:px-6"
+      className="scroll-mt-[90px] border-b border-gray-800 sm:scroll-mt-[147px] px-4 py-6 sm:px-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h2 className="text-base font-medium text-neutral-100">{title}</h2>

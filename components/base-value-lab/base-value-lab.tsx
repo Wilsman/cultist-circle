@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { k, TONE } from "./labels";
-import { LabHeader } from "./lab-nav";
+import { LabOverview, LabResearch } from "./research";
 import { TheoryResults, TimerMeaning } from "./theories";
 import { OtherTestForm, type OtherTest } from "./other-test-form";
 import {
@@ -54,8 +54,15 @@ import {
   type Catalog,
   type PickedTest,
 } from "@/lib/base-value-rule";
-import { baseValueTestSchema } from "@/lib/base-value-submission";
-import { type GameMode, toTarkovJsonGameMode } from "@/lib/game-mode";
+import {
+  baseValueTestSchema,
+  type BaseValueTestSubmission,
+} from "@/lib/base-value-submission";
+import {
+  pickableGameModes,
+  toTarkovJsonGameMode,
+  type GameMode,
+} from "@/lib/game-mode";
 
 const MODE_LABELS: Record<GameMode, string> = {
   pvp: "PvP",
@@ -63,7 +70,9 @@ const MODE_LABELS: Record<GameMode, string> = {
   season: "PvP Season",
 };
 // Order of the game mode buttons.
-const PLAYED_MODES: readonly GameMode[] = ["pve", "pvp", "season"];
+const PLAYED_MODES = (["pve", "pvp", "season"] as const).filter((mode) =>
+  pickableGameModes().includes(mode),
+);
 
 async function copyName(name: string) {
   try {
@@ -95,7 +104,13 @@ function describeTest(test: LabTest, subjects: Map<string, Subject>) {
   return parts.join(" + ");
 }
 
-export function BaseValueLab({ view }: { view: "test" | "results" }) {
+export function BaseValueLab({
+  view,
+}: {
+  view: "overview" | "test" | "results" | "research";
+}) {
+  const [acceptsPredictions, setAcceptsPredictions] = useState(false);
+  const [gameVersion, setGameVersion] = useState("");
   const [prefs, setPrefs] = useState<Prefs>({
     played: null,
     name: "",
@@ -116,17 +131,13 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
   const [timer, setTimer] = useState<Timer | null>(null);
   const [notes, setNotes] = useState("");
   const [sending, setSending] = useState(false);
-  // Settings saved on an earlier visit start folded into one line.
-  const [prefsFolded, setPrefsFolded] = useState(false);
+  // All optional, so they start folded into one line above the test.
+  const [prefsFolded, setPrefsFolded] = useState(true);
 
   // localStorage only exists in the browser, so read it after hydration.
   useEffect(() => {
-    const saved = loadPrefs();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPrefs(saved);
-    setPrefsFolded(
-      !!(saved.played || saved.name.trim() || saved.skill || saved.level),
-    );
+    setPrefs(loadPrefs());
   }, []);
   const updatePrefs = (next: Partial<Prefs>) =>
     setPrefs((current) => {
@@ -138,6 +149,7 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
   const load = useCallback(async () => {
     try {
       const lab = await fetchLab();
+      setAcceptsPredictions(lab.acceptsPredictions);
       setSubjects(lab.subjects);
       setTests(lab.tests);
     } catch {
@@ -157,7 +169,7 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
   // Filler prices follow the mode the tester plays.
   const priceMode: GameMode = played ?? mode;
   useEffect(() => {
-    if (items[priceMode]) return;
+    if (view !== "test" || items[priceMode]) return;
     let cancelled = false;
     fetchMinimalTarkovData(toTarkovJsonGameMode(priceMode), "en")
       .then((list) => {
@@ -173,7 +185,7 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
     return () => {
       cancelled = true;
     };
-  }, [items, priceMode]);
+  }, [items, priceMode, view]);
   useEffect(() => {
     if (catalog) return;
     let cancelled = false;
@@ -301,6 +313,7 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
       qty: number;
     }[];
     timer: Timer;
+    prediction?: BaseValueTestSubmission["prediction"];
     notes: string;
   }): Promise<boolean> {
     if (sending) return false;
@@ -316,6 +329,10 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
         qty,
       })),
       timer: test.timer,
+      ...(acceptsPredictions && gameVersion.trim() ? { gameVersion } : {}),
+      ...(acceptsPredictions && test.prediction
+        ? { prediction: test.prediction }
+        : {}),
       ...(skill !== undefined ? { hideoutSkill: skill } : {}),
       ...(prefs.played ? { playedMode: prefs.played } : {}),
       ...(prefs.name.trim() ? { contributor: prefs.name.trim() } : {}),
@@ -325,7 +342,9 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
       toast.error(
         skill !== undefined && !(skill >= 0 && skill <= MAX_HIDEOUT_SKILL)
           ? `Hideout Management must be 0–${MAX_HIDEOUT_SKILL}.`
-          : "That test could not be sent.",
+          : parsed.error.issues.some((issue) => issue.path[0] === "gameVersion")
+            ? "Use the numeric game version, e.g. 1.0.1, or leave it blank."
+            : "That test could not be sent.",
       );
       return false;
     }
@@ -358,7 +377,13 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
 
   function send() {
     if (!next || !timer) return;
+    const row = theories.rows.find((r) => r.subject.id === next.subject.id);
     void submit({
+      prediction: row && {
+        api: row.subject.apiBaseValue ?? null,
+        nested: row.nested,
+        flat: row.flat,
+      },
       entries: [{ subjectId: next.subject.id, qty: next.plan.qty }],
       fillers: next.plan.fillers,
       timer,
@@ -373,25 +398,34 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
     prefs.name.trim() ? `as ${prefs.name.trim()}` : null,
     prefs.skill ? `Hideout Management ${prefs.skill}` : null,
     prefs.level ? `level ${prefs.level}` : null,
+    gameVersion.trim() ? `version ${gameVersion.trim()}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
 
   const recent = useMemo(
     () =>
-      [...tests]
+      [...modeTests]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, 8),
-    [tests],
+    [modeTests],
   );
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 text-gray-100 lg:max-w-6xl">
-      <LabHeader />
+      {view !== "test" && catalog?.size === 0 && (
+        <p role="status" className="mb-4 text-sm text-amber-300">
+          Item data unavailable. Nested predictions are missing, not failed
+          tests.
+        </p>
+      )}
 
-      {view === "results" ? null : prefsFolded ? (
+      {view !== "test" ? null : prefsFolded ? (
         <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-gray-700 bg-gray-900/70 px-4 py-2 text-sm text-gray-300">
-          <span className="min-w-0 flex-1">{prefsSummary}</span>
+          <span className="min-w-0 flex-1">
+            <span className="text-gray-400">Your details (optional): </span>
+            {prefsSummary}
+          </span>
           <Button
             size="sm"
             variant="ghost"
@@ -459,6 +493,17 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
                 placeholder={`Flea opens at level ${FLEA_UNLOCK_LEVEL}`}
               />
             </label>
+            {acceptsPredictions && (
+              <label className="space-y-1 text-xs text-gray-400">
+                Game version (optional)
+                <Input
+                  value={gameVersion}
+                  maxLength={32}
+                  placeholder="e.g. 1.0.1"
+                  onChange={(event) => setGameVersion(event.target.value)}
+                />
+              </label>
+            )}
             <div className="sm:col-span-2 lg:col-span-4">
               <Button
                 size="sm"
@@ -563,12 +608,22 @@ export function BaseValueLab({ view }: { view: "test" | "results" }) {
             </div>
           )}
         </div>
+      ) : loadError ? null : loading || !catalog ? (
+        <p role="status">Loading measurements...</p>
+      ) : view === "overview" ? (
+        <LabOverview theories={theories} tests={modeTests} />
+      ) : view === "research" ? (
+        <LabResearch theories={theories} tests={modeTests} />
       ) : (
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-          <TheoryResults theories={theories} />
+        <div className="space-y-10">
+          <TheoryResults
+            theories={theories}
+            tests={modeTests}
+            describe={(test) => describeTest(test, subjectById)}
+          />
 
           <section className="space-y-2">
-            <h2 className="text-sm text-gray-400">Latest tests</h2>
+            <h2 className="text-lg font-medium text-gray-100">Latest tests</h2>
             <ul className="divide-y divide-gray-800 rounded-xl border border-gray-800 text-sm">
               {recent.map((t) => (
                 <li

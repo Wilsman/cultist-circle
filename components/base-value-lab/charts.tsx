@@ -355,7 +355,7 @@ function ValuePlot({
             cx={p.x}
             cy={p.y}
             r={p.id === active ? 5 : 3.5}
-            fill="#000"
+            fill="#101720"
             stroke={COLOR.flat}
             strokeWidth={2}
             opacity={dim(p.id)}
