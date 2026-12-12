@@ -9,32 +9,21 @@ import {
   BookOpen,
   FlaskConical,
   HelpCircle,
-  Settings,
   Calculator,
-  Globe,
   TimerReset,
   ScanSearch,
   Menu,
   Search,
 } from "lucide-react";
 import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
-import {
   Sheet,
   SheetContent,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import {
-  ENABLE_LANGUAGE_FEATURE,
-  ENABLE_STASH_SCAN,
-} from "@/config/feature-flags";
+import { ENABLE_STASH_SCAN } from "@/config/feature-flags";
 import { useLanguage } from "@/contexts/language-context";
+import { AccountMenu } from "@/components/account-menu";
 import { UpdatesBell } from "@/components/updates-bell";
 import {
   openItemLookup,
@@ -47,7 +36,12 @@ const primaryLinks = [
   { href: "/tracker", label: "Tracker", icon: TimerReset },
   { href: "/scan", label: "Stash Scan", icon: ScanSearch },
   { href: "/base-values", label: "Base Values", icon: Table },
-  { href: "/base-value-lab", label: "Base Value Lab", icon: FlaskConical },
+  {
+    href: "/base-value-lab",
+    label: "Base Value Lab",
+    short: "Lab",
+    icon: FlaskConical,
+  },
 ] as const;
 
 const isNewLink = (label: string) =>
@@ -84,16 +78,13 @@ function ItemSearchButton() {
       aria-label={t("Item Search")}
       aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
       title={t("Item Search")}
-      className="mr-1 inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-md text-slate-400 transition-colors hover:bg-white/[0.035] hover:text-slate-100 sm:h-9 sm:w-auto sm:border sm:border-white/[0.08] sm:bg-white/[0.02] sm:pl-2.5 sm:pr-1.5"
+      className="ml-auto mr-1 inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-md text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-slate-100 sm:h-9 sm:w-auto sm:bg-white/[0.04] sm:px-3"
     >
-      <Search
-        className="h-4 w-4 shrink-0 text-amber-300/80"
-        strokeWidth={1.8}
-      />
-      <span className="hidden text-[13px] font-medium text-slate-300 sm:inline">
+      <Search className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+      <span className="hidden text-[13px] sm:inline lg:hidden xl:inline">
         {t("Item Search")}
       </span>
-      <kbd className="hidden rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-sans text-[10px] font-medium text-slate-400 sm:inline lg:hidden xl:inline">
+      <kbd className="hidden pl-1 font-sans text-[11px] text-slate-500 xl:inline">
         {isMac ? "⌘ K" : "Ctrl K"}
       </kbd>
     </button>
@@ -105,8 +96,7 @@ const menuLinkClass =
 
 export function SiteNav() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const { t, language, setLanguage, supported } = useLanguage();
+  const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const links = primaryLinks.filter(
     (link) => link.href !== "/scan" || ENABLE_STASH_SCAN,
@@ -239,41 +229,30 @@ export function SiteNav() {
 
           <div className="hidden min-w-0 items-center md:flex">
             <div className="flex min-w-0 items-center gap-0.5">
-              {links.map(({ href, label, icon: Icon }) => {
+              {links.map((link) => {
+                const { href, label, icon: Icon } = link;
                 const isActive = isActiveLink(href);
-                // The last link gives way first: its name wraps out of sight and
-                // leaves the icon when a language needs the room.
-                const isLab = href === "/base-value-lab";
 
                 return (
                   <Link
                     key={href}
                     href={href}
-                    title={isLab ? t(label) : undefined}
+                    title={t(label)}
                     aria-label={t(label)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-0 text-[13px] font-medium transition-colors duration-150 lg:w-auto ${isLab ? "lg:min-w-0 lg:px-2" : "lg:px-2.5 xl:px-3"} ${
+                    className={`relative inline-flex h-10 w-10 items-center justify-center whitespace-nowrap rounded-md text-[13px] font-medium transition-colors duration-150 lg:w-auto lg:px-2.5 xl:px-3.5 ${
                       isActive
                         ? "text-slate-100"
-                        : "text-slate-400 hover:bg-white/[0.035] hover:text-slate-100"
+                        : "text-slate-400 hover:text-slate-100"
                     }`}
                   >
-                    <span
-                      className={
-                        isLab
-                          ? "flex h-5 min-w-[17px] flex-wrap justify-center gap-x-1.5 overflow-hidden leading-5"
-                          : "contents"
-                      }
-                    >
-                      <Icon
-                        className={`h-[17px] w-[17px] shrink-0 ${isLab ? "my-px" : "lg:hidden"} ${isActive ? "text-cyan-300" : "text-slate-500"}`}
-                        strokeWidth={1.8}
-                      />
-                      <span className="hidden lg:inline">{t(label)}</span>
+                    <Icon
+                      className={`h-[17px] w-[17px] shrink-0 lg:hidden ${isActive ? "text-cyan-300" : "text-slate-500"}`}
+                      strokeWidth={1.8}
+                    />
+                    <span className="hidden lg:inline">
+                      {t("short" in link ? link.short : label)}
                     </span>
-                    {isNewLink(label) && (
-                      <NewBadge className="hidden lg:inline-flex" />
-                    )}
                     {isActive && (
                       <span
                         aria-hidden
@@ -286,66 +265,11 @@ export function SiteNav() {
             </div>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center justify-end gap-0.5">
-            <ItemSearchButton />
+          <ItemSearchButton />
 
-            <Link
-              href="/faq"
-              aria-label={t("Help & FAQ")}
-              title={t("Help & FAQ")}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/[0.035] hover:text-slate-100"
-            >
-              <HelpCircle className="h-4 w-4" strokeWidth={1.8} />
-            </Link>
-
+          <div className="flex shrink-0 items-center justify-end gap-0.5">
             <UpdatesBell />
-
-            {/* Language Selector */}
-            {ENABLE_LANGUAGE_FEATURE && (
-              <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger
-                  className="h-10 w-10 gap-1 rounded-md border-0 bg-transparent px-2 text-slate-400 shadow-none transition-colors hover:bg-white/[0.035] hover:text-slate-100 focus:ring-1 focus:ring-cyan-300/40 min-[360px]:w-[72px]"
-                  aria-label={t("Select language")}
-                >
-                  <Globe className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-                  <SelectValue>
-                    <span className="hidden text-xs font-medium uppercase min-[360px]:inline">
-                      {language}
-                    </span>
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent className="bg-[#1a1c20] border-white/10 text-white rounded-xl max-h-[300px]">
-                  {supported.map((l) => (
-                    <SelectItem
-                      key={l.code}
-                      value={l.code}
-                      className="rounded-lg focus:bg-yellow-400/10 focus:text-yellow-400"
-                    >
-                      {l.label} ({l.code.toUpperCase()})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-
-            <span
-              aria-hidden
-              className="mx-1 hidden h-4 w-px bg-white/[0.08] md:block"
-            />
-
-            {isHome ? (
-              <button
-                type="button"
-                onClick={() => {
-                  document.dispatchEvent(new CustomEvent("cc:open-settings"));
-                }}
-                aria-label={t("Settings")}
-                title={t("Settings")}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/[0.035] hover:text-slate-100"
-              >
-                <Settings className="h-4 w-4" strokeWidth={1.8} />
-              </button>
-            ) : null}
+            <AccountMenu />
           </div>
         </div>
       </nav>

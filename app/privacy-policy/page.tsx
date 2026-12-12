@@ -57,6 +57,17 @@ export default function PrivacyPolicy() {
 
             <div className="p-3 bg-gray-800/90 rounded-lg shadow-md">
               <h2 className="text-orange-400 text-sm font-medium uppercase tracking-wider mb-2">
+                {t("Base Value Lab Login")}
+              </h2>
+              <p className="text-gray-100 text-sm leading-relaxed">
+                {t(
+                  "If you log in with Discord to send a Base Value Lab test, we store your Discord ID, username, display name and profile picture with the tests you send. Your username appears next to your tests once they count. A cookie keeps you logged in for up to 90 days. We never see your email or messages. To have this data deleted, email cultistcirclecalculator@gmail.com.",
+                )}
+              </p>
+            </div>
+
+            <div className="p-3 bg-gray-800/90 rounded-lg shadow-md">
+              <h2 className="text-orange-400 text-sm font-medium uppercase tracking-wider mb-2">
                 {t("Your Control")}
               </h2>
               <ul className="text-gray-100 text-sm leading-relaxed list-disc pl-4 space-y-1">
@@ -80,7 +91,7 @@ export default function PrivacyPolicy() {
           </div>
 
           <p className="text-xs text-gray-400 text-center">
-            {t("Last updated: August 11, 2026")}
+            {t("Last updated: December 12, 2026")}
           </p>
         </CardContent>
       </Card>
