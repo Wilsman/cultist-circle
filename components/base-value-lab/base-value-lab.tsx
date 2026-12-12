@@ -798,6 +798,10 @@ export function BaseValueLab({
   );
 }
 
+/** The gun's full name in the game, without "Default" or the build's parts. */
+const inGameName = (subject: Subject) =>
+  subject.name.split(" + ")[0].replace(/ Default$/, "");
+
 function TestCard({
   next,
   pictureId,
@@ -859,10 +863,23 @@ function TestCard({
                   {version.tag} gun
                 </span>
               )}
-              <span className="block text-gray-100">
-                <span className="font-semibold">{plan.qty}×</span>{" "}
-                {version?.name ?? subject.name}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="min-w-0 text-gray-100">
+                  <span className="font-semibold">{plan.qty}×</span>{" "}
+                  {version?.name ?? subject.name}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0"
+                  aria-label={`Copy name of ${version?.name ?? subject.name}`}
+                  title="Copy the name to paste into the in-game search"
+                  onClick={() => copyName(inGameName(subject))}
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
               {version && (
                 <span className="mt-1 block text-sm font-medium">
                   {version.instruction}
