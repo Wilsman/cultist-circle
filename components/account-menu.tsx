@@ -7,6 +7,7 @@ import {
   CircleUserRound,
   Globe,
   HelpCircle,
+  Inbox,
   LogIn,
   LogOut,
   Settings,
@@ -150,6 +151,14 @@ export function AccountMenu() {
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator className="-mx-1.5 my-1.5 bg-white/[0.08]" />
+        {user?.isOwner && (
+          <DropdownMenuItem asChild className={ITEM}>
+            <Link href="/feedback">
+              <Inbox aria-hidden className={ICON} />
+              Feedback
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={openSettings} className={ITEM}>
           <Settings aria-hidden className={ICON} />
           {t("Settings")}

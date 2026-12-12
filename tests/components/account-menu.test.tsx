@@ -14,6 +14,7 @@ const ACCOUNT = {
   avatarUrl: null,
   trusted: true,
   canReview: false,
+  isOwner: false,
 };
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/recipes" }));
@@ -109,6 +110,20 @@ describe("account menu", () => {
       expect.stringContaining("/auth/logout"),
     ]);
     expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  test("links to the feedback for the owner only", async () => {
+    localStorage.setItem(KEY, JSON.stringify(ACCOUNT));
+    await show(ACCOUNT);
+    open("Your account: Example Tester");
+    expect(screen.queryByRole("menuitem", { name: "Feedback" })).toBeNull();
+    cleanup();
+
+    await show({ ...ACCOUNT, isOwner: true });
+    open("Your account: Example Tester");
+    expect(
+      screen.getByRole("menuitem", { name: "Feedback" }).getAttribute("href"),
+    ).toBe("/feedback");
   });
 
   test("forgets an account whose login ran out", async () => {

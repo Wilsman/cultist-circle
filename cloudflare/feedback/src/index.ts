@@ -8,6 +8,7 @@ import {
   sha256Hex,
   type JsonRecord,
 } from "./http";
+import { handleInbox, INBOX_PATH } from "./inbox";
 import { getLabUser, handleLabAuth } from "./lab-auth";
 import { handleLabReview } from "./lab-review";
 
@@ -955,6 +956,7 @@ export async function handleRequest(
     }
     return handleBaseValueLab(request, env);
   }
+  if (url.pathname === INBOX_PATH) return handleInbox(request, env);
   const authResponse = await handleLabAuth(request, env);
   if (authResponse) return authResponse;
 

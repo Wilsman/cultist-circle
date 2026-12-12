@@ -30,6 +30,10 @@ const AVATAR = /^(?:a_)?[0-9a-f]{32}$/;
 // with `wrangler secret put DISCORD_CLIENT_SECRET`.
 type AuthEnv = Env & { DISCORD_CLIENT_SECRET?: string };
 
+// The one account that may read the feedback, set with `wrangler secret put
+// OWNER_DISCORD_ID` because this repo is public. Without it, nobody may.
+type OwnerEnv = Env & { OWNER_DISCORD_ID?: string };
+
 export interface LabUser {
   discordId: string;
   /** Unique on Discord, unlike the display name. */
@@ -40,6 +44,8 @@ export interface LabUser {
   tester: { id: string; name: string } | null;
   /** A trusted tester who may also review other people's tests. */
   canReview: boolean;
+  /** The site owner, who may read the feedback people send. */
+  isOwner: boolean;
 }
 
 function base64Url(bytes: Uint8Array): string {
@@ -272,7 +278,7 @@ async function finishLogin(request: Request, env: Env): Promise<Response> {
 /** Who sent this request, or null when they aren't logged in. */
 export async function getLabUser(
   request: Request,
-  env: Env,
+  env: OwnerEnv,
 ): Promise<LabUser | null> {
   const token = readCookie(request, env, "lab_session");
   if (!token || !TOKEN.test(token)) return null;
@@ -308,6 +314,8 @@ export async function getLabUser(
         ? { id: row.tester_id, name: row.tester_name }
         : null,
     canReview: row.can_review === 1,
+    // By ID, because Discord usernames can change hands.
+    isOwner: row.discord_id === env.OWNER_DISCORD_ID?.trim(),
   };
 }
 
@@ -336,6 +344,7 @@ export async function handleLabAuth(
           avatarUrl: user.avatarUrl,
           trusted: user.tester !== null,
           canReview: user.canReview,
+          isOwner: user.isOwner,
         },
       },
       200,

@@ -14,6 +14,8 @@ export interface Account {
   trusted: boolean;
   /** They may review other people's lab tests. */
   canReview: boolean;
+  /** They own the site and may read the feedback. */
+  isOwner: boolean;
 }
 
 interface State {
@@ -35,6 +37,7 @@ function readStored(): Account | null {
       avatarUrl: typeof raw.avatarUrl === "string" ? raw.avatarUrl : null,
       trusted: raw.trusted === true,
       canReview: raw.canReview === true,
+      isOwner: raw.isOwner === true,
     };
   } catch {
     return null;

@@ -22,6 +22,19 @@ bun run dev
 For deployment, apply the migrations with `--remote`, deploy the Worker using
 `bun run feedback:deploy`, then deploy the frontend through the existing workflow.
 
+## Reading it on the site
+
+The owner's account menu links to `/feedback`: the messages people sent, the
+recipes waiting for review and the recipe votes. It only reads. The Worker answers
+`GET /auth/feedback` for one Discord account, set by ID outside this public repo:
+
+```powershell
+bunx wrangler secret put OWNER_DISCORD_ID --config cloudflare/feedback/wrangler.jsonc
+```
+
+Without it, nobody can open the page. To try it locally, add
+`--var OWNER_DISCORD_ID:<your ID>` to the `feedback:dev` command.
+
 ## Review
 
 Use the standalone local review page in `tools/recipe-review/` (plain HTML/JS/CSS,
