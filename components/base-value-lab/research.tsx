@@ -327,6 +327,45 @@ function ResearchLog() {
           this build out of the comparison pending an independent repeat.
         </p>
       </article>
+      <article className="space-y-2 border-l-2 border-sky-400 pl-4">
+        <h4 className="font-medium text-gray-100">
+          Before the lab · Our weapon testing sheet
+        </h4>
+        <p>
+          We started by logging 53 rituals across 33 weapons and builds. In 36
+          of them the timer did not match the API value, which is why this lab
+          exists.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Small parts matter.</strong> A default P226R returned 4h.
+            Without its 500 ₽ front sight, it returned 3h. The first test was in
+            PvP and the second in PvE.
+          </li>
+          <li>
+            <strong>So does the part you remove.</strong> Four default MP5s
+            returned 14h. They stayed at 14h without cocking handles, but
+            dropped to 12h without magazines.
+          </li>
+          <li>
+            <strong>Our tightest range was the PB pistol.</strong> Adding 15,050
+            ₽ of loose items returned 4h and 15,300 ₽ returned 5h. That puts the
+            pistol between 34,701 and 34,950 ₽. Nested predicts 34,838 ₽.
+          </li>
+          <li>
+            <strong>Our first idea did not hold up.</strong> We tried a bonus
+            based on part rarity, but the PB needed 1.3× and the MP5 needed 1.5×
+            for each rare part.
+          </li>
+        </ul>
+        <p>
+          Checked again with current item prices, Nested matches 53 of the 56
+          sheet results we could score, including follow-up tests from its other
+          tabs. The misses are a bare TOZ-106, five bare Vityaz and one SR-1MP
+          Gyurza. These tests are undated and many ranges are wide, so they are
+          not counted in the live scores.
+        </p>
+      </article>
       <p>
         Ziran_Zzz reported these experiments on Discord in this order. Dates and
         game versions are unknown. These are supporting reports, not lab
