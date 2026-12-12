@@ -112,4 +112,8 @@ export const DEFAULT_EXCLUDED_ITEMS = new Set([
   "SZ-1 explosive charge",
   "Scourge's smartphone",
   "Precursor container",
+
+  // Reported by players as not accepted by the circle (feedback #711-#723)
+  "Mei Mei poster",
+  "Infected tissue sample",
 ]);

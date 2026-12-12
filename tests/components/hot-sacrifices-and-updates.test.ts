@@ -11,6 +11,7 @@ import {
   verifiedTotal,
 } from "@/components/hot-sacrifices-panel";
 import { NOTIFICATIONS } from "@/components/notification-panel";
+import { DEFAULT_EXCLUDED_ITEMS } from "@/config/excluded-items";
 import { getSuggestedRitualDurations } from "@/lib/ritual-tracker";
 
 const comboById = (id: string) => {
@@ -43,6 +44,15 @@ describe("Update alerts", () => {
       title: "New figurine recipes: Black Division and Wedge",
       date: "2026-10-30",
     });
+  });
+
+  it("apologises for suggesting items the circle rejects, and excludes them", () => {
+    expect(NOTIFICATIONS[0]).toMatchObject({
+      id: "mei-mei-poster-tissue-sample-incompatible",
+      type: "warning",
+    });
+    expect(DEFAULT_EXCLUDED_ITEMS).toContain("Mei Mei poster");
+    expect(DEFAULT_EXCLUDED_ITEMS).toContain("Infected tissue sample");
   });
 
   it("removes retired priority notices", () => {

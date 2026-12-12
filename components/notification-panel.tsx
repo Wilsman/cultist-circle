@@ -39,6 +39,26 @@ export interface NotificationAction {
 
 export const NOTIFICATIONS: Notification[] = [
   {
+    id: "mei-mei-poster-tissue-sample-incompatible",
+    type: "warning",
+    imageUrl: "https://assets.tarkov.dev/6ad9d46e5301ed3de9046687-icon.webp",
+    imageAlt: "Mei Mei poster",
+    title:
+      "Sorry! Mei Mei poster and Infected tissue sample can't be sacrificed",
+    priority: 0,
+    date: "2026-12-12",
+    description: (_notification, t) =>
+      formatMessageSlots(
+        t(
+          "Auto Select kept suggesting the {poster} and the {tissue}, but the Cultist Circle doesn't accept either of them. Both are now marked as incompatible and left out of Auto Select by default. Sorry if you bought one, and thanks to everyone who reported it.",
+        ),
+        {
+          poster: <strong>Mei Mei poster</strong>,
+          tissue: <strong>Infected tissue sample</strong>,
+        },
+      ),
+  },
+  {
     id: "sas-thor-hot-sacrifice-disabled",
     type: "warning",
     imageUrl: "https://assets.tarkov.dev/60a283193cb70855c43a381d-icon.webp",

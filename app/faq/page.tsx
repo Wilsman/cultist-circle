@@ -121,6 +121,7 @@ const INCOMPATIBLE_GROUPS: { title: string; items: string[] }[] = [
       "Taurus poster",
       "Tark Souls poster",
       "Last Breath poster",
+      "Mei Mei poster",
     ],
   },
   {
