@@ -240,14 +240,14 @@ export function SiteNav() {
                     title={t(label)}
                     aria-label={t(label)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative inline-flex h-10 w-10 items-center justify-center whitespace-nowrap rounded-md text-[13px] font-medium transition-colors duration-150 lg:w-auto lg:px-2.5 xl:px-3.5 ${
+                    className={`relative inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[13px] font-medium transition-colors duration-150 lg:w-auto lg:px-2.5 xl:px-3.5 ${
                       isActive
                         ? "text-slate-100"
                         : "text-slate-400 hover:text-slate-100"
                     }`}
                   >
                     <Icon
-                      className={`h-[17px] w-[17px] shrink-0 lg:hidden ${isActive ? "text-cyan-300" : "text-slate-500"}`}
+                      className={`h-[17px] w-[17px] shrink-0 ${href === "/base-value-lab" ? "" : "lg:hidden"} ${isActive ? "text-cyan-300" : "text-slate-500"}`}
                       strokeWidth={1.8}
                     />
                     <span className="hidden lg:inline">
