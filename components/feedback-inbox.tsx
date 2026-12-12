@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-// Where the owner reads what people sent. The server only gives it to their
-// account, so hiding the page is only a courtesy. It can't change anything.
+// Where the owner reads what people sent and decides on the recipes. The
+// server only answers their account, so hiding the page is only a courtesy.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
+import { ArrowRight, Check, Loader2, RefreshCw, Undo2, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -32,8 +33,10 @@ interface Feedback {
   version: string | null;
   sentAt: string;
 }
+type Status = "pending" | "approved" | "rejected";
 interface Submission {
   id: string;
+  status: Status;
   gameMode: GameMode;
   timerSeconds: number;
   sacrifices: RecipeSubmissionItem[];
@@ -52,6 +55,13 @@ const TYPE_STYLES: Record<string, string> = {
   Suggestion: "border-amber-400/60 text-amber-200",
   Recipe: "border-emerald-400/60 text-emerald-300",
 };
+const STATUS_LABELS: Record<Status, string> = {
+  pending: "Waiting",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+const CHIP =
+  "rounded-full border px-3 py-1.5 text-sm transition-colors border-gray-700 text-gray-400 hover:text-gray-100 aria-pressed:border-gray-400 aria-pressed:bg-gray-800 aria-pressed:text-gray-100";
 const PILL = "rounded-full border px-2.5 py-0.5 text-xs font-medium";
 const LIST = "divide-y divide-gray-800 rounded-xl border border-gray-800";
 const EMPTY =
@@ -160,6 +170,50 @@ function InboxTabs() {
     void load();
   }, [load]);
 
+  async function decide(
+    submission: Submission,
+    action: "approve" | "reject" | "undo",
+  ) {
+    setBusy(true);
+    try {
+      const { status } = await fetchJson<{ status: Status }>(
+        `${LAB_API}/auth/feedback`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: submission.id, action }),
+        },
+      );
+      setInbox(
+        (current) =>
+          current && {
+            ...current,
+            submissions: current.submissions.map((s) =>
+              s.id === submission.id ? { ...s, status } : s,
+            ),
+            totals: {
+              ...current.totals,
+              submissions:
+                current.totals.submissions + (status === "pending" ? 1 : -1),
+            },
+          },
+      );
+      toast.success(
+        status === "pending"
+          ? "Recipe is waiting again"
+          : `Recipe ${STATUS_LABELS[status].toLowerCase()}`,
+      );
+      setBusy(false);
+    } catch (e) {
+      toast.error(
+        e instanceof Error && e.message ? e.message : "Could not save that.",
+      );
+      // It may have been decided in another tab.
+      await load();
+    }
+  }
+
   const count = (n: number | undefined) =>
     n !== undefined && (
       <span className="ml-1.5 tabular-nums text-gray-400">{n}</span>
@@ -200,7 +254,15 @@ function InboxTabs() {
           {inbox ? <Messages inbox={inbox} /> : !error && <Loading />}
         </TabsContent>
         <TabsContent value="submissions">
-          {inbox ? <Submissions inbox={inbox} /> : !error && <Loading />}
+          {inbox ? (
+            <Submissions
+              inbox={inbox}
+              busy={busy}
+              onDecide={(submission, action) => void decide(submission, action)}
+            />
+          ) : (
+            !error && <Loading />
+          )}
         </TabsContent>
         <TabsContent value="votes">
           {votes ? <Votes votes={votes} /> : !error && <Loading />}
@@ -231,11 +293,7 @@ function Messages({ inbox }: { inbox: Inbox }) {
             type="button"
             aria-pressed={type === option}
             onClick={() => setType(option)}
-            className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-              type === option
-                ? "border-gray-400 bg-gray-800 text-gray-100"
-                : "border-gray-700 text-gray-400 hover:text-gray-100"
-            }`}
+            className={CHIP}
           >
             {option ?? "All"}{" "}
             <span className="tabular-nums text-gray-400">
@@ -310,19 +368,55 @@ function Items({ items }: { items: RecipeSubmissionItem[] }) {
   );
 }
 
-function Submissions({ inbox }: { inbox: Inbox }) {
+function Submissions({
+  inbox,
+  busy,
+  onDecide,
+}: {
+  inbox: Inbox;
+  busy: boolean;
+  onDecide: (
+    submission: Submission,
+    action: "approve" | "reject" | "undo",
+  ) => void;
+}) {
+  const [status, setStatus] = useState<Status>("pending");
   const { submissions, totals } = inbox;
-  if (submissions.length === 0)
-    return <p className={EMPTY}>No recipes are waiting.</p>;
+  const shown = submissions.filter((s) => s.status === status);
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {(Object.keys(STATUS_LABELS) as Status[]).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={status === option}
+            onClick={() => setStatus(option)}
+            className={CHIP}
+          >
+            {STATUS_LABELS[option]}{" "}
+            <span className="tabular-nums text-gray-400">
+              {submissions.filter((s) => s.status === option).length}
+            </span>
+          </button>
+        ))}
+      </div>
       <p className="text-sm text-gray-400">
-        Recipes people sent that nobody has checked yet.
-        {totals.submissions > submissions.length &&
-          ` Showing the newest ${submissions.length}.`}
+        Approving a recipe doesn’t put it on the Recipes page. It still has to
+        be added to the site.
+        {status === "pending" &&
+          totals.submissions > shown.length &&
+          ` Showing ${shown.length} of ${totals.submissions} waiting.`}
       </p>
-      <ul className={LIST}>
-        {submissions.map((s) => (
+      {shown.length === 0 && (
+        <p className={EMPTY}>
+          {status === "pending"
+            ? "No recipes are waiting."
+            : `No ${status} recipes.`}
+        </p>
+      )}
+      <ul className={shown.length > 0 ? LIST : "hidden"}>
+        {shown.map((s) => (
           <li key={s.id} className="space-y-3 px-4 py-4">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
               <span className={`${PILL} border-gray-600 text-gray-300`}>
@@ -341,6 +435,37 @@ function Submissions({ inbox }: { inbox: Inbox }) {
                 className="h-4 w-4 shrink-0 rotate-90 text-gray-500 sm:rotate-0"
               />
               <Items items={s.rewards} />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {s.status === "pending" ? (
+                <>
+                  <Button
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => onDecide(s, "approve")}
+                    className="bg-emerald-700 text-white hover:bg-emerald-600"
+                  >
+                    <Check className="mr-1 h-4 w-4" /> Approve
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => onDecide(s, "reject")}
+                  >
+                    <X className="mr-1 h-4 w-4" /> Reject
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => onDecide(s, "undo")}
+                >
+                  <Undo2 className="mr-1 h-4 w-4" /> Undo
+                </Button>
+              )}
             </div>
           </li>
         ))}

@@ -10,7 +10,7 @@ interface Database {
   prepare(sql: string): {
     get(...values: unknown[]): Record<string, unknown> | undefined;
     all(...values: unknown[]): Record<string, unknown>[];
-    run(...values: unknown[]): unknown;
+    run(...values: unknown[]): { changes: number };
   };
 }
 const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as unknown as {
@@ -62,6 +62,9 @@ beforeEach(() => {
         bind: (...values: unknown[]) => ({
           first: async () => db.prepare(sql).get(...values) ?? null,
           all: async () => ({ results: db.prepare(sql).all(...values) }),
+          run: async () => ({
+            meta: { changes: db.prepare(sql).run(...values).changes },
+          }),
         }),
       }),
       batch: (list: { all: () => Promise<unknown> }[]) =>
@@ -74,27 +77,43 @@ beforeEach(() => {
 
 async function call(
   id: string | null,
-  { path = "/auth/feedback", origin = SITE, method = "GET" } = {},
+  {
+    path = "/auth/feedback",
+    origin = SITE,
+    method = "GET",
+    body,
+  }: { path?: string; origin?: string; method?: string; body?: object } = {},
 ) {
   const response = await handleRequest(
     new Request(`https://api.cultistcircle.com${path}`, {
       method,
       headers: {
         Origin: origin,
+        ...(body ? { "Content-Type": "application/json" } : {}),
         ...(id ? { Cookie: `__Host-lab_session=${id.padEnd(43, "x")}` } : {}),
       },
+      ...(body ? { body: JSON.stringify(body) } : {}),
     }),
     env,
   );
   return {
     status: response.status,
     cache: response.headers.get("cache-control"),
-    body: (await response.json()) as { data?: Record<string, unknown> },
+    headers: response.headers,
+    body: JSON.parse((await response.text()) || "{}") as {
+      data?: Record<string, unknown>;
+    },
   };
 }
 
+const decide = (id: string | null, action: string, origin = SITE) =>
+  call(id, { method: "POST", origin, body: { id: "one", action } });
+const statusOf = (id: string) =>
+  db.prepare("SELECT status FROM recipe_submissions WHERE id = ?").get(id)
+    ?.status;
+
 describe("owner's feedback", () => {
-  test("gives the owner the messages and waiting recipes, newest first", async () => {
+  test("gives the owner the messages and sent recipes, newest first", async () => {
     const { status, cache, body } = await call(OWNER);
     expect(status).toBe(200);
     expect(cache).toBe("no-store");
@@ -104,7 +123,13 @@ describe("owner's feedback", () => {
         { type: "Issue", description: "Older message", version: "1.0.0" },
       ],
       submissions: [
-        { id: "one", gameMode: "pve", sacrifices: [{ name: "A" }] },
+        {
+          id: "one",
+          status: "pending",
+          gameMode: "pve",
+          sacrifices: [{ name: "A" }],
+        },
+        { id: "two", status: "rejected" },
       ],
       totals: { feedback: 2, submissions: 1 },
     });
@@ -142,11 +167,54 @@ describe("owner's feedback", () => {
     },
   );
 
-  test("refuses other sites and anything but reading", async () => {
+  test.each([
+    ["approve", "approved"],
+    ["reject", "rejected"],
+  ])("lets the owner %s a recipe once, and undo it", async (action, status) => {
+    const saved = await decide(OWNER, action);
+    expect(saved.status).toBe(200);
+    expect(saved.body.data).toEqual({ id: "one", status });
+    expect(statusOf("one")).toBe(status);
+    // Another tab that still shows it as waiting.
+    expect((await decide(OWNER, "approve")).status).toBe(409);
+    expect((await decide(OWNER, "reject")).status).toBe(409);
+    expect(statusOf("one")).toBe(status);
+
+    expect((await decide(OWNER, "undo")).status).toBe(200);
+    expect(statusOf("one")).toBe("pending");
+    expect((await decide(OWNER, "undo")).status).toBe(409);
+    expect(statusOf("two")).toBe("rejected");
+  });
+
+  test("lets nobody else decide", async () => {
+    expect((await decide(null, "approve")).status).toBe(401);
+    expect((await decide(REVIEWER, "approve")).status).toBe(403);
+    const evil = await decide(OWNER, "approve", "https://evil.example");
+    expect(evil.status).toBe(403);
+    expect(statusOf("one")).toBe("pending");
+  });
+
+  test("refuses a decision it doesn't know", async () => {
+    for (const action of ["delete", "toString"])
+      expect((await decide(OWNER, action)).status).toBe(400);
+    expect((await call(OWNER, { method: "POST" })).status).toBe(400);
+  });
+
+  test("answers the check browsers make before sending a decision", async () => {
+    const check = await call(null, { method: "OPTIONS" });
+    expect(check.status).toBe(204);
+    expect(check.headers.get("access-control-allow-origin")).toBe(SITE);
+    expect(check.headers.get("access-control-allow-credentials")).toBe("true");
+    expect(check.headers.get("access-control-allow-methods")).toContain("POST");
+    const evil = { method: "OPTIONS", origin: "https://evil.example" };
+    expect((await call(null, evil)).status).toBe(403);
+  });
+
+  test("refuses other sites and other methods", async () => {
     const evil = await call(OWNER, { origin: "https://evil.example" });
     expect(evil.status).toBe(403);
     expect(evil.body.data).toBeUndefined();
-    expect((await call(OWNER, { method: "POST" })).status).toBe(405);
+    expect((await call(OWNER, { method: "DELETE" })).status).toBe(405);
   });
 
   test("tells the site who the owner is", async () => {

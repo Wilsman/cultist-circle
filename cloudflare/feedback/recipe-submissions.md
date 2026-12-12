@@ -25,8 +25,10 @@ For deployment, apply the migrations with `--remote`, deploy the Worker using
 ## Reading it on the site
 
 The owner's account menu links to `/feedback`: the messages people sent, the
-recipes waiting for review and the recipe votes. It only reads. The Worker answers
-`GET /auth/feedback` for one Discord account, set by ID outside this public repo:
+recipes they sent and the recipe votes. Approve, Reject and Undo change a
+recipe's `status` and nothing else, so an approved recipe still has to be added to
+`data/recipes.ts`. The Worker answers `GET` and `POST /auth/feedback` for one
+Discord account, set by ID outside this public repo:
 
 ```powershell
 bunx wrangler secret put OWNER_DISCORD_ID --config cloudflare/feedback/wrangler.jsonc
@@ -73,8 +75,8 @@ LIMIT 100;
 Verify the reported items and timer, then add accepted recipes through the existing
 `bun run add-recipe` workflow in `data/recipes.ts`. Check mode applicability during
 review: the submitted mode is an observation, not proof of a mode restriction.
-Publish through the normal app deployment. Mark the row `approved` after publishing,
-or `rejected` when declining it, using its exact ID:
+Publish through the normal app deployment. Mark the row on the Feedback page, or
+with its exact ID:
 
 ```sql
 UPDATE recipe_submissions SET status = 'approved' WHERE id = '<reviewed submission ID>' AND status = 'pending';
