@@ -12,6 +12,7 @@ import {
 import { evidence, testRange } from "@/lib/base-value-evidence";
 import { fillerTotal, type Range } from "@/lib/base-value-lab";
 import { gunVersion } from "@/lib/base-value-site";
+import { ItemPicture } from "./item-picture";
 import type { SharedTest } from "./lab-data";
 import { Glyph, mult, span } from "./labels";
 
@@ -64,11 +65,11 @@ interface ResultsProps {
 }
 
 const RULES: Rule[] = ["nested", "flat"];
-// The header and every row share these columns from md up.
+// The header and every row share these columns from lg up.
 const COLUMNS =
-  "md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]";
-// Shown on phones only, where the column headings don't fit.
-const CELL_LABEL = "block text-xs text-gray-400 md:hidden";
+  "lg:grid-cols-[minmax(0,3.2fr)_minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]";
+// Shown on smaller screens, where the column headings don't fit.
+const CELL_LABEL = "block text-xs text-gray-400 lg:hidden";
 
 const isConflict = (row: TheoryRow) => evidence(row).precision === "Conflict";
 const tagOf = (row: TheoryRow) => gunVersion(row.subject)?.tag ?? "Other";
@@ -87,6 +88,12 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
       ),
     [theories.rows],
   );
+  // A custom build only has the bare gun's picture, so borrow the default's.
+  const pictureId = (row: TheoryRow) =>
+    (row.subject.build &&
+      rows.find((r) => tagOf(r) === "Default" && nameOf(r) === nameOf(row))
+        ?.subject.itemId) ||
+    row.subject.itemId;
   const filters = [
     { label: "All", rows },
     ...[...new Set(rows.map(tagOf))].map((tag) => ({
@@ -137,7 +144,7 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
       <div className="divide-y divide-gray-800 rounded-xl border border-gray-800 text-sm tabular-nums">
         <div
           aria-hidden
-          className={`hidden gap-4 px-4 py-2 text-xs text-gray-400 md:grid ${COLUMNS}`}
+          className={`hidden gap-4 px-4 py-2 text-xs text-gray-400 lg:grid ${COLUMNS}`}
         >
           <span className="pl-6">Gun</span>
           <span className="text-amber-300">Measured</span>
@@ -162,10 +169,14 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
               className="group scroll-mt-16 open:bg-gray-900 sm:scroll-mt-28"
             >
               <summary
-                className={`grid cursor-pointer list-none grid-cols-2 gap-x-4 gap-y-2 p-4 hover:bg-gray-900 md:items-center md:py-3 [&::-webkit-details-marker]:hidden ${COLUMNS}`}
+                className={`grid cursor-pointer list-none grid-cols-2 gap-x-4 gap-y-2 p-4 hover:bg-gray-900 sm:grid-cols-4 lg:items-center lg:py-3 [&::-webkit-details-marker]:hidden ${COLUMNS}`}
               >
-                <span className="col-span-2 flex items-start gap-2 md:col-span-1">
-                  <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-90" />
+                <span className="col-span-full flex items-center gap-2 lg:col-span-1">
+                  <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-90" />
+                  <ItemPicture
+                    itemId={pictureId(row)}
+                    className="mr-1 h-12 w-24 shrink-0 sm:w-28"
+                  />
                   <span className="min-w-0">
                     <strong className="font-medium text-gray-100">
                       {nameOf(row)}
