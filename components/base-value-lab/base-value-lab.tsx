@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ItemPicture } from "./item-picture";
 import { k, TONE } from "./labels";
 import { LAB_WIDTH } from "./lab-nav";
 import { LabOverview } from "./overview";
@@ -346,6 +347,15 @@ export function BaseValueLab({
     };
   }, [repeats, repeatId, itemById, playerLevel, traderLevels]);
   const card: CardTest | null = repeat ?? next;
+  // A custom build has no picture of its own, so show the default gun.
+  const pictureId = useMemo(() => {
+    const subject = card?.subject;
+    if (!subject?.build) return subject?.itemId;
+    const name = `${subject.name.split(" + ")[0]} Default`;
+    return (
+      items[priceMode]?.find((item) => item.name === name)?.id ?? subject.itemId
+    );
+  }, [card, items, priceMode]);
 
   // A new suggestion starts with nothing picked.
   const planKey = repeat
@@ -702,6 +712,7 @@ export function BaseValueLab({
               <TestCard
                 key={planKey}
                 next={card}
+                pictureId={pictureId}
                 fillers={fillers}
                 sender={sender}
                 login={
@@ -815,6 +826,7 @@ export function BaseValueLab({
 
 function TestCard({
   next,
+  pictureId,
   fillers,
   sender,
   login,
@@ -828,6 +840,8 @@ function TestCard({
   onSkip,
 }: {
   next: CardTest;
+  /** The item whose picture shows what the main one looks like. */
+  pictureId?: string;
   fillers: SiteFiller[];
   /** Who is sending it. */
   sender?: ReactNode;
@@ -858,27 +872,35 @@ function TestCard({
         <li
           className={`rounded-lg p-3 ${version ? `border-2 ${TONE[version.tone]}` : "bg-gray-800/70"}`}
         >
-          {version && (
-            <span
-              className={`mb-2 inline-block rounded-md border px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${TONE[version.tone]}`}
-            >
-              {version.tag} gun
-            </span>
-          )}
-          <span className="block text-gray-100">
-            <span className="font-semibold">{plan.qty}×</span>{" "}
-            {version?.name ?? subject.name}
-          </span>
-          {version && (
-            <span className="mt-1 block text-sm font-medium">
-              {version.instruction}
-            </span>
-          )}
-          {subject.durability !== undefined && (
-            <span className="mt-1 block text-xs text-gray-400">
-              {subject.durability}% durability
-            </span>
-          )}
+          <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6">
+            <ItemPicture
+              itemId={pictureId}
+              className="h-24 w-full shrink-0 sm:h-28 sm:w-56 lg:w-44 xl:w-72"
+            />
+            <div className="min-w-0">
+              {version && (
+                <span
+                  className={`mb-2 inline-block rounded-md border px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${TONE[version.tone]}`}
+                >
+                  {version.tag} gun
+                </span>
+              )}
+              <span className="block text-gray-100">
+                <span className="font-semibold">{plan.qty}×</span>{" "}
+                {version?.name ?? subject.name}
+              </span>
+              {version && (
+                <span className="mt-1 block text-sm font-medium">
+                  {version.instruction}
+                </span>
+              )}
+              {subject.durability !== undefined && (
+                <span className="mt-1 block text-xs text-gray-400">
+                  {subject.durability}% durability
+                </span>
+              )}
+            </div>
+          </div>
           {version?.partsLabel && (
             <div className="mt-2 rounded-md bg-gray-950/50 p-2">
               <p className="text-xs font-semibold uppercase tracking-wide">
@@ -900,8 +922,12 @@ function TestCard({
             key={f.itemId ?? f.name}
             className="rounded-lg bg-gray-800/70 p-3"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <ItemPicture
+                itemId={f.itemId}
+                className="h-14 w-14 shrink-0 rounded-md bg-gray-950/50 p-1"
+              />
+              <div className="min-w-40 flex-1">
                 <span className="font-semibold">{f.qty}×</span> {f.name}
                 <span className="block text-xs text-gray-400">
                   {f.cost > 0
@@ -909,7 +935,7 @@ function TestCard({
                     : "No price found"}
                 </span>
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="ml-auto flex shrink-0 gap-1">
                 <Button
                   type="button"
                   size="sm"

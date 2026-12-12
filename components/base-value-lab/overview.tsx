@@ -6,14 +6,13 @@ import { evidence } from "@/lib/base-value-evidence";
 import type { LabTest } from "@/lib/base-value-lab";
 import type { Theories } from "@/lib/base-value-rule";
 import { gunVersion } from "@/lib/base-value-site";
+import { itemImage } from "./item-picture";
 import { DISCORD_CHANNEL, DISCORD_URL } from "./lab-data";
 import { LAB_WIDTH } from "./lab-nav";
 
 const MP5 = "59411aa786f7747aeb37f9a5";
 
 const num = (n: number) => Math.round(n).toLocaleString("en-US");
-/** A transparent side view, straight from tarkov.dev (no Vercel resizing). */
-const gunImage = (id: string) => `https://assets.tarkov.dev/${id}-512.webp`;
 
 const QUESTIONS = [
   {
@@ -149,7 +148,7 @@ function TimerDial() {
         <Arc hours={4} radius={144} className="stroke-gray-400" />
         <Arc hours={5} radius={164} className="stroke-amber-400" />
         <image
-          href={gunImage(MP5)}
+          href={itemImage(MP5)}
           x="86"
           y="124"
           width="228"
@@ -208,7 +207,7 @@ function Steps() {
         text="We tell you which gun and items to put in."
       >
         <img
-          src={gunImage(MP5)}
+          src={itemImage(MP5)}
           alt=""
           className="h-28 w-auto brightness-200 [image-rendering:auto]"
           loading="lazy"
@@ -339,7 +338,7 @@ function Findings({ findings }: { findings: Finding[] }) {
             <span className="flex h-14 items-center justify-center lg:h-16">
               {f.itemId && (
                 <img
-                  src={gunImage(f.itemId)}
+                  src={itemImage(f.itemId)}
                   alt=""
                   loading="lazy"
                   className="max-h-full max-w-full object-contain brightness-200 [image-rendering:auto] lg:max-h-12"
