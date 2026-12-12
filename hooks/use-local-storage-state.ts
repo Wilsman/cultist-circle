@@ -2,6 +2,25 @@
 
 import { useState, useEffect, useCallback } from "react";
 
+/** Sent on window when a saved value changes; `detail` is its key. */
+const STORED_VALUE_EVENT = "cc:stored-value";
+
+/** Saves a value and tells whatever else on the page shows it. */
+export function setStoredValue(key: string, next: string) {
+    if (localStorage.getItem(key) === next) return;
+    localStorage.setItem(key, next);
+    window.dispatchEvent(new CustomEvent(STORED_VALUE_EVENT, { detail: key }));
+}
+
+/** Runs `read` whenever the value saved under `key` changes on this page. */
+export function onStoredValueChange(key: string, read: () => void) {
+    const listener = (event: Event) => {
+        if ((event as CustomEvent<string>).detail === key) read();
+    };
+    window.addEventListener(STORED_VALUE_EVENT, listener);
+    return () => window.removeEventListener(STORED_VALUE_EVENT, listener);
+}
+
 /**
  * Generic hook for localStorage-backed state with SSR safety.
  * Replaces repetitive useState + useEffect patterns throughout the app.
@@ -42,14 +61,31 @@ export function useLocalStorageState<T>(
     useEffect(() => {
         if (typeof window === "undefined") return;
         try {
-            localStorage.setItem(key, serialize(value));
+            setStoredValue(key, serialize(value));
         } catch (e) {
             console.error(`Error saving to localStorage key "${key}":`, e);
         }
     }, [key, value, serialize]);
 
+    // Pick up changes made elsewhere on the page, e.g. in the settings
+    useEffect(() => {
+        return onStoredValueChange(key, () => {
+            const stored = localStorage.getItem(key);
+            if (stored === null) return;
+            setValue((prev) => {
+                try {
+                    if (serialize(prev) === stored) return prev;
+                    const parsed = deserialize(stored);
+                    return validate && !validate(parsed) ? prev : parsed;
+                } catch {
+                    return prev;
+                }
+            });
+        });
+    }, [key, serialize, deserialize, validate]);
+
     // Wrapped setter that handles function updates
-    const setStoredValue = useCallback(
+    const updateValue = useCallback(
         (newValue: T | ((prev: T) => T)) => {
             setValue((prev) => {
                 const resolved =
@@ -62,7 +98,7 @@ export function useLocalStorageState<T>(
         []
     );
 
-    return [value, setStoredValue];
+    return [value, updateValue];
 }
 
 /**

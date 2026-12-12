@@ -14,6 +14,7 @@ import { SupportWidget } from "@/components/support-widget";
 import { SiteNav } from "@/components/site-nav";
 import { RitualReminderWatcher } from "@/components/ritual-tracker/ritual-reminder-watcher";
 import { ItemLookupCommand } from "@/components/item-lookup-command";
+import { SettingsCommand } from "@/components/settings-command";
 import { getConsentModeBootstrapScript } from "@/lib/cookie-consent";
 import { HalloweenCursor } from "@/components/halloween-cursor";
 import { HOME_SEO, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -137,6 +138,7 @@ export default function RootLayout({
                 <SonnerToaster />
                 <RitualReminderWatcher />
                 <ItemLookupCommand />
+                <SettingsCommand />
               </div>
               <HalloweenCursor />
             </main>

@@ -23,12 +23,10 @@ import { ShareButton } from "@/components/share-button";
 import { AdRail } from "@/components/ad-rail";
 import { StartRitualDialog } from "@/components/ritual-tracker/start-ritual-dialog";
 import {
-  ALL_ITEM_CATEGORIES,
   DEFAULT_EXCLUDED_CATEGORY_IDS,
   CATEGORY_BY_ID,
   CATEGORY_ID_BY_NAME,
   getCategoryDisplayName,
-  localizeCategories,
   LEGACY_DEFAULT_EXCLUDED_CATEGORY_IDS_WITH_FLYER,
   type ItemCategory,
 } from "@/config/item-categories";
@@ -40,9 +38,13 @@ import {
   DEFAULT_USE_LEVEL_FILTER,
 } from "@/config/flea-level-requirements";
 import {
-  getItemCategoryIds,
-  getItemFleaLevel,
-} from "@/lib/item-risk";
+  applyItemFilters,
+  downloadProfile,
+  listItemCategories,
+  MEDICAL_ITEM_MIGRATION_KEY,
+  toCategoryIds,
+} from "@/lib/calculator-settings";
+import { SETTINGS_OPEN_EVENT } from "@/components/settings-command";
 import { SimplifiedItem } from "@/types/SimplifiedItem";
 import { doItemsFitInBox } from "../lib/fit-items-in-box";
 import {
@@ -141,7 +143,7 @@ import {
   type PricingSettings,
 } from "@/lib/stash-scan/owned-items";
 import type { RitualInputPriceSource } from "@/types/ritual-tracker";
-import { clearRitualHistory, listRituals } from "@/lib/ritual-tracker-db";
+import { clearRitualHistory } from "@/lib/ritual-tracker-db";
 import {
   cheapestTraderPrice,
   planFromMarket,
@@ -149,10 +151,7 @@ import {
   singleSlotCandidates,
   type MarketCandidate,
 } from "@/lib/market-planner";
-import {
-  createTrackerBackup,
-  importTrackerBackup,
-} from "@/lib/ritual-tracker-export";
+import { importTrackerBackup } from "@/lib/ritual-tracker-export";
 interface AppProps {
   contributors?: GitHubContributor[];
 }
@@ -163,7 +162,6 @@ const USE_LAST_OFFER_COUNT_FILTER_KEY = "useLastOfferCountFilter";
 const EMPTY_EXCLUDED_ITEMS = new Set<string>();
 const PRICE_MODE_KEY = "priceMode";
 const TRADER_LEVELS_KEY = "traderLevels";
-const LOW_OFFER_COUNT_THRESHOLD = 5;
 
 const DynamicItemSelector = dynamic(
   () => import("@/components/item-selector"),
@@ -428,27 +426,7 @@ function AppContent({ contributors = [] }: AppProps) {
 
   // Build localized category list (ID -> localized name) from current items
   const allCategoriesLocalized: ItemCategory[] = useMemo(() => {
-    const translateCategory = (name: string) => t(name);
-    if (!rawItemsData || rawItemsData.length === 0) {
-      return localizeCategories(ALL_ITEM_CATEGORIES, translateCategory, language);
-    }
-    const byId = new Map<string, string>();
-    for (const item of rawItemsData) {
-      const cats = item.categories_display ?? [];
-      for (const c of cats) {
-        const id =
-          c.id ??
-          (c.name ? (CATEGORY_ID_BY_NAME.get(c.name) ?? undefined) : undefined);
-        if (!id) continue;
-        // Prefer first-seen localized name for this language
-        if (!byId.has(id)) byId.set(id, c.name);
-      }
-    }
-    const categories =
-      byId.size === 0
-        ? ALL_ITEM_CATEGORIES
-        : Array.from(byId.entries()).map(([id, name]) => ({ id, name }));
-    return localizeCategories(categories, translateCategory, language);
+    return listItemCategories(rawItemsData, (name) => t(name), language);
   }, [rawItemsData, t, language]);
   const selectorCategoryFilterLabel = useMemo(() => {
     if (selectorCategoryFilter === ALL_CATEGORIES_FILTER) {
@@ -559,13 +537,7 @@ function AppContent({ contributors = [] }: AppProps) {
         const parsedCategories = JSON.parse(saved) as unknown;
         if (Array.isArray(parsedCategories)) {
           // Back-compat: convert any legacy names to IDs
-          let ids = (parsedCategories as string[])
-            .map((val) => {
-              if (CATEGORY_BY_ID.has(val)) return val; // already an ID
-              const id = CATEGORY_ID_BY_NAME.get(val);
-              return id ?? null;
-            })
-            .filter((x): x is string => Boolean(x));
+          let ids = toCategoryIds(parsedCategories as string[]);
 
           const flyerCategoryId = CATEGORY_ID_BY_NAME.get("Flyer");
           const removeFlyerMigrationKey = "cc_migration_remove_flyer_v1";
@@ -589,10 +561,12 @@ function AppContent({ contributors = [] }: AppProps) {
 
           // One-time migration: add "Medical item" category for existing users
           const medicalItemId = CATEGORY_ID_BY_NAME.get("Medical item");
-          const migrationKey = "cc_migration_medical_item_v1";
-          if (medicalItemId && !localStorage.getItem(migrationKey)) {
+          if (
+            medicalItemId &&
+            !localStorage.getItem(MEDICAL_ITEM_MIGRATION_KEY)
+          ) {
             ids.push(medicalItemId);
-            localStorage.setItem(migrationKey, "1");
+            localStorage.setItem(MEDICAL_ITEM_MIGRATION_KEY, "1");
           }
 
           setExcludedCategories(new Set(ids));
@@ -753,9 +727,9 @@ function AppContent({ contributors = [] }: AppProps) {
     localStorage.setItem(SACRIFICE_SLOT_COUNT_KEY, sacrificeSlotCount.toString());
   }, [sacrificeSlotCount]);
 
-  // Save excludeIncompatible to localStorage
+  // Save excludeIncompatible to localStorage, once the saved value was read
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (didInitStateRef.current) {
       localStorage.setItem(
         "excludeIncompatible",
         JSON.stringify(excludeIncompatible),
@@ -763,9 +737,9 @@ function AppContent({ contributors = [] }: AppProps) {
     }
   }, [excludeIncompatible]);
 
-  // Save excludedItems to localStorage
+  // Save excludedItems to localStorage, once the saved value was read
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (didInitStateRef.current) {
       localStorage.setItem(
         "excludedItems",
         JSON.stringify(Array.from(excludedItems)),
@@ -913,26 +887,15 @@ function AppContent({ contributors = [] }: AppProps) {
     // Auto Select's pool applies every filter. Manual search shows every item
     // except the built-in ones that can't be used in the circle; it tags
     // risky items instead of hiding them.
-    const categoryFiltered = rawItemsData.filter((item: SimplifiedItem) => {
-      if (item.name.toLowerCase() === "pestily plague mask") return true; // TEMP FIX
-      return !getItemCategoryIds(item).some((id) => excludedCategories.has(id));
-    });
-
-    const levelFiltered = useLevelFilter
-      ? categoryFiltered.filter(
-          (item: SimplifiedItem) => playerLevel >= getItemFleaLevel(item),
-        )
-      : categoryFiltered;
+    const { categoryFiltered, levelFiltered, lowOfferFiltered } =
+      applyItemFilters(rawItemsData, {
+        excludedCategories,
+        useLevelFilter,
+        playerLevel,
+        priceMode,
+        useLastOfferCountFilter,
+      });
     const fleaLevelFilteredCount = categoryFiltered.length - levelFiltered.length;
-
-    const lowOfferFiltered =
-      priceMode === "flea" && useLastOfferCountFilter
-        ? levelFiltered.filter(
-            (item: SimplifiedItem) =>
-              typeof item.lastOfferCount !== "number" ||
-              item.lastOfferCount >= LOW_OFFER_COUNT_THRESHOLD,
-          )
-        : levelFiltered;
     const lowOfferCountFilteredCount =
       levelFiltered.length - lowOfferFiltered.length;
 
@@ -2051,20 +2014,12 @@ function AppContent({ contributors = [] }: AppProps) {
     [],
   );
 
-  // Listen for global nav events to open settings from SiteNav
+  // The account menu opens the settings. Other pages use SettingsCommand.
   useEffect(() => {
-    function openSettings() {
-      setIsSettingsPaneVisible(true);
-    }
-    document.addEventListener(
-      "cc:open-settings",
-      openSettings as EventListener,
-    );
+    const openSettings = () => setIsSettingsPaneVisible(true);
+    document.addEventListener(SETTINGS_OPEN_EVENT, openSettings);
     return () =>
-      document.removeEventListener(
-        "cc:open-settings",
-        openSettings as EventListener,
-      );
+      document.removeEventListener(SETTINGS_OPEN_EVENT, openSettings);
   }, []);
 
   // Update the refresh button UI
@@ -2658,11 +2613,8 @@ function AppContent({ contributors = [] }: AppProps) {
                 ),
               });
             }}
-            onExportData={async () => {
-              const rituals = await listRituals();
-              const data = {
-                format: "cultist-circle-profile",
-                version: 1,
+            onExportData={() =>
+              downloadProfile({
                 selectedItems,
                 pinnedItems,
                 sortOption,
@@ -2676,20 +2628,8 @@ function AppContent({ contributors = [] }: AppProps) {
                 useLastOfferCountFilter,
                 useLevelFilter,
                 playerLevel,
-                ritualTracker: createTrackerBackup(rituals),
-              };
-              const blob = new Blob([JSON.stringify(data, null, 2)], {
-                type: "application/json",
-              });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "cultist-circle-profile.json";
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              URL.revokeObjectURL(url);
-            }}
+              })
+            }
             onImportData={async (data) => {
               try {
                 const parsed = JSON.parse(data);

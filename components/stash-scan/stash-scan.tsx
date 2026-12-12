@@ -24,6 +24,7 @@ import { DEFAULT_EXCLUDED_ITEMS } from "@/config/excluded-items";
 import { useLanguage } from "@/contexts/language-context";
 import { useAppSettings } from "@/hooks/use-app-settings";
 import {
+  onStoredValueChange,
   useLocalStorageNumber,
   useLocalStorageState,
 } from "@/hooks/use-local-storage-state";
@@ -224,7 +225,14 @@ export function StashScan({
     {},
   );
   const [splitting, setSplitting] = useState<CellKey | null>(null);
-  const [excludedNames] = useState(readExcludedNames);
+  const [excludedNames, setExcludedNames] = useState(readExcludedNames);
+  useEffect(
+    () =>
+      onStoredValueChange("excludedItems", () =>
+        setExcludedNames(readExcludedNames()),
+      ),
+    [],
+  );
   const [demoStatus, setDemoStatus] = useState<DemoStatus>("loading");
   const [demoRetry, setDemoRetry] = useState(0);
 

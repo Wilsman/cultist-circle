@@ -47,7 +47,10 @@ export function useAppSettings() {
   );
 
   // Sort option
-  const [sortOption, setSortOption] = useLocalStorageString("sortOption", "az");
+  const [sortOption, setSortOption] = useLocalStorageString<string>(
+    "sortOption",
+    "az",
+  );
 
   // Threshold
   const [threshold, setThreshold] = useLocalStorageNumber(
