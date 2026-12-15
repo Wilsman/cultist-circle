@@ -62,6 +62,17 @@
   }
 }
 
+/* Front-page Lab invite: a sweep across the pill, then a pause. */
+@keyframes lab-shine {
+  0%,
+  60% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
 @keyframes slideUp {
   from {
     transform: translateY(10px);

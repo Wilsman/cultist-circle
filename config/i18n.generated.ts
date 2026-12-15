@@ -1343,7 +1343,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Proč Auto výběr některé předměty nevybere?",
     "Tools that help": "Užitečné nástroje",
     "League rank change in": "Změna ligové hodnosti za",
-    "Season 1 ends in": "Sezóna 1 končí za"
+    "Season 1 ends in": "Sezóna 1 končí za",
+    "Help us test base values": "Pomozte nám testovat základní hodnoty"
   },
   "de": {
     "· no time recorded": "· keine Zeit erfasst",
@@ -2659,7 +2660,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Warum wählt die Auto-Auswahl manche Gegenstände nicht?",
     "Tools that help": "Hilfreiche Werkzeuge",
     "League rank change in": "Liga-Rangwechsel in",
-    "Season 1 ends in": "Season 1 endet in"
+    "Season 1 ends in": "Season 1 endet in",
+    "Help us test base values": "Hilf uns, Basiswerte zu testen"
   },
   "en": {
     "FiR": "FiR",
@@ -4014,7 +4016,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "¿Por qué la selección automática no elige algunos objetos?",
     "Tools that help": "Herramientas que ayudan",
     "League rank change in": "Cambio de rango de liga en",
-    "Season 1 ends in": "La Temporada 1 termina en"
+    "Season 1 ends in": "La Temporada 1 termina en",
+    "Help us test base values": "Ayúdanos a probar valores base"
   },
   "fr": {
     "· no time recorded": "· aucune heure enregistrée",
@@ -5329,7 +5332,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Pourquoi la sélection automatique ne choisit-elle pas certains objets ?",
     "Tools that help": "Outils utiles",
     "League rank change in": "Changement de rang de ligue dans",
-    "Season 1 ends in": "La Saison 1 se termine dans"
+    "Season 1 ends in": "La Saison 1 se termine dans",
+    "Help us test base values": "Aidez-nous à tester les valeurs de base"
   },
   "hu": {
     "· no time recorded": "· nincs rögzített idő",
@@ -6674,7 +6678,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Miért nem választ ki az Auto választás néhány tárgyat?",
     "Tools that help": "Hasznos eszközök",
     "League rank change in": "Ligarang-váltás:",
-    "Season 1 ends in": "Az 1. szezon vége:"
+    "Season 1 ends in": "Az 1. szezon vége:",
+    "Help us test base values": "Segíts tesztelni az alapértékeket"
   },
   "it": {
     "· no time recorded": "· nessun orario registrato",
@@ -8019,7 +8024,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Perché la selezione automatica non sceglie alcuni oggetti?",
     "Tools that help": "Strumenti utili",
     "League rank change in": "Cambio grado lega tra",
-    "Season 1 ends in": "La Stagione 1 termina tra"
+    "Season 1 ends in": "La Stagione 1 termina tra",
+    "Help us test base values": "Aiutaci a testare i valori base"
   },
   "ja": {
     "· no time recorded": "· 時間未記録",
@@ -9366,7 +9372,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "自動選択が一部のアイテムを選ばないのはなぜですか？",
     "Tools that help": "便利な機能",
     "League rank change in": "リーグランク変更まで",
-    "Season 1 ends in": "シーズン1終了まで"
+    "Season 1 ends in": "シーズン1終了まで",
+    "Help us test base values": "ベース値のテストに協力してください"
   },
   "ko": {
     "· no time recorded": "· 기록된 시간 없음",
@@ -10710,7 +10717,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "자동 선택이 일부 아이템을 고르지 않는 이유는 무엇인가요?",
     "Tools that help": "도움이 되는 도구",
     "League rank change in": "리그 등급 변경까지",
-    "Season 1 ends in": "시즌 1 종료까지"
+    "Season 1 ends in": "시즌 1 종료까지",
+    "Help us test base values": "기본 가치 테스트를 도와주세요"
   },
   "pl": {
     "· no time recorded": "· brak zapisanej godziny",
@@ -12035,7 +12043,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Dlaczego Auto wybór nie wybiera niektórych przedmiotów?",
     "Tools that help": "Przydatne narzędzia",
     "League rank change in": "Zmiana rangi ligowej za",
-    "Season 1 ends in": "Sezon 1 kończy się za"
+    "Season 1 ends in": "Sezon 1 kończy się za",
+    "Help us test base values": "Pomóż nam testować wartości bazowe"
   },
   "pt": {
     "· no time recorded": "· sem horário registado",
@@ -13383,7 +13392,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Por que a Seleção automática não escolhe alguns itens?",
     "Tools that help": "Ferramentas que ajudam",
     "League rank change in": "Mudança de rank da liga em",
-    "Season 1 ends in": "A Temporada 1 termina em"
+    "Season 1 ends in": "A Temporada 1 termina em",
+    "Help us test base values": "Ajude-nos a testar valores base"
   },
   "ro": {
     "· no time recorded": "· fără oră înregistrată",
@@ -14728,7 +14738,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "De ce Selectarea automată nu alege unele obiecte?",
     "Tools that help": "Instrumente utile",
     "League rank change in": "Schimbarea rangului de ligă în",
-    "Season 1 ends in": "Sezonul 1 se încheie în"
+    "Season 1 ends in": "Sezonul 1 se încheie în",
+    "Help us test base values": "Ajută-ne să testăm valorile de bază"
   },
   "ru": {
     "· no time recorded": "· время не записано",
@@ -16049,7 +16060,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Почему Авто-выбор не берёт некоторые предметы?",
     "Tools that help": "Полезные инструменты",
     "League rank change in": "Смена ранга лиги через",
-    "Season 1 ends in": "Сезон 1 закончится через"
+    "Season 1 ends in": "Сезон 1 закончится через",
+    "Help us test base values": "Помогите нам проверить базовые цены"
   },
   "sk": {
     "· no time recorded": "· čas nezaznamenaný",
@@ -17392,7 +17404,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Prečo Auto výber niektoré predmety nevyberie?",
     "Tools that help": "Užitočné nástroje",
     "League rank change in": "Zmena ligovej hodnosti o",
-    "Season 1 ends in": "Sezóna 1 končí o"
+    "Season 1 ends in": "Sezóna 1 končí o",
+    "Help us test base values": "Pomôžte nám testovať základné hodnoty"
   },
   "tr": {
     "· no time recorded": "· kayıtlı zaman yok",
@@ -18735,7 +18748,8 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "Otomatik Seçim neden bazı eşyaları seçmiyor?",
     "Tools that help": "Yardımcı araçlar",
     "League rank change in": "Lig rütbesi değişimine",
-    "Season 1 ends in": "Sezon 1 bitimine"
+    "Season 1 ends in": "Sezon 1 bitimine",
+    "Help us test base values": "Taban değerleri test etmemize yardım et"
   },
   "zh": {
     "· no time recorded": "· 未记录时间",
@@ -20079,6 +20093,7 @@ export const GENERATED_MESSAGES = {
     "Why doesn't Auto Select pick some items?": "为什么自动选择不会选某些物品？",
     "Tools that help": "实用工具",
     "League rank change in": "联赛段位变更倒计时",
-    "Season 1 ends in": "第一赛季结束倒计时"
+    "Season 1 ends in": "第一赛季结束倒计时",
+    "Help us test base values": "帮我们测试基础价值"
   }
 } as const;

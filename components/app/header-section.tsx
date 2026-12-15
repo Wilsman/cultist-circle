@@ -5,6 +5,7 @@ import { VersionTag } from "@/components/version-tag";
 import { HalloweenCursorToggle } from "@/components/halloween-cursor-toggle";
 import { useLanguage } from "@/contexts/language-context";
 import { UpdateAlertBar } from "@/components/app/update-alert-bar";
+import { LabInvite } from "@/components/app/lab-invite";
 import { ScavInvadersEasterEgg } from "@/components/scav-invaders/scav-invaders-easter-egg.component";
 
 /**
@@ -50,6 +51,7 @@ export function HeaderSection() {
             />
           </a>
         </div>
+        <LabInvite />
       </div>
       <div className="flex justify-center">
         <HalloweenCursorToggle />
