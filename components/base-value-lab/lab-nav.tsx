@@ -85,7 +85,7 @@ function LabNav() {
  */
 export function LabHeader() {
   return (
-    <header className="sticky top-0 z-20 border-b border-gray-800 bg-[#101720]/95 backdrop-blur sm:top-[57px]">
+    <header className="sticky top-0 z-20 border-b border-gray-800 bg-[#101720]/95 sm:top-[57px]">
       {/* As wide as the site nav above it, with the first link under its logo. */}
       <div className="mx-auto flex h-12 w-full max-w-7xl items-center px-4 sm:px-3 md:pl-[19px] lg:pl-[27px] lg:pr-5">
         <h1 className="sr-only">Base Value Lab</h1>

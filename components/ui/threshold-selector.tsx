@@ -131,7 +131,7 @@ export default function ThresholdSelector({
           <div className="grid grid-cols-1 gap-3">
             <Alert
               variant="default"
-              className={`transition-all duration-300 hover:bg-gray-800/80 border-yellow-500/50 bg-gray-800/60 backdrop-blur-sm text-gray-200 rounded cursor-pointer ${value === 350001 ? "ring-2 ring-yellow-500/50" : ""}`}
+              className={`transition-all duration-300 hover:bg-gray-800/80 border-yellow-500/50 bg-gray-800/60 text-gray-200 rounded cursor-pointer ${value === 350001 ? "ring-2 ring-yellow-500/50" : ""}`}
               onClick={() => handlePresetClick(350001)}
             >
               <AlertTitle className="flex items-center gap-2 text-yellow-500/90">
@@ -154,7 +154,7 @@ export default function ThresholdSelector({
 
             <Alert
               variant="default"
-              className={`transition-all duration-300 hover:bg-gray-800/80 border-yellow-500/50 bg-gray-800/60 backdrop-blur-sm text-gray-200 rounded cursor-pointer ${value === 400000 ? "ring-2 ring-yellow-500/50" : ""}`}
+              className={`transition-all duration-300 hover:bg-gray-800/80 border-yellow-500/50 bg-gray-800/60 text-gray-200 rounded cursor-pointer ${value === 400000 ? "ring-2 ring-yellow-500/50" : ""}`}
               onClick={() => handlePresetClick(400000)}
             >
               <AlertTitle className="flex items-center gap-2 text-yellow-500/90">

@@ -321,7 +321,7 @@ export function ChangelogList({
       {eras.map((era) => (
         <section key={era.major}>
           <h3
-            className={`sticky top-0 z-10 -mx-3 border-b border-slate-700/40 px-5 py-2 text-[11px] font-semibold tracking-widest text-emerald-300 backdrop-blur ${stickyClassName}`}
+            className={`sticky top-0 z-10 -mx-3 border-b border-slate-700/40 px-5 py-2 text-[11px] font-semibold tracking-widest text-emerald-300 ${stickyClassName}`}
           >
             V{era.major}
             {era.name && (

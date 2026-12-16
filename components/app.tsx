@@ -176,6 +176,7 @@ import type {
   ItemSelectorHandle,
   ItemSelectorProps,
 } from "@/components/item-selector";
+import { PageBackground } from "@/components/page-background";
 
 // FleaPriceType and PriceMode types are imported from use-app-settings
 
@@ -2025,7 +2026,8 @@ function AppContent({ contributors = [] }: AppProps) {
   // Update the refresh button UI
   return (
     <>
-      <div className="min-h-screen bg-my_bg_image bg-no-repeat bg-cover bg-fixed text-gray-100 px-3 pb-6 pt-2 overflow-auto relative lg:overflow-visible">
+      <div className="isolate min-h-screen text-gray-100 px-3 pb-6 pt-2 overflow-auto relative lg:overflow-visible">
+        <PageBackground />
         <div className="flex items-start justify-center gap-4">
           <AdRail side="left" showFrom="xl:flex" />
 
@@ -2100,7 +2102,7 @@ function AppContent({ contributors = [] }: AppProps) {
                 />
 
                 {!itemsFitInBox && (
-                  <Alert className="border-red-500/40 bg-red-950/30 backdrop-blur-sm">
+                  <Alert className="border-red-500/40 bg-red-950/30">
                     <AlertTitle className="flex items-center gap-2 text-base font-bold text-red-200">
                       <span className="text-xl">⚠️</span>
                       <span>{t("Items Don't Fit in Circle")}</span>

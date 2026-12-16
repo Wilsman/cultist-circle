@@ -137,7 +137,7 @@ export function SiteNav() {
       {/* Top nav (all screens, hides on scroll on mobile) */}
       <nav
         aria-label={t("Main navigation")}
-        className={`sticky top-0 z-30 border-b border-white/[0.06] bg-[#09111b]/95 backdrop-blur-xl transition-transform duration-200 ${
+        className={`sticky top-0 z-30 border-b border-white/[0.06] bg-[#09111b]/95 transition-transform duration-200 ${
           hideOnMobile ? "-translate-y-full sm:translate-y-0" : "translate-y-0"
         }`}
       >

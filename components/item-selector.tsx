@@ -1045,7 +1045,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
                   hasAttachedSuggestions ? "true" : undefined
                 }
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 bg-black/40 backdrop-blur-xl border transition-all duration-200 rounded-xl",
+                  "flex items-center gap-3 px-4 py-3 bg-black/40 border transition-all duration-200 rounded-xl",
                   hasAttachedSuggestions && "rounded-b-none",
                   isFocused
                     ? "border-primary/50 shadow-[0_0_20px_rgba(0,255,255,0.1)]"
@@ -1165,7 +1165,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
               )}
 
               {isFocused && (
-                <div className="absolute top-full left-0 right-0 z-[100] bg-black backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+                <div className="absolute top-full left-0 right-0 z-[100] bg-black border border-white/10 rounded-xl shadow-2xl overflow-hidden">
                   <div
                     className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3"
                     onMouseDown={(e) => e.preventDefault()}
@@ -1350,7 +1350,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
           ) : (
             <div
               className={cn(
-                "relative group bg-black/40 backdrop-blur-xl border rounded-xl overflow-hidden transition-all duration-300",
+                "relative group bg-black/40 border rounded-xl overflow-hidden transition-all duration-300",
                 isPinned
                   ? "border-amber-500/50 shadow-[0_0_20px_rgba(245,158,11,0.1)]"
                   : "border-white/10 hover:border-white/20"

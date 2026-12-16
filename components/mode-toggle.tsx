@@ -33,7 +33,7 @@ export function ModeToggle({
         className={
           embedded
             ? ""
-            : "rounded-full border border-slate-600/30 bg-slate-800/70 p-1 shadow-lg shadow-black/15 backdrop-blur-sm"
+            : "rounded-full border border-slate-600/30 bg-slate-800/70 p-1 shadow-lg shadow-black/15"
         }
       >
         <LayoutGroup id={layoutId}>

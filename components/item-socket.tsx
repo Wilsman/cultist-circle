@@ -100,7 +100,7 @@ function ItemSocket({ onBonusChange }: ItemSocketProps) {
               onClick={() => setIsExpanded(!isExpanded)}
               aria-expanded={isExpanded}
               aria-label={t("Bonus item socket, current bonus {bonus}%", { bonus: totalBonus })}
-              className={`relative h-9 rounded-full border px-2.5 text-gray-200 backdrop-blur-sm transition-colors ${
+              className={`relative h-9 rounded-full border px-2.5 text-gray-200 transition-colors ${
                 totalBonus > 0
                   ? "border-emerald-400/40 bg-emerald-950/35 hover:bg-emerald-900/35"
                   : "border-slate-600/40 bg-slate-700/50 hover:bg-slate-700/70"

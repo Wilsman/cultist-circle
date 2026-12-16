@@ -92,6 +92,7 @@ import type {
   RitualRecord,
   RitualStatus,
 } from "@/types/ritual-tracker";
+import { PageBackground } from "@/components/page-background";
 
 type ModeFilter = "all" | GameMode;
 type StatusFilter = "all" | RitualStatus | "ready";
@@ -497,7 +498,8 @@ export function TrackerDashboard() {
     .slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-my_bg_image bg-cover bg-fixed bg-no-repeat px-3 pb-20 pt-4 text-white sm:px-4 sm:pt-6">
+    <div className="isolate min-h-screen px-3 pb-20 pt-4 text-white sm:px-4 sm:pt-6">
+      <PageBackground />
       <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-xl border border-gray-800 bg-gray-900/80 px-4 py-8 shadow-2xl backdrop-blur-md sm:px-6 lg:py-12">
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -545,7 +547,7 @@ export function TrackerDashboard() {
           </div>
         </header>
 
-        <section className="mt-8 flex flex-col gap-3 rounded-3xl border border-white/8 bg-black/20 p-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <section className="mt-8 flex flex-col gap-3 rounded-3xl border border-white/8 bg-black/20 p-3 sm:flex-row sm:items-center sm:justify-between">
           <div
             className="flex flex-wrap gap-1.5"
             role="group"

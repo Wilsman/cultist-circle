@@ -88,6 +88,7 @@ import { ReviewPanel } from "./review-panel";
 import { SacrificePlan } from "./sacrifice-plan";
 import { OverlayLegend, ScreenshotOverlay } from "./screenshot-overlay";
 import { UploadZone, type QueuedImage } from "./upload-zone";
+import { PageBackground } from "@/components/page-background";
 
 interface ScanSession {
   /** `upload` is what was sent to the API, so re-matching uses the same pixels. */
@@ -1052,7 +1053,8 @@ export function StashScan({
     Math.min(screenshotIndex, Math.max(0, results.length - 1));
 
   return (
-    <div className="min-h-screen bg-my_bg_image bg-cover bg-fixed bg-no-repeat px-3 pb-20 pt-4 text-white sm:px-4">
+    <div className="isolate min-h-screen px-3 pb-20 pt-4 text-white sm:px-4">
+      <PageBackground />
       <div className="mx-auto w-full max-w-6xl space-y-4 rounded-2xl border border-gray-800 bg-gray-900/90 p-3 shadow-2xl backdrop-blur-md sm:p-5">
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
@@ -1348,7 +1350,7 @@ export function StashScan({
               </Button>
             )}
             <div
-              className="sticky top-16 z-20 flex gap-1 rounded-xl border border-white/5 bg-[#0f141d]/95 p-1 backdrop-blur-md"
+              className="sticky top-16 z-20 flex gap-1 rounded-xl border border-white/5 bg-[#0f141d]/95 p-1"
               role="group"
               aria-label={t("Scan views")}
             >

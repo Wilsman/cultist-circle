@@ -103,6 +103,7 @@ import {
   MessageCircle,
   Shuffle,
 } from "lucide-react";
+import { PageBackground } from "@/components/page-background";
 
 // ============================================================================
 // Types & Constants
@@ -1037,7 +1038,7 @@ const RecipeCard = React.memo(function RecipeCard({
 
       <div
         data-highlighted={isHighlighted ? "true" : "false"}
-        className={`group relative rounded-xl border p-4 pt-9 backdrop-blur-sm transition-all duration-200 lg:p-5 lg:pt-9 ${
+        className={`group relative rounded-xl border p-4 pt-9 transition-all duration-200 lg:p-5 lg:pt-9 ${
           isExpired
             ? "border-gray-700/50 bg-gray-900/40 grayscale-[0.7]"
             : isCompleted
@@ -1737,14 +1738,15 @@ export default function RecipesPage() {
 
   return (
     <RecipeFeedbackProvider>
-      <div className="min-h-screen bg-my_bg_image bg-no-repeat bg-cover bg-fixed text-gray-100">
+      <div className="isolate min-h-screen text-gray-100">
+        <PageBackground />
         {/* Side ads only appear on screens wide enough to keep the full recipe width. */}
         <div className="flex items-start justify-center gap-4">
           <AdRail side="left" showFrom="2xl:flex 2xl:pt-6" />
           <div className="container mx-auto w-full min-w-0 px-3 sm:px-4 py-4 sm:py-6 max-w-6xl">
             <Card className="bg-gray-900/80 backdrop-blur-md border-gray-800 shadow-2xl overflow-hidden">
               {/* Header */}
-              <div className="bg-gray-900/95 border-b border-gray-800 px-4 sm:px-6 py-4 sm:py-5 backdrop-blur-md">
+              <div className="bg-gray-900/95 border-b border-gray-800 px-4 sm:px-6 py-4 sm:py-5">
                 <CardHeader className="p-0 mb-4 sm:mb-5 text-center">
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-orange-300 to-red-400">
                     {t("Cultist Circle Recipes")}

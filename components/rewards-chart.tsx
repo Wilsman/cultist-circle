@@ -87,7 +87,7 @@ export function RewardsChart({
 
   return (
     <div className={cn("w-full max-w-2xl mx-auto", className)}>
-      <div className="bg-black/40 backdrop-blur-md rounded-xl border border-white/5 overflow-hidden">
+      <div className="bg-black/40 rounded-xl border border-white/5 overflow-hidden">
         <div className="p-4 space-y-1">
           {REWARD_TIERS.map((tier, index) => {
             const isCurrentTier = index === currentTierIndex;

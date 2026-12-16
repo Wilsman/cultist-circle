@@ -130,7 +130,7 @@ export function BaseValueCharts() {
     <div className="text-neutral-300">
       {/* Below the lab bar (49px) and, from sm up, the site nav (57px). */}
       <header
-        className="sticky top-[49px] z-10 flex h-10 items-center gap-6 overflow-x-auto border-b border-gray-800 bg-[#101720]/95 px-4 backdrop-blur sm:top-[106px] sm:px-6"
+        className="sticky top-[49px] z-10 flex h-10 items-center gap-6 overflow-x-auto border-b border-gray-800 bg-[#101720]/95 px-4 sm:top-[106px] sm:px-6"
         style={{ scrollbarWidth: "none" }}
       >
         <nav aria-label="Charts" className="flex h-full gap-5 text-xs">

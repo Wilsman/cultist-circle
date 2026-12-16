@@ -226,7 +226,7 @@ export function FooterSection({
 
       <div className="mx-auto w-full max-w-lg text-center lg:hidden">
         {contributors.length > 0 && (
-          <div className="rounded-xl border border-white/8 bg-slate-950/28 px-4 py-3 backdrop-blur-sm">
+          <div className="rounded-xl border border-white/8 bg-slate-950/28 px-4 py-3">
             <div className="flex items-center justify-center gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 {t("Contributors")}
@@ -249,7 +249,7 @@ export function FooterSection({
           </div>
         )}
 
-        <div className="mt-3 rounded-xl border border-white/8 bg-black/18 px-4 py-3 backdrop-blur-sm">
+        <div className="mt-3 rounded-xl border border-white/8 bg-black/18 px-4 py-3">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-slate-400">
             <div className="flex items-center gap-1.5">
               <span className="text-slate-500">{t("Prices provided by")}</span>
