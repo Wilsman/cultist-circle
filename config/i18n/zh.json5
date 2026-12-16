@@ -1317,7 +1317,6 @@
   "Auto Select skips the categories turned off in Settings > Categories. Search still shows those items, so you can always add them yourself.": "自动选择会跳过在 设置 > 类别 中关闭的类别。搜索仍会显示这些物品，你随时可以手动添加。",
   "By default it skips ammo, ammo containers, armour, armour plates, armoured equipment, chest rigs, keys, medical items, repair kits and weapons. To skip single items, use Settings > Excluded Items.": "默认会跳过弹药、弹药容器、护甲、护甲板、装甲装备、胸挂、钥匙、医疗物品、维修套件和武器。要跳过单个物品，请使用 设置 > 已排除物品。",
   "Weapons are off by default because their base value is hard to predict. The circle counts a weapon's attached parts, and the exact rules aren't public.": "武器默认关闭，因为其基础价值难以预测。祭坛会计入武器上安装的配件，而具体规则并未公开。",
-  "A weapon's attached parts count toward its value, so a fully built weapon can be worth far more than its receiver alone. That's how tested weapon combos reach 400,000₽ cheaply.": "武器上安装的配件会计入其价值，所以一把完全组装的武器可能比单独的机匣值钱得多。经测试的武器组合正是这样以低成本达到 400,000₽ 的。",
   "The calculator leaves these {count} items out of search and Auto Select. Most are items the circle won't accept as a normal sacrifice.": "计算器会在搜索和自动选择中排除这 {count} 件物品。大多数是祭坛不接受作为普通献祭的物品。",
   "A few still work in a special recipe, such as Labrys research notes. Check the Recipes page before you sell one.": "少数物品仍可用于特殊配方，例如 Labrys research notes。出售前请先查看配方页面。",
   "You can sacrifice these items, but they never come back as a 6-hour reward. You can still get them from 14-hour rituals.": "你可以献祭这些物品，但它们永远不会作为 6 小时奖励出现。你仍可以从 14 小时仪式中获得它们。",

@@ -451,17 +451,12 @@ export default function FAQPage() {
     {
       id: "base-value",
       question: t("How is 'Base Value' calculated?"),
-      keywords: "base price handbook trader flea weapon parts",
+      keywords: "base price handbook trader flea tarkov.dev",
       answer: (
         <>
           <p>
             {t(
               "Base value is the game's internal price for an item. It isn't the flea market price, and it isn't what a trader pays you: traders pay a fixed share of it, so their price is always lower.",
-            )}
-          </p>
-          <p>
-            {t(
-              "A weapon's attached parts count toward its value, so a fully built weapon can be worth far more than its receiver alone. That's how tested weapon combos reach 400,000₽ cheaply.",
             )}
           </p>
           <p>
