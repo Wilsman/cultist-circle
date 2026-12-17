@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { FESTIVE_BULBS, SNOWFLAKES, isChristmasSeason } from "@/lib/christmas";
+
+describe("isChristmasSeason", () => {
+  it("is on from 1 December to 7 January", () => {
+    expect(isChristmasSeason(new Date(2026, 11, 1))).toBe(true);
+    expect(isChristmasSeason(new Date(2026, 11, 25))).toBe(true);
+    expect(isChristmasSeason(new Date(2027, 0, 7, 23, 59))).toBe(true);
+  });
+
+  it("is off outside the season", () => {
+    expect(isChristmasSeason(new Date(2026, 10, 30))).toBe(false);
+    expect(isChristmasSeason(new Date(2027, 0, 8))).toBe(false);
+    expect(isChristmasSeason(new Date(2026, 9, 31))).toBe(false);
+  });
+});
+
+describe("decoration layout", () => {
+  it("keeps every bulb and flake inside the header", () => {
+    for (const bulb of FESTIVE_BULBS) {
+      expect(bulb.x).toBeGreaterThan(0);
+      expect(bulb.x).toBeLessThan(100);
+    }
+    for (const flake of SNOWFLAKES) {
+      expect(flake.x).toBeGreaterThanOrEqual(0);
+      expect(flake.x).toBeLessThan(100);
+      expect(flake.delay).toBeLessThanOrEqual(0);
+    }
+  });
+});

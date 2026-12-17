@@ -424,6 +424,48 @@
     animation: none;
     background-position: 0 0;
   }
+
+  .xmas-snowfall {
+    display: none;
+  }
+}
+
+/* Christmas snow and lights (components/christmas-decor.tsx). Transform and
+   opacity only, so the compositor runs them without repainting. */
+@keyframes xmas-fall {
+  from {
+    transform: translate3d(0, -24px, 0);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--xmas-drift, 0px), 100%, 0);
+  }
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.xmas-flake {
+  animation: xmas-fall linear infinite;
+  will-change: transform;
+}
+
+.xmas-snowfall[data-paused] .xmas-flake {
+  animation-play-state: paused;
+}
+
+.xmas-bulb-glow {
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
 }
 
 /* Hide Support Widgets */
