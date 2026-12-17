@@ -2,7 +2,6 @@
 "use client";
 
 import { VersionTag } from "@/components/version-tag";
-import { HalloweenCursorToggle } from "@/components/halloween-cursor-toggle";
 import { ChristmasDecorToggle } from "@/components/christmas-decor-toggle";
 import { HeaderFestiveDecor, TitleSnow } from "@/components/christmas-decor";
 import { useLanguage } from "@/contexts/language-context";
@@ -62,8 +61,7 @@ export function HeaderSection() {
           </div>
           <LabInvite />
         </div>
-        <div className="flex justify-center gap-4">
-          <HalloweenCursorToggle />
+        <div className="flex justify-center">
           <ChristmasDecorToggle />
         </div>
       </div>

@@ -16,7 +16,6 @@ import { RitualReminderWatcher } from "@/components/ritual-tracker/ritual-remind
 import { ItemLookupCommand } from "@/components/item-lookup-command";
 import { SettingsCommand } from "@/components/settings-command";
 import { getConsentModeBootstrapScript } from "@/lib/cookie-consent";
-import { HalloweenCursor } from "@/components/halloween-cursor";
 import { HOME_SEO, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const ADSENSE_SCRIPT_SRC =
@@ -140,7 +139,6 @@ export default function RootLayout({
                 <ItemLookupCommand />
                 <SettingsCommand />
               </div>
-              <HalloweenCursor />
             </main>
             </StashScanStoreProvider>
           </LanguageProvider>
