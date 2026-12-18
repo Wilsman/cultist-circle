@@ -15,6 +15,7 @@ import {
   nestedValue,
   pickTest,
   singlePartBuilds,
+  testChoices,
   type CatalogItem,
   type PricedItem,
 } from "@/lib/base-value-rule";
@@ -284,6 +285,36 @@ describe("Base Value Lab hidden rule", () => {
     });
     expect(pick).not.toBeNull();
     expect(pick!.theory).toBeUndefined();
+  });
+
+  test("lists a test for each gun, cheapest first, without skipped ones", () => {
+    // Nothing tested yet, and a filler every 1k so every gun gets a plan.
+    const args = {
+      subjects,
+      results: new Map() as typeof results,
+      fillers: Array.from({ length: 100 }, (_, i) => ({
+        ...fillers[0],
+        itemId: `filler-${i}`,
+        baseValue: (i + 1) * 1_000,
+      })),
+      skip: new Set<string>(),
+      copyCost: (s: Subject) => (s.id === "mp5-default" ? 60_000 : 10_000),
+      catalog: new Map(),
+    };
+    const choices = testChoices(args);
+    const ids = choices.map((c) => c.pick.subject.id);
+    // Bare guns already match the API, so they are never suggested.
+    expect(ids).not.toContain("toz-bare");
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBeGreaterThan(1);
+    const costs = choices.map((c) => c.cost);
+    expect(costs).toEqual([...costs].sort((a, b) => a - b));
+    for (const { pick, cost } of choices)
+      expect(cost).toBe(
+        pick.plan.fillerCost + pick.plan.qty * args.copyCost(pick.subject),
+      );
+    const skipped = testChoices({ ...args, skip: new Set([ids[0]]) });
+    expect(skipped.map((c) => c.pick.subject.id)).toEqual(ids.slice(1));
   });
 
   test("a build is a single-part build when one part carries its value", () => {

@@ -31,15 +31,12 @@ export interface Prefs {
   skill: string;
   /** Player level, to keep the flea out of suggestions until it unlocks. */
   level: string;
-  /** Filler items the tester can't get, so suggestions avoid them. */
-  blocked: string[];
 }
 
 export const EMPTY_PREFS: Prefs = {
   played: null,
   skill: "",
   level: "",
-  blocked: [],
 };
 
 export function loadPrefs(): Prefs {
@@ -49,9 +46,6 @@ export function loadPrefs(): Prefs {
       played: AVAILABLE_GAME_MODES.find((mode) => mode === raw.played) ?? null,
       skill: typeof raw.skill === "string" ? raw.skill : "",
       level: typeof raw.level === "string" ? raw.level : "",
-      blocked: Array.isArray(raw.blocked)
-        ? raw.blocked.filter((id: unknown) => typeof id === "string")
-        : [],
     };
   } catch {
     return EMPTY_PREFS;

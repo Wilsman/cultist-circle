@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { Subject } from "@/lib/base-value-lab";
 import type { RepeatRequest } from "@/lib/base-value-review";
 import { gunVersion } from "@/lib/base-value-site";
 import { DISCORD_CHANNEL, DISCORD_URL } from "./lab-data";
@@ -28,6 +29,70 @@ export function HowItWorks({ loggedIn }: { loggedIn: boolean }) {
         You lose the items, as in any ritual. We check every test before it
         counts.
       </p>
+    </section>
+  );
+}
+
+/** One gun the tester could test instead. */
+export interface GunChoice {
+  subject: Subject;
+  qty: number;
+  /** Gun and extra items together, when the gun has a price. */
+  total: number | null;
+  /** Extra items only. */
+  extraCost: number;
+}
+
+const rub = (n: number) => `${Math.round(n).toLocaleString("en-US")} ₽`;
+
+/** Every gun there is a test for, cheapest first, so testers pick one. */
+export function GunList({
+  choices,
+  chosen,
+  onChoose,
+}: {
+  choices: readonly GunChoice[];
+  chosen?: string;
+  onChoose: (subjectId: string) => void;
+}) {
+  if (choices.length < 2) return null;
+  return (
+    <section className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-5">
+      <h2 className="font-medium">Or pick a gun</h2>
+      <p className="text-sm text-gray-400">
+        Cheapest first. Pick one you have or can buy.
+      </p>
+      <ul className="space-y-2">
+        {choices.map(({ subject, qty, total, extraCost }) => {
+          const version = gunVersion(subject);
+          return (
+            <li key={subject.id}>
+              <button
+                type="button"
+                aria-pressed={chosen === subject.id}
+                onClick={() => onChoose(subject.id)}
+                className="w-full rounded-lg border border-gray-700 bg-gray-800/70 px-3 py-2 text-left text-sm hover:border-gray-500 aria-pressed:border-amber-400"
+              >
+                <span className="block text-gray-100">
+                  {qty}× {version?.name ?? subject.name}
+                </span>
+                <span className="block text-xs text-gray-400">
+                  {[
+                    version?.tag,
+                    total !== null
+                      ? `about ${rub(total)} in all`
+                      : extraCost > 0
+                        ? `extra items about ${rub(extraCost)}`
+                        : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

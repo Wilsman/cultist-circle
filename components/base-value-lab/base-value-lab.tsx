@@ -25,7 +25,7 @@ import { k, MODE_LABELS, TONE } from "./labels";
 import { LAB_WIDTH } from "./lab-nav";
 import { LabOverview } from "./overview";
 import { DiscordLogin, SignedInAs } from "./lab-user";
-import { HowItWorks, RepeatList, TestSent } from "./public-test";
+import { GunList, HowItWorks, RepeatList, TestSent } from "./public-test";
 import { LabResearch } from "./research";
 import { TheoryResults, TimerMeaning } from "./theories";
 import { OtherTestForm, type OtherTest } from "./other-test-form";
@@ -69,7 +69,12 @@ import {
   gunVersion,
   type SiteFiller,
 } from "@/lib/base-value-site";
-import { compareTheories, pickTest, type Catalog } from "@/lib/base-value-rule";
+import {
+  compareTheories,
+  pickTest,
+  testChoices,
+  type Catalog,
+} from "@/lib/base-value-rule";
 import { repeatRequests } from "@/lib/base-value-review";
 import {
   baseValueTestSchema,
@@ -141,6 +146,14 @@ export function BaseValueLab({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [skip, setSkip] = useState<Set<string>>(new Set());
+  // The gun picked from the list. Otherwise the most useful one shows.
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  // Items swapped out on the gun on screen. Never saved, so one gun's swaps
+  // can't use up the items for every other gun.
+  const [swapped, setSwapped] = useState<{
+    subjectId: string;
+    items: string[];
+  } | null>(null);
   const [timer, setTimer] = useState<Timer | null>(null);
   const [notes, setNotes] = useState("");
   const [sending, setSending] = useState(false);
@@ -278,38 +291,64 @@ export function BaseValueLab({
       buildFillerOptions(items[priceMode] ?? [], undefined, {
         playerLevel,
         traderLevels,
-        blocked: new Set(prefs.blocked),
       }),
-    [items, priceMode, playerLevel, traderLevels, prefs.blocked],
+    [items, priceMode, playerLevel, traderLevels],
   );
-  const next = useMemo(() => {
-    if (!items[priceMode] || !catalog) return null;
-    return pickTest({
-      subjects: modeSubjects,
-      results,
-      fillers,
-      skip,
-      catalog,
-      copyCost: (s) => {
-        const it = s.itemId ? itemById.get(s.itemId) : undefined;
-        return (
-          (it && cheapestOffer(it, { playerLevel, traderLevels })?.cost) ||
-          50_000
-        );
-      },
+  /** Where to buy the gun itself, and for how much. */
+  const gunOffer = useCallback(
+    (s: Subject) => {
+      const it = s.itemId ? itemById.get(s.itemId) : undefined;
+      return (it && cheapestOffer(it, { playerLevel, traderLevels })) || null;
+    },
+    [itemById, playerLevel, traderLevels],
+  );
+  const pickArgs = useMemo(
+    () =>
+      items[priceMode] && catalog
+        ? {
+            subjects: modeSubjects,
+            results,
+            fillers,
+            skip,
+            catalog,
+            copyCost: (s: Subject) => gunOffer(s)?.cost || 50_000,
+          }
+        : null,
+    [items, priceMode, catalog, modeSubjects, results, fillers, skip, gunOffer],
+  );
+  // One test per gun, cheapest first, for the tester to choose from.
+  const choices = useMemo(
+    () => (pickArgs ? testChoices(pickArgs) : []),
+    [pickArgs],
+  );
+  const best = useMemo(
+    () => (pickArgs ? pickTest(pickArgs) : null),
+    [pickArgs],
+  );
+  const currentId =
+    chosenId && choices.some((c) => c.pick.subject.id === chosenId)
+      ? chosenId
+      : best?.subject.id;
+  const swapsHere = swapped && swapped.subjectId === currentId ? swapped : null;
+  // The same gun with the swapped items left out, or null when none fit.
+  const swappedPick = useMemo(() => {
+    if (!pickArgs || !swapsHere) return null;
+    const subject = pickArgs.subjects.find((s) => s.id === swapsHere.subjectId);
+    if (!subject) return null;
+    const pick = pickTest({
+      ...pickArgs,
+      subjects: [subject],
+      fillers: buildFillerOptions(items[priceMode] ?? [], undefined, {
+        playerLevel,
+        traderLevels,
+        blocked: new Set(swapsHere.items),
+      }),
     });
-  }, [
-    items,
-    catalog,
-    priceMode,
-    modeSubjects,
-    results,
-    fillers,
-    skip,
-    itemById,
-    playerLevel,
-    traderLevels,
-  ]);
+    return pick?.subject.id === subject.id ? pick : null;
+  }, [pickArgs, swapsHere, items, priceMode, playerLevel, traderLevels]);
+  const next = swapsHere
+    ? swappedPick
+    : (choices.find((c) => c.pick.subject.id === currentId)?.pick ?? best);
 
   const repeats = useMemo(
     () => repeatRequests(modeSubjects, modeTests),
@@ -356,20 +395,11 @@ export function BaseValueLab({
     : next
       ? `${next.subject.id}:${next.plan.qty}:${next.plan.fillerTotal}`
       : "";
-  // After a swap, say so when no other items fit and the next gun shows.
-  const swappedFor = useRef<string | null>(null);
-  useEffect(() => {
-    const from = swappedFor.current;
-    if (!from) return;
-    swappedFor.current = null;
-    if (next?.subject.id === from) return;
-    const name = subjectLabel(subjectById.get(from));
-    toast.info(
-      next
-        ? `No other items work for ${name}, so here is the next gun.`
-        : `No other items work for ${name}.`,
-    );
-  }, [next, subjectById]);
+  /** Shows another gun, with all its items back. */
+  const chooseGun = (id: string | null) => {
+    setChosenId(id);
+    setSwapped(null);
+  };
   const [shownPlan, setShownPlan] = useState(planKey);
   if (shownPlan !== planKey) {
     setShownPlan(planKey);
@@ -552,6 +582,7 @@ export function BaseValueLab({
                     onClick={() => {
                       updatePrefs({ played: m === prefs.played ? null : m });
                       setSkip(new Set());
+                      chooseGun(null);
                     }}
                   >
                     {MODE_LABELS[m]}
@@ -655,37 +686,50 @@ export function BaseValueLab({
                 <Loader2 className="h-4 w-4 animate-spin" /> Working out the
                 next test…
               </p>
+            ) : !card && swapsHere ? (
+              <div className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-6 text-center">
+                <p>
+                  No other items work for{" "}
+                  {subjectLabel(subjectById.get(swapsHere.subjectId))}.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button variant="outline" onClick={() => setSwapped(null)}>
+                    Bring back the swapped items ({swapsHere.items.length})
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setSkip((current) =>
+                        new Set(current).add(swapsHere.subjectId),
+                      );
+                      chooseGun(null);
+                    }}
+                  >
+                    <SkipForward className="mr-1 h-4 w-4" /> Can’t do this one,
+                    next gun
+                  </Button>
+                </div>
+              </div>
             ) : !card ? (
               <div className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-6 text-center">
                 <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
                 <p>
-                  {skip.size > 0 || prefs.blocked.length > 0
+                  {skip.size > 0
                     ? "Nothing left that you can test with the items you can get."
                     : "Nothing left to test right now. Thank you!"}
                 </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {skip.size > 0 && (
-                    <Button
-                      variant="outline"
-                      onClick={() => setSkip(new Set())}
-                    >
-                      Show the guns I skipped ({skip.size})
-                    </Button>
-                  )}
-                  {prefs.blocked.length > 0 && (
-                    <Button
-                      variant="outline"
-                      onClick={() => updatePrefs({ blocked: [] })}
-                    >
-                      Bring back swapped items ({prefs.blocked.length})
-                    </Button>
-                  )}
-                </div>
+                {skip.size > 0 && (
+                  <Button variant="outline" onClick={() => setSkip(new Set())}>
+                    Show the guns I skipped ({skip.size})
+                  </Button>
+                )}
               </div>
             ) : (
               <TestCard
                 key={planKey}
                 next={card}
+                // A custom build is put together by hand, so it has no price.
+                gunOffer={card.subject.build ? null : gunOffer(card.subject)}
                 pictureId={pictureId}
                 fillers={fillers}
                 sender={sender}
@@ -702,10 +746,11 @@ export function BaseValueLab({
                   // A repeat only helps with the same items as before.
                   repeat
                     ? undefined
-                    : (itemId) => {
-                        swappedFor.current = card.subject.id;
-                        updatePrefs({ blocked: [...prefs.blocked, itemId] });
-                      }
+                    : (itemId) =>
+                        setSwapped({
+                          subjectId: card.subject.id,
+                          items: [...(swapsHere?.items ?? []), itemId],
+                        })
                 }
                 timer={timer}
                 onTimer={setTimer}
@@ -713,13 +758,11 @@ export function BaseValueLab({
                 onNotes={setNotes}
                 sending={sending}
                 onSend={send}
-                onSkip={() =>
-                  repeat
-                    ? setRepeatId(null)
-                    : setSkip((current) =>
-                        new Set(current).add(card.subject.id),
-                      )
-                }
+                onSkip={() => {
+                  if (repeat) return setRepeatId(null);
+                  setSkip((current) => new Set(current).add(card.subject.id));
+                  chooseGun(null);
+                }}
               />
             )}
             {user && !sent && !loading && items[priceMode] && (
@@ -739,6 +782,29 @@ export function BaseValueLab({
                 <h2 className="font-medium">Each timer means</h2>
                 <TimerMeaning next={next} />
               </section>
+            )}
+            {!sent && (
+              <GunList
+                choices={choices.map(({ pick }) => {
+                  const offer = pick.subject.build
+                    ? null
+                    : gunOffer(pick.subject);
+                  return {
+                    subject: pick.subject,
+                    qty: pick.plan.qty,
+                    total: offer
+                      ? offer.cost * pick.plan.qty + pick.plan.fillerCost
+                      : null,
+                    extraCost: pick.plan.fillerCost,
+                  };
+                })}
+                chosen={repeat ? undefined : currentId}
+                onChoose={(id) => {
+                  setRepeatId(null);
+                  chooseGun(id);
+                  mainPanel.current?.scrollIntoView();
+                }}
+              />
             )}
             <RepeatList
               requests={repeats}
@@ -804,6 +870,7 @@ const inGameName = (subject: Subject) =>
 
 function TestCard({
   next,
+  gunOffer,
   pictureId,
   fillers,
   sender,
@@ -818,6 +885,8 @@ function TestCard({
   onSkip,
 }: {
   next: CardTest;
+  /** Where to buy the gun, when it can be bought as it is. */
+  gunOffer: { cost: number; source: string } | null;
   /** The item whose picture shows what the main one looks like. */
   pictureId?: string;
   fillers: SiteFiller[];
@@ -880,6 +949,12 @@ function TestCard({
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
+              {gunOffer && (
+                <span className="mt-1 block text-xs text-gray-400">
+                  {gunOffer.source} · about {rub(gunOffer.cost)}
+                  {plan.qty > 1 ? " each" : ""}
+                </span>
+              )}
               {version && (
                 <span className="mt-1 block text-sm font-medium">
                   {version.instruction}
@@ -953,10 +1028,17 @@ function TestCard({
           </li>
         ))}
       </ul>
-      {plan.fillerCost > 0 && (
+      {gunOffer ? (
         <p className="text-xs text-gray-500">
-          Extra items cost about {rub(plan.fillerCost)} in total.
+          Everything costs about{" "}
+          {rub(gunOffer.cost * plan.qty + plan.fillerCost)} in total.
         </p>
+      ) : (
+        plan.fillerCost > 0 && (
+          <p className="text-xs text-gray-500">
+            Extra items cost about {rub(plan.fillerCost)} in total.
+          </p>
+        )
       )}
 
       {login ?? (

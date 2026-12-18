@@ -277,6 +277,23 @@ export function pickTest({
   );
 }
 
+/** A test for every gun the tester could pick, cheapest first. */
+export function testChoices(
+  args: Parameters<typeof pickTest>[0],
+): { pick: PickedTest; cost: number }[] {
+  const out: { pick: PickedTest; cost: number }[] = [];
+  for (const subject of args.subjects) {
+    if (args.skip.has(subject.id)) continue;
+    const pick = pickTest({ ...args, subjects: [subject] });
+    if (pick?.subject.id !== subject.id) continue;
+    out.push({
+      pick,
+      cost: pick.plan.fillerCost + pick.plan.qty * args.copyCost(subject),
+    });
+  }
+  return out.sort((a, b) => a.cost - b.cost);
+}
+
 /** An item with slot data and its API base value, from the item cache. */
 export interface PricedItem extends SlottedItem {
   basePrice: number;
