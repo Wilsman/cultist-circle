@@ -327,6 +327,8 @@ interface TarkovJsonTraderOffer {
   priceRUB: number;
   minTraderLevel?: number;
   buyLimit?: number;
+  /** Id of the quest that unlocks this offer, if any. */
+  taskUnlock?: string | null;
 }
 
 interface TarkovJsonItem {
@@ -605,6 +607,7 @@ function mapJsonMinimalItem(
         normalizedName: getJsonTraderName(offer.trader, bundle.traders),
         minTraderLevel: offer.minTraderLevel,
         buyLimit: offer.buyLimit,
+        ...(offer.taskUnlock ? { taskUnlock: true } : {}),
       },
     })),
   };
@@ -996,6 +999,8 @@ export interface MinimalItem {
       normalizedName: string;
       minTraderLevel?: number;
       buyLimit?: number;
+      /** Only sold after a quest. Unknown when loaded from GraphQL. */
+      taskUnlock?: boolean;
     };
   }[];
 }

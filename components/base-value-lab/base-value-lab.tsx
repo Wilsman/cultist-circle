@@ -63,6 +63,7 @@ import {
   type Timer,
 } from "@/lib/base-value-lab";
 import {
+  bestGunOffer,
   buildFillerOptions,
   cheapestOffer,
   FLEA_UNLOCK_LEVEL,
@@ -298,7 +299,7 @@ export function BaseValueLab({
   const gunOffer = useCallback(
     (s: Subject) => {
       const it = s.itemId ? itemById.get(s.itemId) : undefined;
-      return (it && cheapestOffer(it, { playerLevel, traderLevels })) || null;
+      return (it && bestGunOffer(it, { playerLevel, traderLevels })) || null;
     },
     [itemById, playerLevel, traderLevels],
   );

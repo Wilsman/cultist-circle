@@ -7,6 +7,7 @@ import {
   type SubjectResult,
 } from "@/lib/base-value-lab";
 import {
+  bestGunOffer,
   buildFillerOptions,
   cheapestOffer,
   gunVersion,
@@ -78,6 +79,38 @@ describe("Base Value Lab site helpers", () => {
       cheapestOffer(item, { traderLevels: { peacekeeper: 2, prapor: 1 } })
         ?.source,
     ).toBe("Prapor LL1");
+  });
+
+  test("a gun comes from a trader, then the flea, then a quest offer", () => {
+    const trader = (name: string, priceRUB: number, level = 1) => ({
+      priceRUB,
+      vendor: { normalizedName: name, minTraderLevel: level },
+    });
+    const questOffer = {
+      priceRUB: 30_000,
+      vendor: { ...trader("jaeger", 0, 2).vendor, taskUnlock: true },
+    };
+    const gun = shop({
+      id: "gun",
+      lastLowPrice: 20_000,
+      buyFor: [trader("peacekeeper", 80_000, 3), questOffer],
+    });
+    // Dearer than the flea, but sold exactly as the test needs.
+    expect(bestGunOffer(gun)).toEqual({
+      cost: 80_000,
+      source: "Peacekeeper LL3",
+    });
+    // Not at this loyalty level, so the flea it is.
+    const lowLevels = { traderLevels: { peacekeeper: 2, jaeger: 4 } };
+    expect(bestGunOffer(gun, lowLevels)?.source).toBe("Flea");
+    // No flea before level 15, so only the quest offer is left.
+    expect(bestGunOffer(gun, { ...lowLevels, playerLevel: 10 })).toEqual({
+      cost: 30_000,
+      source: "Jaeger LL2 after a quest",
+    });
+    expect(
+      bestGunOffer(gun, { playerLevel: 10, traderLevels: { jaeger: 1 } }),
+    ).toBeNull();
   });
 
   test("blocked items never come back as fillers", () => {

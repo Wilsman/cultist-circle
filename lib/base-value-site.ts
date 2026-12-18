@@ -24,7 +24,12 @@ export interface ShopItem {
   categories: { name: string }[];
   buyFor: {
     priceRUB: number;
-    vendor: { normalizedName: string; minTraderLevel?: number };
+    vendor: {
+      normalizedName: string;
+      minTraderLevel?: number;
+      /** Only sold after a quest. */
+      taskUnlock?: boolean;
+    };
   }[];
 }
 
@@ -100,6 +105,32 @@ export function cheapestOffer(
   )
     best = { cost: fleaPrice, source: "Flea" };
   return best;
+}
+
+/**
+ * Where to buy a gun as traders sell it: from a trader the player can use,
+ * else the flea, else a trader offer that needs a quest first.
+ */
+export function bestGunOffer(
+  item: ShopItem,
+  { playerLevel, traderLevels }: OfferOptions = {},
+): { cost: number; source: string } | null {
+  const fromTraders = (questLocked: boolean) =>
+    cheapestOffer(
+      {
+        ...item,
+        buyFor: item.buyFor.filter(
+          (o) => Boolean(o.vendor.taskUnlock) === questLocked,
+        ),
+      },
+      { flea: false, traderLevels },
+    );
+  const locked = fromTraders(true);
+  return (
+    fromTraders(false) ??
+    cheapestOffer({ ...item, buyFor: [] }, { playerLevel }) ??
+    (locked && { ...locked, source: `${locked.source} after a quest` })
+  );
 }
 
 /** Best value-per-rouble items, plus a couple per value band to fill any gap. */
