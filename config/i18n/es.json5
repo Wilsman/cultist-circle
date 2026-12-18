@@ -662,6 +662,8 @@
   "No fit": "No encaja",
   "No inventory grid was found in this screenshot.": "No se encontró ninguna cuadrícula de inventario en esta captura.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "No se encontraron ranuras de inventario en esta captura. Sube una captura sin recortar y a resolución completa de tu alijo o de un contenedor. Si ya lo es, reinicia el navegador e inténtalo de nuevo.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "¿Sigue sin funcionar? Publica este mensaje de error y la captura que usaste en nuestro Discord para que podamos revisarlo.",
+  "Open Discord": "Abrir Discord",
   "No items": "Sin objetos",
   "No items found. Try another name.": "No se encontraron objetos. Prueba con otro nombre.",
   "No items match \"{query}\".": "Ningún objeto coincide con «{query}».",

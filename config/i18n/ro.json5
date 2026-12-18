@@ -662,6 +662,8 @@
   "No fit": "Nu încape",
   "No inventory grid was found in this screenshot.": "Nu s-a găsit nicio grilă de inventar în această captură.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "Nu s-au găsit sloturi de inventar în această captură. Încarcă o captură nedecupată, la rezoluție completă, a depozitului sau a unui container. Dacă este deja așa, repornește browserul și încearcă din nou.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Tot nu merge? Postează acest mesaj de eroare și captura folosită pe Discordul nostru ca să ne uităm.",
+  "Open Discord": "Deschide Discord",
   "No items": "Niciun obiect",
   "No items found. Try another name.": "Niciun obiect găsit. Încearcă alt nume.",
   "No items match \"{query}\".": "Niciun obiect nu corespunde cu „{query}”.",

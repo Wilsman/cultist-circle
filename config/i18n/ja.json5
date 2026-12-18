@@ -662,6 +662,8 @@
   "No fit": "配置不可",
   "No inventory grid was found in this screenshot.": "このスクリーンショットにインベントリのグリッドが見つかりません。",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "このスクリーンショットにインベントリのスロットが見つかりません。スタッシュやコンテナの切り抜きなし・フル解像度のスクリーンショットをアップロードしてください。すでにそうなら、ブラウザを再起動して再試行してください。",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "それでも解決しない場合は、このエラーメッセージと使用したスクリーンショットを Discord に投稿してください。確認します。",
+  "Open Discord": "Discord を開く",
   "No items": "アイテムなし",
   "No items found. Try another name.": "アイテムが見つかりません。別の名前を試してください。",
   "No items match \"{query}\".": "「{query}」に一致するアイテムはありません。",

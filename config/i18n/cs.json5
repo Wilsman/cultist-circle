@@ -662,6 +662,8 @@
   "No fit": "Nevejde se",
   "No inventory grid was found in this screenshot.": "Na tomto snímku nebyla nalezena mřížka inventáře.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "Na tomto snímku nebyly nalezeny žádné sloty inventáře. Nahrajte neoříznutý snímek skrýše nebo kontejneru v plném rozlišení. Pokud už takový je, restartujte prohlížeč a zkuste to znovu.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Pořád to nefunguje? Pošlete tuto chybovou zprávu a použitý snímek na náš Discord, abychom se na to mohli podívat.",
+  "Open Discord": "Otevřít Discord",
   "No items": "Žádné předměty",
   "No items found. Try another name.": "Žádné předměty nenalezeny. Zkuste jiný název.",
   "No items match \"{query}\".": "Výrazu „{query}“ neodpovídají žádné předměty.",

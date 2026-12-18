@@ -662,6 +662,8 @@
   "No fit": "Sığmıyor",
   "No inventory grid was found in this screenshot.": "Bu ekran görüntüsünde envanter ızgarası bulunamadı.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "Bu ekran görüntüsünde envanter yuvası bulunamadı. Zulanızın veya bir konteynerin kırpılmamış, tam çözünürlüklü ekran görüntüsünü yükleyin. Zaten öyleyse tarayıcınızı yeniden başlatıp tekrar deneyin.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Hâlâ çalışmıyor mu? Bu hata mesajını ve kullandığınız ekran görüntüsünü Discord sunucumuza gönderin, inceleyelim.",
+  "Open Discord": "Discord'u aç",
   "No items": "Eşya yok",
   "No items found. Try another name.": "Eşya bulunamadı. Başka bir ad dene.",
   "No items match \"{query}\".": "\"{query}\" ile eşleşen eşya yok.",

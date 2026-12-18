@@ -104,6 +104,40 @@ const UPLOAD_CONCURRENCY = 2;
 const NO_GRID_ERROR =
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.";
 
+const DISCORD_INVITE_URL = "https://discord.com/invite/3dFmr5qaJK";
+
+/** Scan error, plus a Discord pointer when no grid was found. */
+function ScanError({
+  message,
+  showDiscordHelp,
+  t,
+}: {
+  message: string;
+  showDiscordHelp: boolean;
+  t: (key: string) => string;
+}) {
+  return (
+    <div role="alert" className="space-y-1 text-sm text-red-300">
+      <p>{message}</p>
+      {showDiscordHelp && (
+        <p className="text-slate-300">
+          {t(
+            "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.",
+          )}{" "}
+          <a
+            href={DISCORD_INVITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
+          >
+            {t("Open Discord")}
+          </a>
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface ScanOutcome {
   image: QueuedImage;
   result?: ScanImageResult;
@@ -215,6 +249,7 @@ export function StashScan({
   const [localSession, setLocalSession] = useState<ScanSession | null>(null);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [noGridFailure, setNoGridFailure] = useState(false);
 
   const [localAssignments, setLocalAssignments] = useState<CellAssignments>({});
   // The user's include/exclude choices; everything else follows the defaults.
@@ -549,10 +584,12 @@ export function StashScan({
     if (!queued.length) return;
     setScanning(true);
     setError(null);
+    setNoGridFailure(false);
     try {
       const outcomes = await scanEach(queued, t);
       const scanned = outcomes.filter((o) => o.result);
       const failed = outcomes.filter((o) => o.error);
+      setNoGridFailure(failed.some((o) => o.error === t(NO_GRID_ERROR)));
       if (!scanned.length) {
         setError(failed[0]?.error ?? t("The scan failed. Try again."));
         return;
@@ -1292,9 +1329,11 @@ export function StashScan({
               disabled={scanning}
             />
             {error && (
-              <p role="alert" className="text-sm text-red-300">
-                {error}
-              </p>
+              <ScanError
+                message={error}
+                showDiscordHelp={noGridFailure}
+                t={t}
+              />
             )}
             <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-slate-500">
@@ -1340,9 +1379,11 @@ export function StashScan({
               </p>
             )}
             {error && (
-              <p role="alert" className="text-sm text-red-300">
-                {error}
-              </p>
+              <ScanError
+                message={error}
+                showDiscordHelp={noGridFailure}
+                t={t}
+              />
             )}
             {!scanning && queued.length > 0 && (
               <Button size="sm" variant="outline" onClick={scan}>

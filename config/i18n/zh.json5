@@ -662,6 +662,8 @@
   "No fit": "不匹配",
   "No inventory grid was found in this screenshot.": "此截图中未找到物品栏网格。",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "此截图中未找到物品栏格子。请上传未裁剪的全分辨率仓库或容器截图。如果已经是，请重启浏览器后重试。",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "仍然无法使用？请将此错误信息和你使用的截图发到我们的 Discord，以便我们排查。",
+  "Open Discord": "打开 Discord",
   "No items": "没有物品",
   "No items found. Try another name.": "未找到物品。请尝试其他名称。",
   "No items match \"{query}\".": "没有与“{query}”匹配的物品。",

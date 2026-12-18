@@ -662,6 +662,8 @@
   "No fit": "Не подходит",
   "No inventory grid was found in this screenshot.": "На этом скриншоте не найдена сетка инвентаря.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "На этом скриншоте не найдены слоты инвентаря. Загрузите необрезанный скриншот схрона или контейнера в полном разрешении. Если это уже так, перезапустите браузер и попробуйте снова.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Всё ещё не работает? Опубликуйте это сообщение об ошибке и использованный скриншот в нашем Discord, чтобы мы могли разобраться.",
+  "Open Discord": "Открыть Discord",
   "No items": "Нет предметов",
   "No items found. Try another name.": "Предметы не найдены. Попробуйте другое название.",
   "No items match \"{query}\".": "Нет предметов по запросу «{query}».",

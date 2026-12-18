@@ -662,6 +662,8 @@
   "No fit": "Não cabe",
   "No inventory grid was found in this screenshot.": "Nenhuma grade de inventário foi encontrada nesta captura.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "Nenhum espaço de inventário foi encontrado nesta captura. Envie uma captura sem corte e em resolução total do seu estoque ou de um contêiner. Se já for, reinicie o navegador e tente novamente.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Ainda não funciona? Publique esta mensagem de erro e a captura que você usou no nosso Discord para podermos analisar.",
+  "Open Discord": "Abrir Discord",
   "No items": "Sem itens",
   "No items found. Try another name.": "Nenhum item encontrado. Tenta outro nome.",
   "No items match \"{query}\".": "Nenhum item corresponde a \"{query}\".",

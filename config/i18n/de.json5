@@ -662,6 +662,8 @@
   "No fit": "Passt nicht",
   "No inventory grid was found in this screenshot.": "In diesem Screenshot wurde kein Inventarraster gefunden.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "In diesem Screenshot wurden keine Inventarplätze gefunden. Lade einen ungeschnittenen Screenshot deines Lagers oder Behälters in voller Auflösung hoch. Ist er das bereits, starte den Browser neu und versuche es erneut.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Klappt es immer noch nicht? Poste diese Fehlermeldung und den verwendeten Screenshot auf unserem Discord, damit wir es uns ansehen können.",
+  "Open Discord": "Discord öffnen",
   "No items": "Keine Gegenstände",
   "No items found. Try another name.": "Keine Gegenstände gefunden. Versuche einen anderen Namen.",
   "No items match \"{query}\".": "Keine Gegenstände passen zu „{query}“.",

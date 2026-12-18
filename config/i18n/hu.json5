@@ -662,6 +662,8 @@
   "No fit": "Nem fér el",
   "No inventory grid was found in this screenshot.": "Ezen a képernyőképen nem található leltárrács.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "Ezen a képernyőképen nem található leltárhely. Tölts fel egy vágatlan, teljes felbontású képernyőképet a raktáradról vagy egy tárolóról. Ha már az, indítsd újra a böngészőt, és próbáld újra.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Még mindig nem működik? Tedd közzé ezt a hibaüzenetet és a használt képernyőképet a Discordunkon, hogy megnézhessük.",
+  "Open Discord": "Discord megnyitása",
   "No items": "Nincs tárgy",
   "No items found. Try another name.": "Nem található tárgy. Próbálj más nevet.",
   "No items match \"{query}\".": "Nincs a(z) „{query}” keresésnek megfelelő tárgy.",

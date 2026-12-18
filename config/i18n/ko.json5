@@ -662,6 +662,8 @@
   "No fit": "맞지 않음",
   "No inventory grid was found in this screenshot.": "이 스크린샷에서 인벤토리 격자를 찾지 못했습니다.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "이 스크린샷에서 인벤토리 슬롯을 찾지 못했습니다. 자르지 않은 원본 해상도의 창고 또는 컨테이너 스크린샷을 업로드하세요. 이미 그렇다면 브라우저를 다시 시작한 뒤 다시 시도하세요.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "그래도 안 되나요? 이 오류 메시지와 사용한 스크린샷을 Discord에 올려 주시면 확인해 보겠습니다.",
+  "Open Discord": "Discord 열기",
   "No items": "아이템 없음",
   "No items found. Try another name.": "아이템을 찾을 수 없습니다. 다른 이름을 시도해 보세요.",
   "No items match \"{query}\".": "\"{query}\"와(과) 일치하는 아이템이 없습니다.",

@@ -662,6 +662,8 @@
   "No fit": "Brak dopasowania",
   "No inventory grid was found in this screenshot.": "Na tym zrzucie nie znaleziono siatki ekwipunku.",
   "No inventory slots were found in this screenshot. Upload an uncropped, full-resolution screenshot of your stash or a container. If it already is one, restart your browser and try again.": "Na tym zrzucie nie znaleziono slotów ekwipunku. Prześlij nieprzycięty zrzut schowka lub pojemnika w pełnej rozdzielczości. Jeśli już taki jest, uruchom ponownie przeglądarkę i spróbuj jeszcze raz.",
+  "Still not working? Post this error message and the screenshot you used on our Discord so we can look into it.": "Nadal nie działa? Wrzuć ten komunikat o błędzie i użyty zrzut ekranu na nasz Discord, a przyjrzymy się temu.",
+  "Open Discord": "Otwórz Discord",
   "No items": "Brak przedmiotów",
   "No items found. Try another name.": "Nie znaleziono przedmiotów. Spróbuj innej nazwy.",
   "No items match \"{query}\".": "Brak przedmiotów pasujących do „{query}”.",
