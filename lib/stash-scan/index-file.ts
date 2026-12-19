@@ -21,6 +21,11 @@ export interface IndexMetadata {
   items: number;
   /** Older index files lack this marker and must be rebuilt before reuse. */
   complete: boolean;
+  /**
+   * Catalog items whose grid image Tarkov.dev doesn't serve yet (404). They
+   * are left out without making the index incomplete. Missing means 0.
+   */
+  missing?: number;
 }
 
 interface IndexHeader extends IndexMetadata {

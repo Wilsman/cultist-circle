@@ -19,6 +19,8 @@ const JSON_API_URL = (
 
 /** Grid images are re-downloaded after this long. */
 const IMAGE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+/** An index with items missing upstream is rebuilt after this long, to pick them up. */
+const MISSING_RETRY_MS = 24 * 60 * 60 * 1000;
 const DOWNLOAD_CONCURRENCY = 8;
 const REQUEST_TIMEOUT_MS = 20000;
 
@@ -46,10 +48,38 @@ export type Logger = (message: string) => void;
 
 const yieldToEventLoop = () => new Promise<void>((resolve) => setImmediate(resolve));
 
+class HttpStatusError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 async function fetchWithTimeout(url: string): Promise<Response> {
   const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText} (${url})`);
+  if (!response.ok) {
+    throw new HttpStatusError(response.status, `${response.status} ${response.statusText} (${url})`);
+  }
   return response;
+}
+
+/** The catalog links a grid image that Tarkov.dev doesn't serve (yet). */
+const MISSING_UPSTREAM = Symbol("missing upstream");
+
+/**
+ * Whether a saved index can stand in for a new build of this catalog: same
+ * catalog, nothing failed, and any items missing upstream retried daily.
+ */
+export function canReuseIndex(
+  metadata: IndexMetadata | undefined,
+  hash: string,
+  now = Date.now(),
+): boolean {
+  if (metadata?.catalogHash !== hash || metadata.complete !== true) return false;
+  if (!metadata.missing) return true;
+  return now - Date.parse(metadata.builtAt) < MISSING_RETRY_MS;
 }
 
 export async function fetchCatalog(): Promise<CatalogEntry[]> {
@@ -90,7 +120,7 @@ async function cachedGridImage(
   entry: CatalogEntry,
   imageDir: string,
   log: Logger,
-): Promise<Buffer | null> {
+): Promise<Buffer | typeof MISSING_UPSTREAM | null> {
   const file = path.join(/* turbopackIgnore: true */ imageDir, `${entry.id}.webp`);
   try {
     const info = await stat(file);
@@ -111,6 +141,7 @@ async function cachedGridImage(
     try {
       return await readFile(file);
     } catch {
+      if (error instanceof HttpStatusError && error.status === 404) return MISSING_UPSTREAM;
       log(`could not fetch grid image for ${entry.id}: ${String(error)}`);
       return null;
     }
@@ -143,12 +174,17 @@ export async function buildIndex(
   const index = createIconIndex();
   let items = 0;
   let failed = 0;
+  let missing = 0;
   let next = 0;
   await Promise.all(
     Array.from({ length: DOWNLOAD_CONCURRENCY }, async () => {
       while (next < catalog.length) {
         const entry = catalog[next++];
         const bytes = await cachedGridImage(entry, imageDir, log);
+        if (bytes === MISSING_UPSTREAM) {
+          missing++;
+          continue;
+        }
         if (!bytes) {
           failed++;
           continue;
@@ -167,6 +203,7 @@ export async function buildIndex(
       }
     }),
   );
+  if (missing > 0) log(`${missing} items have no grid image on Tarkov.dev yet; left out`);
   return {
     index,
     metadata: {
@@ -175,6 +212,7 @@ export async function buildIndex(
       builtAt: new Date().toISOString(),
       items,
       complete: failed === 0,
+      missing,
     },
   };
 }

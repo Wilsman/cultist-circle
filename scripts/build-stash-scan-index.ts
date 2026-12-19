@@ -16,6 +16,7 @@ import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promi
 import path from "node:path";
 import {
   buildIndex,
+  canReuseIndex,
   catalogHash,
   decodeRgb,
   fetchCatalog,
@@ -66,7 +67,7 @@ async function buildOrReuseIndex(): Promise<IconIndex | null> {
   }
 
   const previous = await readCachedIndexFile();
-  if (previous?.metadata.complete === true && previous.metadata.catalogHash === catalogHash(catalog)) {
+  if (previous && canReuseIndex(previous.metadata, catalogHash(catalog))) {
     await copyFile(cached, output);
     log(`catalog unchanged; reused the cached index (${previous.index.size} templates)`);
     return previous.index;

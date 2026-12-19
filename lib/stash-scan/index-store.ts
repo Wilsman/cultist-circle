@@ -9,7 +9,7 @@
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { buildIndex, catalogHash, fetchCatalog } from "./index-builder";
+import { buildIndex, canReuseIndex, catalogHash, fetchCatalog } from "./index-builder";
 import { decodeIndex, encodeIndex, indexFileName, type IndexMetadata } from "./index-file";
 import type { IconIndex } from "./matcher";
 
@@ -95,7 +95,7 @@ async function rebuild(): Promise<void> {
   await load();
   const catalog = await fetchCatalog();
   const hash = catalogHash(catalog);
-  if (state.current?.metadata.catalogHash === hash && state.current.metadata.complete === true) return;
+  if (canReuseIndex(state.current?.metadata, hash)) return;
   log(state.current ? "catalog changed; rebuilding the index" : "building the index");
 
   const started = Date.now();
