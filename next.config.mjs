@@ -20,11 +20,21 @@ const nextConfig = {
     "*": ["./.cache/**", "./.next/cache/**"],
   },
   async rewrites() {
+    // Stash Scan off at build time: serve the 503 page in place of the scan
+    // pages. Done here, not in proxy.ts, so /scan runs no function when it's on.
+    const beforeFiles =
+      process.env.NEXT_PUBLIC_STASH_SCAN_ENABLED === "true"
+        ? []
+        : ["/scan", "/scan/demo"].map((source) => ({
+            source,
+            destination: "/scan-unavailable",
+          }));
+
     if (process.env.NODE_ENV !== "development") {
-      return [];
+      return { beforeFiles };
     }
 
-    return [
+    return { beforeFiles, afterFiles: [
       {
         source: "/api/submit-feedback",
         destination: "http://127.0.0.1:8787/api/submit-feedback",
@@ -45,7 +55,7 @@ const nextConfig = {
         source: "/api/recipe-submissions",
         destination: "http://127.0.0.1:8787/api/recipe-submissions",
       },
-    ];
+    ] };
   },
   // Add cache headers for the /404 page to maximize Edge caching
   async headers() {
