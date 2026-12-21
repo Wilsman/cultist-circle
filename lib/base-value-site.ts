@@ -39,9 +39,10 @@ export interface SiteFiller extends FillerOption {
 }
 
 // The API's base value is wrong (or meaningless) for these, which is why
-// they are being measured. Never use one as a known filler.
+// they are being measured. Never use one as a known filler. Ammo packs are out
+// because the rounds inside may count on top of the pack.
 const UNRELIABLE =
-  /^(weapon|armor|armor plate|armored equipment|headwear|key|keys|mechanical key|keycard|chest rig|backpack|preset)$/i;
+  /^(weapon|armor|armor plate|armored equipment|headwear|key|keys|mechanical key|keycard|chest rig|backpack|preset|ammo container)$/i;
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

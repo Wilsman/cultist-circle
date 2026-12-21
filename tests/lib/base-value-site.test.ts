@@ -123,7 +123,7 @@ describe("Base Value Lab site helpers", () => {
     expect(options.map((o) => o.itemId)).toEqual(["y"]);
   });
 
-  test("fillers leave out guns, armour and keys", () => {
+  test("fillers leave out guns, armour, keys and ammo packs", () => {
     const offer = [
       {
         priceRUB: 5_000,
@@ -140,6 +140,11 @@ describe("Base Value Lab site helpers", () => {
       shop({
         id: "key",
         categories: [{ name: "Key" }, { name: "Mechanical Key" }],
+        buyFor: offer,
+      }),
+      shop({
+        id: "rounds",
+        categories: [{ name: "Ammo container" }, { name: "Stackable item" }],
         buyFor: offer,
       }),
       shop({ id: "nobuy" }),
