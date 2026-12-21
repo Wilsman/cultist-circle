@@ -431,41 +431,175 @@
 }
 
 /* Christmas snow and lights (components/christmas-decor.tsx). Transform and
-   opacity only, so the compositor runs them without repainting. */
-@keyframes xmas-fall {
-  from {
-    transform: translate3d(0, -24px, 0);
-  }
-  80% {
-    opacity: 1;
-  }
+   opacity only, so the compositor runs them without repainting. Twinkles start
+   and end lit, so reduced motion leaves the bulbs on. */
+@keyframes xmas-sheet {
   to {
-    opacity: 0;
-    transform: translate3d(var(--xmas-drift, 0px), 100%, 0);
+    transform: translate3d(0, var(--xmas-tile), 0);
   }
 }
 
-@keyframes xmas-twinkle {
-  0%,
-  100% {
-    opacity: 0.85;
+@keyframes xmas-sway {
+  from {
+    transform: translate3d(calc(var(--xmas-sway) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--xmas-sway), 0, 0);
+  }
+}
+
+@keyframes xmas-fall {
+  from {
+    transform: translate3d(0, -28px, 0);
+  }
+  25% {
+    transform: translate3d(var(--xmas-drift), 22%, 0);
   }
   50% {
-    opacity: 0.15;
+    transform: translate3d(0, 48%, 0);
   }
+  75% {
+    transform: translate3d(calc(var(--xmas-drift) * -0.7), 74%, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes xmas-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes xmas-swing {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes xmas-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes xmas-sparkle {
+  0%,
+  38%,
+  46%,
+  54%,
+  100% {
+    opacity: 0.95;
+  }
+  42%,
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes xmas-chase {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+  60%,
+  85% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes xmas-glint {
+  0%,
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  90% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Fades the snow out at the sides and bottom instead of cutting it off. */
+.xmas-snowfall {
+  mask-image:
+    linear-gradient(to bottom, #000 65%, transparent),
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+
+.xmas-sheet {
+  animation: xmas-sheet linear infinite;
+  will-change: transform;
+}
+
+.xmas-sway {
+  animation: xmas-sway ease-in-out infinite alternate;
+  /* Smooths the mouse lean set by lib/festive-pointer.ts. */
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.xmas-puff {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
 }
 
 .xmas-flake {
   animation: xmas-fall linear infinite;
-  will-change: transform;
 }
 
-.xmas-snowfall[data-paused] .xmas-flake {
-  animation-play-state: paused;
+.xmas-spin {
+  animation: xmas-spin linear infinite;
 }
 
-.xmas-bulb-glow {
-  animation: xmas-twinkle 2.4s ease-in-out infinite;
+.xmas-bulb-swing {
+  animation: xmas-swing 2.8s ease-in-out infinite alternate;
+}
+
+.xmas-bulb-lit {
+  animation: xmas-glow 3.2s ease-in-out infinite;
+}
+
+.xmas-bulb-lit[data-twinkle="sparkle"] {
+  animation-name: xmas-sparkle;
+  animation-duration: 5s;
+}
+
+.xmas-bulb-lit[data-twinkle="chase"] {
+  animation-name: xmas-chase;
+  animation-duration: 4s;
+}
+
+.xmas-glint {
+  opacity: 0;
+  background: #fff;
+  clip-path: polygon(
+    50% 0,
+    57% 43%,
+    100% 50%,
+    57% 57%,
+    50% 100%,
+    43% 57%,
+    0 50%,
+    43% 43%
+  );
+  animation: xmas-glint 5s ease-in-out infinite;
+}
+
+.xmas-decor[data-paused] * {
+  animation-play-state: paused !important;
 }
 
 /* Hide Support Widgets */

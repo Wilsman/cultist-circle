@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FESTIVE_BULBS, SNOWFLAKES, isChristmasSeason } from "@/lib/christmas";
+import {
+  FESTIVE_BULBS,
+  SNOWFLAKES,
+  buildSnowSheets,
+  isChristmasSeason,
+} from "@/lib/christmas";
 
 describe("isChristmasSeason", () => {
   it("is on from 1 December to 7 January", () => {
@@ -25,6 +30,20 @@ describe("decoration layout", () => {
       expect(flake.x).toBeGreaterThanOrEqual(0);
       expect(flake.x).toBeLessThan(100);
       expect(flake.delay).toBeLessThanOrEqual(0);
+    }
+  });
+
+  it("builds valid snow tiles sized to match their loop", () => {
+    for (const sheet of buildSnowSheets()) {
+      const svg = decodeURIComponent(
+        sheet.image.slice('url("data:image/svg+xml,'.length, -2),
+      );
+      const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+      expect(doc.querySelector("parsererror")).toBeNull();
+      expect(doc.documentElement.getAttribute("height")).toBe(
+        String(sheet.height),
+      );
+      expect(doc.querySelectorAll("circle").length).toBeGreaterThan(0);
     }
   });
 });

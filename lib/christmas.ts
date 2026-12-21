@@ -19,16 +19,33 @@ export const TITLE_SNOW_PATH =
   "M358.2 15.7C357 13 361 6.8 364 6.4Q369.9 2.3 376.3 6.9Q381.6 4.1 388.7 7.7Q394.7 2.2 401 6.4C404.5 7.2 408 13 406.8 15.7Q398.8 14.7 390.9 15.1C390.9 20.5 387.1 20.5 387.1 15.1Q372.6 14.1 358.2 15.7Z" +
   "M411.2 15.2C410 12.5 414 5.9 417 5.4Q423.3 2.3 429.2 6.2Q436 2.3 441.5 5.6Q447.8 2.5 453.8 6.1Q460.3 0.4 466 5.4C469.5 6.4 473 12.5 471.8 15.2Q464.3 14.2 456.9 14.6C456.9 19 453.1 19 453.1 14.6Q441.5 14.2 429.9 14.6C429.9 17 426.1 17 426.1 14.6Q418.6 13.6 411.2 15.2Z";
 
-const BULB_COLORS = ["#ef4444", "#22c55e", "#fbbf24", "#38bdf8"] as const;
+// Glints that flash on the snow caps, percent of the title image.
+export const TITLE_GLINTS = [
+  { x: 18.6, y: 4, size: 13, delay: 0 },
+  { x: 36, y: 6, size: 9, delay: -3.1 },
+  { x: 52.4, y: 11, size: 11, delay: -1.4 },
+  { x: 69, y: 4, size: 10, delay: -4.2 },
+  { x: 84, y: 3, size: 13, delay: -2.3 },
+] as const;
+
+const BULB_COLORS = [
+  "#ff3b3b",
+  "#2ee66b",
+  "#ffb520",
+  "#38b6ff",
+  "#e15bff",
+] as const;
 
 export type FestiveBulb = {
-  /** Left edge position, percent of the strand width. */
+  /** Centre position, percent of the strand width. */
   x: number;
   /** Top position in px within the strand. */
   y: number;
   /** Tilt so the bulb hangs along the wire. */
   tilt: number;
   color: string;
+  /** Which of the twinkle patterns in globals.css it follows. */
+  twinkle: "glow" | "sparkle" | "chase";
   /** Negative delay so the bulbs twinkle out of step. */
   delay: number;
 };
@@ -38,8 +55,8 @@ export type FestiveBulb = {
 export const LIGHTS_SWAGS = 4;
 export const LIGHTS_WIRE_WIDTH = 1000;
 export const LIGHTS_WIRE_TOP = 1;
-export const LIGHTS_WIRE_SAG = 30;
-const BULBS_PER_SWAG = 4;
+export const LIGHTS_WIRE_SAG = 36;
+const BULBS_PER_SWAG = 5;
 
 const swagWidth = LIGHTS_WIRE_WIDTH / LIGHTS_SWAGS;
 const wireY = (t: number) =>
@@ -54,22 +71,118 @@ export const LIGHTS_WIRE_PATH = Array.from(
     `Q${i * swagWidth + swagWidth / 2} ${LIGHTS_WIRE_SAG} ${(i + 1) * swagWidth} ${LIGHTS_WIRE_TOP}`,
 ).reduce((d, segment) => `${d} ${segment}`, `M0 ${LIGHTS_WIRE_TOP}`);
 
+const TWINKLES = ["glow", "chase", "sparkle"] as const;
+
 export const FESTIVE_BULBS: FestiveBulb[] = Array.from(
   { length: LIGHTS_SWAGS * BULBS_PER_SWAG },
   (_, n) => {
     const swag = Math.floor(n / BULBS_PER_SWAG);
-    const t = ((n % BULBS_PER_SWAG) + 1) / (BULBS_PER_SWAG + 1);
+    const t = ((n % BULBS_PER_SWAG) + 0.5) / BULBS_PER_SWAG;
     return {
       x: ((swag + t) * swagWidth * 100) / LIGHTS_WIRE_WIDTH,
       // The quadratic's control point sits at the sag depth, so the curve
       // itself only reaches half of it; wireY gives the true height.
       y: wireY(t),
-      tilt: (0.5 - t) * 40,
+      tilt: (0.5 - t) * 36,
       color: BULB_COLORS[n % BULB_COLORS.length],
-      delay: -((n * 0.7) % 2.4),
+      twinkle: TWINKLES[n % TWINKLES.length],
+      delay: -((n * 0.7) % 5),
     };
   },
 );
+
+// Fixed pseudo-random layout so every visitor gets the same, render-pure snow.
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+}
+
+/** One arm of a snow crystal, pointing up from the centre, 10 units long. */
+export const CRYSTAL_ARM =
+  "M0 0V-10M0-4.2 2.6-6.8M0-4.2-2.6-6.8M0-7 1.8-8.8M0-7-1.8-8.8";
+export const CRYSTAL_ANGLES = [0, 60, 120, 180, 240, 300] as const;
+
+/**
+ * A sheet of snow: one tile of flakes repeated over the header and slid down
+ * by exactly one tile, so it loops without a seam. However many flakes a
+ * sheet holds, the browser only moves a single layer.
+ */
+export type SnowSheet = {
+  /** CSS background-image value. */
+  image: string;
+  width: number;
+  height: number;
+  /** Seconds to fall one tile. */
+  duration: number;
+  /** Sideways sway either side of centre, px. */
+  sway: number;
+  swayDuration: number;
+};
+
+type SheetSpec = Omit<SnowSheet, "image"> & {
+  seed: number;
+  dots: number;
+  crystals: number;
+  /** Smallest and largest dot radius. */
+  radius: [number, number];
+  opacity: [number, number];
+  /** Out-of-focus flakes fade from the centre; the rest have a solid core. */
+  soft?: boolean;
+};
+
+// Far to near. Tile sizes differ so the repeats never line up.
+const SHEET_SPECS: SheetSpec[] = [
+  { seed: 11, width: 310, height: 230, duration: 17, sway: 8, swayDuration: 7, dots: 46, crystals: 0, radius: [0.8, 1.4], opacity: [0.3, 0.65] },
+  { seed: 29, width: 430, height: 290, duration: 13, sway: 16, swayDuration: 9, dots: 32, crystals: 0, radius: [1.4, 2.3], opacity: [0.45, 0.8] },
+  { seed: 47, width: 570, height: 350, duration: 10, sway: 26, swayDuration: 11, dots: 15, crystals: 5, radius: [2.2, 3.4], opacity: [0.55, 0.9] },
+  { seed: 83, width: 890, height: 470, duration: 7, sway: 40, swayDuration: 8, dots: 7, crystals: 0, radius: [7, 13], opacity: [0.12, 0.24], soft: true },
+];
+
+function sheetSvg(spec: SheetSpec): string {
+  const rand = seeded(spec.seed);
+  const between = ([min, max]: [number, number]) => min + rand() * (max - min);
+  const total = spec.dots + spec.crystals;
+  // Stratify the flakes down the tile so there are no bare bands.
+  const place = (i: number, margin: number) => {
+    const x = margin + rand() * (spec.width - margin * 2);
+    const y = margin + ((i + rand()) / total) * (spec.height - margin * 2);
+    return [x.toFixed(1), y.toFixed(1)];
+  };
+  let body = "";
+  for (let i = 0; i < total; i++) {
+    // Spread the crystals between the dots.
+    const isCrystal =
+      Math.floor(((i + 1) * spec.crystals) / total) >
+      Math.floor((i * spec.crystals) / total);
+    if (isCrystal) {
+      const [x, y] = place(i, 12);
+      const scale = (0.55 + rand() * 0.35).toFixed(2);
+      const turn = (rand() * 60).toFixed(0);
+      body += `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${scale})" opacity="${between(spec.opacity).toFixed(2)}">${CRYSTAL_ANGLES.map((a) => `<path d="${CRYSTAL_ARM}" transform="rotate(${a})"/>`).join("")}</g>`;
+    } else {
+      const radius = between(spec.radius);
+      const [x, y] = place(i, radius + 1);
+      body += `<circle cx="${x}" cy="${y}" r="${radius.toFixed(1)}" fill="url(#f)" opacity="${between(spec.opacity).toFixed(2)}"/>`;
+    }
+  }
+  const core = spec.soft ? 0.2 : 0.55;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${spec.height}" fill="none" stroke-linecap="round"><defs><radialGradient id="f"><stop offset="${core}" stop-color="#f4fbff"/><stop offset="1" stop-color="#dff3ff" stop-opacity="0"/></radialGradient></defs><g stroke="#e6f6ff" stroke-width="1.1">${body.replaceAll("<circle", '<circle stroke="none"')}</g></svg>`;
+}
+
+/** Builds the sheets; call only when the snow is shown. */
+export function buildSnowSheets(): SnowSheet[] {
+  return SHEET_SPECS.map((spec) => ({
+    image: `url("data:image/svg+xml,${encodeURIComponent(sheetSvg(spec))}")`,
+    width: spec.width,
+    height: spec.height,
+    duration: spec.duration,
+    sway: spec.sway,
+    swayDuration: spec.swayDuration,
+  }));
+}
 
 export type Snowflake = {
   /** Left position, percent of the snow area. */
@@ -82,30 +195,22 @@ export type Snowflake = {
   delay: number;
   /** Sideways drift over one fall, px. */
   drift: number;
-  /** A six-armed flake, or a plain soft dot. */
-  crystal: boolean;
+  /** Seconds per full turn. */
+  spin: number;
 };
 
-// Fixed pseudo-random layout so every visitor gets the same, render-pure snow.
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-}
-
+// A few big crystals that tumble on their own in front of the sheets.
 const rand = seeded(1225);
-export const SNOWFLAKES: Snowflake[] = Array.from({ length: 32 }, (_, i) => {
-  const crystal = i % 3 === 0;
-  const duration = 8 + rand() * 7;
+export const SNOWFLAKES: Snowflake[] = Array.from({ length: 9 }, (_, i) => {
+  const duration = 9 + rand() * 6;
   return {
-    x: rand() * 100,
-    size: crystal ? 10 + rand() * 7 : 4 + rand() * 4,
-    opacity: 0.45 + rand() * 0.5,
+    // One per ninth of the width, so they never bunch up.
+    x: ((i + rand()) / 9) * 100,
+    size: 15 + rand() * 11,
+    opacity: 0.55 + rand() * 0.4,
     duration,
     delay: -rand() * duration,
-    drift: (rand() - 0.5) * 60,
-    crystal,
+    drift: 20 + rand() * 40,
+    spin: 9 + rand() * 9,
   };
 });

@@ -2,15 +2,41 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  buildSnowSheets,
+  CRYSTAL_ANGLES,
+  CRYSTAL_ARM,
   FESTIVE_BULBS,
   LIGHTS_WIRE_PATH,
   LIGHTS_WIRE_SAG,
   LIGHTS_WIRE_WIDTH,
   SNOWFLAKES,
+  TITLE_GLINTS,
   TITLE_SNOW_PATH,
   TITLE_SNOW_VIEWBOX,
 } from "@/lib/christmas";
+import { attachFestivePointer, SHEET_PARALLAX } from "@/lib/festive-pointer";
 import { useChristmasDecor } from "@/hooks/use-christmas-decor";
+
+/**
+ * Pauses the decorations inside the returned ref's element while it is
+ * scrolled out of view (see `.xmas-decor` in globals.css).
+ */
+function usePauseOffscreen() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries[entries.length - 1].isIntersecting;
+      el.toggleAttribute("data-paused", !visible);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return ref;
+}
 
 /**
  * Snow resting on the title letters. Place inside a `relative` box that is
@@ -20,121 +46,226 @@ export function TitleSnow() {
   const { enabled } = useChristmasDecor();
   if (!enabled) return null;
 
+  return <TitleSnowCaps />;
+}
+
+function TitleSnowCaps() {
+  const ref = usePauseOffscreen();
+
   return (
-    <svg
+    <div
+      ref={ref}
       aria-hidden
-      viewBox={TITLE_SNOW_VIEWBOX}
-      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_1px_1.5px_rgba(8,47,73,0.7)]"
+      className="xmas-decor pointer-events-none absolute inset-0"
     >
-      <defs>
-        <linearGradient id="title-snow-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.7" stopColor="#f0f9ff" />
-          <stop offset="1" stopColor="#bae6fd" />
-        </linearGradient>
-      </defs>
-      <path
-        d={TITLE_SNOW_PATH}
-        fill="url(#title-snow-fill)"
-        stroke="#e0f2fe"
-        strokeWidth={0.4}
-      />
-    </svg>
+      <svg
+        viewBox={TITLE_SNOW_VIEWBOX}
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_1px_1.5px_rgba(8,47,73,0.7)]"
+      >
+        <defs>
+          <linearGradient id="title-snow-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.7" stopColor="#f0f9ff" />
+            <stop offset="1" stopColor="#bae6fd" />
+          </linearGradient>
+        </defs>
+        <path
+          d={TITLE_SNOW_PATH}
+          fill="url(#title-snow-fill)"
+          stroke="#e0f2fe"
+          strokeWidth={0.4}
+        />
+      </svg>
+      {TITLE_GLINTS.map((glint) => (
+        <span
+          key={glint.x}
+          className="xmas-glint absolute"
+          style={{
+            left: `${glint.x}%`,
+            top: `${glint.y}%`,
+            width: glint.size,
+            height: glint.size,
+            margin: -glint.size / 2,
+            animationDelay: `${glint.delay}s`,
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
 /**
- * A string of twinkling lights across the top of the header, and light
+ * A string of twinkling lights across the top of the header, and layered
  * snowfall behind it. Place as the first child of a `relative isolate` box;
  * both reach 1.5rem above it, up to the nav bar on the home page, and stay
- * inside it otherwise. Only opacity and transform animate, and the
- * snow pauses while the header is scrolled out of view.
+ * inside it otherwise. Only opacity and transform animate, so the compositor
+ * does the work, and everything pauses while scrolled out of view. The mouse
+ * effects are in lib/festive-pointer.ts.
  */
 export function HeaderFestiveDecor() {
   const { enabled } = useChristmasDecor();
   if (!enabled) return null;
 
+  return <FestiveScene />;
+}
+
+function FestiveScene() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (ref.current) return attachFestivePointer(ref.current);
+  }, []);
+
   return (
-    <>
+    <div ref={ref} aria-hidden className="contents">
       <HeaderSnowfall />
       <FestiveLights />
-    </>
+    </div>
   );
 }
 
 function FestiveLights() {
+  const ref = usePauseOffscreen();
+
   return (
     <div
+      ref={ref}
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 -top-6 z-10"
+      className="xmas-decor pointer-events-none absolute inset-x-0 -top-6 z-10"
       style={{ height: LIGHTS_WIRE_SAG + 12 }}
     >
       <svg
         viewBox={`0 0 ${LIGHTS_WIRE_WIDTH} ${LIGHTS_WIRE_SAG}`}
         preserveAspectRatio="none"
+        fill="none"
         className="absolute inset-x-0 top-0 w-full"
         style={{ height: LIGHTS_WIRE_SAG }}
       >
+        {/* Dark cable with a dashed highlight, which reads as twisted wire. */}
         <path
           d={LIGHTS_WIRE_PATH}
-          fill="none"
-          stroke="#1f2937"
-          strokeWidth={1.6}
+          stroke="#0f2e22"
+          strokeWidth={2.6}
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d={LIGHTS_WIRE_PATH}
+          stroke="#3f7a5f"
+          strokeWidth={1}
+          strokeDasharray="4 3"
           vectorEffect="non-scaling-stroke"
         />
       </svg>
       {FESTIVE_BULBS.map((bulb, i) => (
         <span
           key={i}
-          className="absolute -ml-1 block h-3 w-2 origin-[50%_-3px] rounded-[50%_50%_45%_45%]"
+          data-bulb
+          // Every other bulb on phones; the five colours still alternate.
+          className={`absolute block h-6 w-3.5 origin-top ${i % 2 ? "max-sm:hidden" : ""}`}
           style={{
             left: `${bulb.x}%`,
-            top: bulb.y + 2,
-            background: bulb.color,
+            top: bulb.y - 2,
+            marginLeft: -7,
             transform: `rotate(${bulb.tilt}deg)`,
           }}
         >
-          <span className="absolute -top-1 left-px h-[5px] w-1.5 rounded-[1px] bg-slate-700" />
           <span
-            className="xmas-bulb-glow absolute -inset-2.5 rounded-full"
-            style={{
-              background: `radial-gradient(circle, ${bulb.color} 0%, transparent 70%)`,
-              animationDelay: `${bulb.delay}s`,
-            }}
-          />
+            className="xmas-bulb-swing block h-full w-full origin-top"
+            style={{ animationDelay: `${bulb.delay * 1.3}s` }}
+          >
+            <FestiveBulbGlass color={bulb.color} />
+            <span
+              className="xmas-bulb-lit absolute -inset-x-[41px] -bottom-9 -top-9"
+              data-twinkle={bulb.twinkle}
+              style={{
+                // Hot filament, tight halo, then a wide pool of colour.
+                background: `radial-gradient(ellipse 4px 7px at 50% 52%, #fff 0%, rgba(255,255,255,0.55) 45%, transparent 100%), radial-gradient(circle 20px at 50% 52%, ${bulb.color}cc 0%, ${bulb.color}55 45%, transparent 100%), radial-gradient(circle 46px at 50% 52%, ${bulb.color}38 0%, ${bulb.color}14 50%, transparent 100%)`,
+                animationDelay: `${bulb.delay}s`,
+              }}
+            />
+          </span>
         </span>
       ))}
     </div>
   );
 }
 
-function HeaderSnowfall() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true);
+function FestiveBulbGlass({ color }: { color: string }) {
+  return (
+    <svg viewBox="0 0 14 24" className="absolute inset-0 h-full w-full">
+      <path
+        d="M4.2 6.5C2 9 1.6 12 2.6 15.2 3.6 18.6 5.6 21.6 7 23.4 8.4 21.6 10.4 18.6 11.4 15.2 12.4 12 12 9 9.8 6.5Z"
+        fill={color}
+      />
+      {/* Shaded right side and a glass highlight on the left. */}
+      <path
+        d="M9.8 6.5C12 9 12.4 12 11.4 15.2 10.4 18.6 8.4 21.6 7 23.4 9 18 9.6 12 8.4 6.5Z"
+        fill="#000"
+        opacity={0.25}
+      />
+      <path
+        d="M4.6 9.2C3.7 11 3.7 13 4.3 15"
+        fill="none"
+        stroke="#fff"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        opacity={0.75}
+      />
+      <rect x={3.8} y={1} width={6.4} height={6} rx={1.2} fill="#17402f" />
+      <path
+        d="M4 3H10M4 5H10"
+        stroke="#3f7a5f"
+        strokeWidth={0.7}
+        opacity={0.8}
+      />
+    </svg>
+  );
+}
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+function HeaderSnowfall() {
+  const ref = usePauseOffscreen();
+  const [sheets] = useState(buildSnowSheets);
 
   return (
     <div
       ref={ref}
       aria-hidden
-      data-paused={visible ? undefined : ""}
-      className="xmas-snowfall pointer-events-none absolute inset-x-0 -top-6 bottom-0 -z-10 overflow-hidden"
+      className="xmas-decor xmas-snowfall pointer-events-none absolute inset-x-0 -top-6 bottom-0 -z-10 overflow-hidden"
     >
+      {sheets.map((sheet, i) => (
+        <div
+          key={i}
+          className="xmas-sway absolute inset-y-0"
+          style={
+            {
+              // Spare width for the sway and the lean towards the mouse.
+              left: -(sheet.sway + SHEET_PARALLAX[i]),
+              right: -(sheet.sway + SHEET_PARALLAX[i]),
+              animationDuration: `${sheet.swayDuration}s`,
+              "--xmas-sway": `${sheet.sway}px`,
+            } as React.CSSProperties
+          }
+        >
+          <div
+            className="xmas-sheet absolute inset-x-0 bottom-0"
+            style={
+              {
+                top: -sheet.height,
+                backgroundImage: sheet.image,
+                backgroundSize: `${sheet.width}px ${sheet.height}px`,
+                animationDuration: `${sheet.duration}s`,
+                "--xmas-tile": `${sheet.height}px`,
+              } as React.CSSProperties
+            }
+          />
+        </div>
+      ))}
       {SNOWFLAKES.map((flake, i) => (
         // Each flake rides a full-height column, so translateY(100%) carries
         // it from the top of the snow area to the bottom.
         <span
           key={i}
-          className="xmas-flake absolute inset-y-0 block"
+          className={`xmas-flake absolute inset-y-0 block ${i % 2 ? "max-sm:hidden" : ""}`}
           style={
             {
               left: `${flake.x}%`,
@@ -145,35 +276,33 @@ function HeaderSnowfall() {
             } as React.CSSProperties
           }
         >
-          {flake.crystal ? (
+          <span
+            className="xmas-spin block"
+            style={{
+              width: flake.size,
+              height: flake.size,
+              animationDuration: `${flake.spin}s`,
+              animationDirection: i % 2 ? "reverse" : undefined,
+            }}
+          >
             <svg
-              viewBox="-6 -6 12 12"
-              className="block"
-              style={{
-                width: flake.size,
-                height: flake.size,
-                opacity: flake.opacity,
-              }}
+              viewBox="-11 -11 22 22"
+              fill="none"
+              stroke="#e6f6ff"
+              strokeWidth={1.1}
+              strokeLinecap="round"
+              className="block h-full w-full"
+              style={{ opacity: flake.opacity }}
             >
-              <path
-                d="M-5 0H5M-2.5-4.33 2.5 4.33M-2.5 4.33 2.5-4.33"
-                stroke="#e0f2fe"
-                strokeWidth={1.1}
-                strokeLinecap="round"
-              />
+              {CRYSTAL_ANGLES.map((angle) => (
+                <path
+                  key={angle}
+                  d={CRYSTAL_ARM}
+                  transform={`rotate(${angle})`}
+                />
+              ))}
             </svg>
-          ) : (
-            <span
-              className="block rounded-full"
-              style={{
-                width: flake.size,
-                height: flake.size,
-                opacity: flake.opacity,
-                background:
-                  "radial-gradient(circle, #f0f9ff 0%, rgba(240,249,255,0.6) 55%, transparent 75%)",
-              }}
-            />
-          )}
+          </span>
         </span>
       ))}
     </div>
