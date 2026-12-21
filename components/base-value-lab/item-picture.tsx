@@ -10,7 +10,7 @@ export const itemImage = (id: string) =>
 /** A custom build only has the bare gun's picture, so borrow the default's. */
 export function subjectPicture(subject: Subject, subjects: readonly Subject[]) {
   if (!subject.build) return subject.itemId;
-  const name = gunVersion(subject)?.name;
+  const name = gunVersion(subject)?.gun;
   const whole = subjects.find((s) => {
     const version = gunVersion(s);
     return version?.tone === "default" && version.name === name;

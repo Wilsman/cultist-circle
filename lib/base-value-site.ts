@@ -4,6 +4,7 @@
 import {
   DEFAULT_SETTINGS,
   planTest,
+  type Build,
   type FillerOption,
   type LabSettings,
   type Range,
@@ -232,6 +233,8 @@ export type GunVersionTone = "stripped" | "default" | "build" | "preset";
 export interface GunVersion {
   /** Short gun name (no caliber or weapon type), e.g. "HK MP5 (Navy 3 Round Burst)". */
   name: string;
+  /** Builds only: the gun's own short name, without the part in `name`. */
+  gun?: string;
   /** Short tag, e.g. "Stripped". */
   tag: string;
   /** One line telling the tester exactly what state the gun must be in. */
@@ -254,6 +257,13 @@ export function shortGunName(name: string): string {
     .trim();
 }
 
+/** The gun and the most valuable part on it, so a build isn't taken for the gun. */
+function buildName(gun: string, mods: Build["mods"]): string {
+  if (!mods.length) return gun;
+  const top = mods.reduce((a, b) => (b.baseValue > a.baseValue ? b : a));
+  return `${gun} + ${top.name.replace(/\s*\([^)]*\)/g, "")}`;
+}
+
 /**
  * How a gun subject must be prepared. Players mix up "the gun" (the bare
  * receiver) and "the gun Default" (the factory preset), so every gun says
@@ -272,9 +282,11 @@ export function gunVersion(subject: Subject): GunVersion | null {
       parts,
     };
   if (subject.kind !== "weapon") return null;
-  if (subject.build)
+  if (subject.build) {
+    const gun = shortGunName(subject.name.split(" + ")[0]);
     return {
-      name: shortGunName(subject.name.split(" + ")[0]),
+      name: buildName(gun, subject.build.mods),
+      gun,
       tag: "Custom build",
       instruction:
         "Strip the gun completely, then attach only these parts. Nothing else.",
@@ -282,6 +294,7 @@ export function gunVersion(subject: Subject): GunVersion | null {
       partsLabel: "Attach only these:",
       parts: subject.build.mods.map((m) => ({ name: m.name, count: m.count })),
     };
+  }
   if (/ Default$/.test(subject.name))
     return {
       name: shortGunName(subject.name.replace(/ Default$/, "")),

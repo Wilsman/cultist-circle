@@ -852,7 +852,8 @@ export interface FreeSlot {
   allowed: Set<string>;
 }
 
-const slotLabel = (raw: string) =>
+/** "mod_scope_001" -> "scope". */
+export const slotLabel = (raw: string) =>
   raw.replace(/^mod_/, "").replace(/_\d+$/, "").replace(/_/g, " ");
 
 /**
@@ -891,11 +892,11 @@ type Slots = Pick<SlottedItem, "id" | "slots">;
  * the gun. Parts that fit nowhere are left out. Any order works.
  */
 function placeParts<T extends Slots>(gun: Slots, parts: readonly T[]) {
-  const placed: { item: T; host: number }[] = [];
-  const open: { host: number; allowed: Set<string> }[] = [];
+  const placed: { item: T; host: number; slot: string }[] = [];
+  const open: { host: number; slot: string; allowed: Set<string> }[] = [];
   const addSlots = (item: Slots, host: number) => {
     for (const s of item.slots ?? [])
-      open.push({ host, allowed: new Set(s.allowed) });
+      open.push({ host, slot: s.name, allowed: new Set(s.allowed) });
   };
   addSlots(gun, -1);
   let left = [...parts];
@@ -904,7 +905,7 @@ function placeParts<T extends Slots>(gun: Slots, parts: readonly T[]) {
     left = left.filter((item) => {
       const i = open.findIndex((s) => s.allowed.has(item.id));
       if (i < 0) return true;
-      placed.push({ item, host: open[i].host });
+      placed.push({ item, host: open[i].host, slot: open[i].slot });
       open.splice(i, 1);
       addSlots(item, placed.length - 1);
       progress = true;
@@ -933,6 +934,12 @@ export function partChains<T extends SlottedItem>(
   return chains;
 }
 
+/** Where each part goes, or null when one fits nowhere. See placeParts. */
+export function placeAll<T extends Slots>(gun: Slots, parts: readonly T[]) {
+  const placed = placeParts(gun, parts);
+  return placed.length < parts.length ? null : placed;
+}
+
 /**
  * How deep each part sits: 1 on the gun, 2 on a part on the gun, and so on.
  * Null when a part fits nowhere, so the tree can't be trusted.
@@ -941,8 +948,8 @@ export function partDepths<T extends Slots>(
   gun: Slots,
   parts: readonly T[],
 ): { item: T; depth: number }[] | null {
-  const placed = placeParts(gun, parts);
-  if (placed.length < parts.length) return null;
+  const placed = placeAll(gun, parts);
+  if (!placed) return null;
   const depths: number[] = [];
   return placed.map(({ item, host }, i) => {
     depths[i] = host < 0 ? 1 : depths[host] + 1;

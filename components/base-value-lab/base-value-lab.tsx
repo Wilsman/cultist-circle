@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BuildDiagram } from "./build-diagram";
 import { ItemPicture } from "./item-picture";
 import { k, MODE_LABELS, TONE } from "./labels";
 import { LAB_WIDTH } from "./lab-nav";
@@ -82,6 +83,7 @@ import {
   testChoices,
   type Catalog,
 } from "@/lib/base-value-rule";
+import { buildSteps, type BuildSteps } from "@/lib/base-value-build";
 import { repeatRequests } from "@/lib/base-value-review";
 import { wantedRequests } from "@/lib/base-value-wanted";
 import {
@@ -405,6 +407,11 @@ export function BaseValueLab({
       items[priceMode]?.find((item) => item.name === name)?.id ?? subject.itemId
     );
   }, [card, items, priceMode]);
+
+  const steps = useMemo(
+    () => (card && catalog ? buildSteps(card.subject, catalog) : null),
+    [card, catalog],
+  );
 
   // A new suggestion starts with nothing picked.
   const planKey = repeat
@@ -754,6 +761,7 @@ export function BaseValueLab({
                 // A custom build is put together by hand, so it has no price.
                 gunOffer={card.subject.build ? null : gunOffer(card.subject)}
                 pictureId={pictureId}
+                steps={steps}
                 fillers={fillers}
                 sender={sender}
                 login={
@@ -906,6 +914,7 @@ function TestCard({
   next,
   gunOffer,
   pictureId,
+  steps,
   fillers,
   sender,
   login,
@@ -923,6 +932,8 @@ function TestCard({
   gunOffer: { cost: number; source: string } | null;
   /** The item whose picture shows what the main one looks like. */
   pictureId?: string;
+  /** How to put a custom build together, when the item data says. */
+  steps: BuildSteps | null;
   fillers: SiteFiller[];
   /** Who is sending it. */
   sender?: ReactNode;
@@ -953,12 +964,15 @@ function TestCard({
         <li
           className={`rounded-lg p-3 ${version ? `border-2 ${TONE[version.tone]}` : "bg-gray-800/70"}`}
         >
-          <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6">
-            <ItemPicture
-              itemId={pictureId}
-              className="h-24 w-full shrink-0 sm:h-28 sm:w-56 lg:w-44 xl:w-72"
-            />
-            <div className="min-w-0">
+          <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-6">
+            {/* A build's picture would only show the gun without its parts. */}
+            {!subject.build && (
+              <ItemPicture
+                itemId={pictureId}
+                className="h-24 w-full shrink-0 sm:h-28 sm:w-56 lg:w-44 xl:w-72"
+              />
+            )}
+            <div className="min-w-0 flex-1">
               {version && (
                 <span
                   className={`mb-2 inline-block rounded-md border px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${TONE[version.tone]}`}
@@ -991,7 +1005,9 @@ function TestCard({
               )}
               {version && (
                 <span className="mt-1 block text-sm font-medium">
-                  {version.instruction}
+                  {steps?.factory
+                    ? `The default gun plus ${steps.addCount === 1 ? "1 part" : `these ${steps.addCount} parts`}. Don’t add or remove anything else.`
+                    : version.instruction}
                 </span>
               )}
               {version && (
@@ -1006,7 +1022,15 @@ function TestCard({
               )}
             </div>
           </div>
-          {version?.partsLabel && (
+          {steps && (
+            <BuildDiagram
+              gun={version?.gun ?? subject.name}
+              pictureId={pictureId}
+              steps={steps}
+              onCopy={copyName}
+            />
+          )}
+          {!steps && version?.partsLabel && (
             <div className="mt-2 rounded-md bg-gray-950/50 p-2">
               <p className="text-xs font-semibold uppercase tracking-wide">
                 {version.partsLabel}
