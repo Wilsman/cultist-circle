@@ -3,7 +3,9 @@ import {
   FESTIVE_BULBS,
   SNOWFLAKES,
   buildSnowSheets,
+  DRIFT_HEIGHT,
   isChristmasSeason,
+  panelSnow,
 } from "@/lib/christmas";
 
 describe("isChristmasSeason", () => {
@@ -30,6 +32,17 @@ describe("decoration layout", () => {
       expect(flake.x).toBeGreaterThanOrEqual(0);
       expect(flake.x).toBeLessThan(100);
       expect(flake.delay).toBeLessThanOrEqual(0);
+    }
+  });
+
+  it("keeps panel snow within the panel width and its own height", () => {
+    for (const width of [320, 400, 828]) {
+      const { snow, icicles } = panelSnow(width, 3);
+      const numbers = (snow + icicles).match(/-?[\d.]+/g)!.map(Number);
+      numbers.forEach((n, i) => {
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(i % 2 ? DRIFT_HEIGHT : width);
+      });
     }
   });
 

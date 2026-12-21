@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import SettingsPane from "@/components/settings-pane";
 import { ModeThreshold } from "@/components/mode-threshold";
+import { PanelSnow } from "@/components/christmas-decor";
 import { AutoSelectButton } from "@/components/auto-select-button";
 import { StashStrip } from "@/components/stash/stash-strip";
 import { ShareButton } from "@/components/share-button";
@@ -2043,6 +2044,7 @@ function AppContent({ contributors = [] }: AppProps) {
             {/* Main Calculator Card. Below lg it joins the summary card under
                 it so mobile still reads as one panel. */}
             <Card className="relative z-[1] min-w-0 overflow-x-clip rounded-b-none border-b-0 border-slate-700/40 bg-slate-800/60 backdrop-blur-md lg:col-start-1 lg:row-start-2 lg:rounded-b-lg lg:border-b lg:shadow-xl">
+              <PanelSnow seed={3} />
               <CardContent className="space-y-4 p-4 pb-0 sm:p-6 sm:pb-0 lg:p-5">
                 {/* Controls Section - Clean & Focused */}
                 <div className="space-y-3">
@@ -2530,27 +2532,33 @@ function AppContent({ contributors = [] }: AppProps) {
                 ref={sidebarRef}
                 className="space-y-3 lg:sticky lg:top-[4.5rem] lg:space-y-4"
               >
-                <Card className="overflow-hidden rounded-t-none border-t-0 border-slate-700/40 bg-slate-800/60 shadow-xl backdrop-blur-md lg:rounded-t-lg lg:border-t">
-                  <CardContent className="p-4 pt-5 sm:p-6 sm:pt-5 lg:p-5">
-                    <SummarySection
-                      loading={loading}
-                      total={total}
-                      totalFleaCost={totalFleaCost || 0}
-                      verifiedCombo={
-                        loadedCombo
-                          ? {
-                              label: comboLabel(loadedCombo),
-                              resultText: loadedCombo.resultText,
-                              calculatedTotal,
-                            }
-                          : null
-                      }
-                      threshold={threshold}
-                      isThresholdMet={isThresholdMet}
-                    />
-                  </CardContent>
-                </Card>
-                <Card className="border-slate-700/40 bg-slate-800/60 shadow-xl backdrop-blur-md">
+                {/* The card clips its content, so its snow sits beside it. Below
+                    lg it joins the card above and has no top edge. */}
+                <div className="relative">
+                  <Card className="overflow-hidden rounded-t-none border-t-0 border-slate-700/40 bg-slate-800/60 shadow-xl backdrop-blur-md lg:rounded-t-lg lg:border-t">
+                    <CardContent className="p-4 pt-5 sm:p-6 sm:pt-5 lg:p-5">
+                      <SummarySection
+                        loading={loading}
+                        total={total}
+                        totalFleaCost={totalFleaCost || 0}
+                        verifiedCombo={
+                          loadedCombo
+                            ? {
+                                label: comboLabel(loadedCombo),
+                                resultText: loadedCombo.resultText,
+                                calculatedTotal,
+                              }
+                            : null
+                        }
+                        threshold={threshold}
+                        isThresholdMet={isThresholdMet}
+                      />
+                    </CardContent>
+                  </Card>
+                  <PanelSnow seed={19} className="max-lg:hidden" />
+                </div>
+                <Card className="relative border-slate-700/40 bg-slate-800/60 shadow-xl backdrop-blur-md">
+                  <PanelSnow seed={42} />
                   <CardContent className="p-3 sm:p-4">
                     <HotSacrificesSection
                       threshold={threshold}

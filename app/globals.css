@@ -598,6 +598,52 @@
   animation: xmas-glint 5s ease-in-out infinite;
 }
 
+/* Presents on the Auto Select button: they trade places and tumble a full
+   turn each, one hopping over the other. */
+@keyframes xmas-present-a {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(9px, -10px, 0) rotate(100deg);
+  }
+  50% {
+    transform: translate3d(20px, 0, 0) rotate(180deg);
+  }
+  75% {
+    transform: translate3d(10px, 3px, 0) rotate(260deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(360deg);
+  }
+}
+
+@keyframes xmas-present-b {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(-9px, 3px, 0) rotate(-100deg);
+  }
+  50% {
+    transform: translate3d(-20px, 0, 0) rotate(-180deg);
+  }
+  75% {
+    transform: translate3d(-10px, -10px, 0) rotate(-260deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-360deg);
+  }
+}
+
+.xmas-presents[data-rolling] .xmas-present-a {
+  animation: xmas-present-a 0.9s ease-in-out infinite;
+}
+
+.xmas-presents[data-rolling] .xmas-present-b {
+  animation: xmas-present-b 0.9s ease-in-out infinite;
+}
+
 .xmas-decor[data-paused] * {
   animation-play-state: paused !important;
 }

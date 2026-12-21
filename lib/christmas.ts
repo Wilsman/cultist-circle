@@ -184,6 +184,62 @@ export function buildSnowSheets(): SnowSheet[] {
   }));
 }
 
+/** Room for the drift above the panel edge, and the total drawing height. */
+export const DRIFT_EDGE = 12;
+export const DRIFT_HEIGHT = 30;
+
+/**
+ * Snow lying along the top edge of a panel `width` px wide: a drift with an
+ * uneven top, drooping over the edge, and a few icicles. Drawn to the real
+ * width, so it never stretches or repeats.
+ */
+export function panelSnow(width: number, seed: number) {
+  const rand = seeded(seed);
+  const between = (min: number, max: number) => min + rand() * (max - min);
+  const f = (n: number) => n.toFixed(1);
+
+  const contour = (minStep: number, maxStep: number, y: () => number) => {
+    const points: [number, number][] = [];
+    for (let x = between(minStep, maxStep) / 2; x < width - minStep / 2; ) {
+      // Thin out towards the rounded corners.
+      const taper = Math.min(1, x / 40, (width - x) / 40);
+      points.push([x, DRIFT_EDGE + (y() - DRIFT_EDGE) * (0.4 + taper * 0.6)]);
+      x += between(minStep, maxStep);
+    }
+    return points;
+  };
+  // Curves through the midpoints, using the points as control points.
+  const smooth = (points: [number, number][], end: [number, number]) =>
+    points
+      .map(([x, y], i) => {
+        const next = points[i + 1];
+        const [ex, ey] = next ? [(x + next[0]) / 2, (y + next[1]) / 2] : end;
+        return `Q${f(x)} ${f(y)} ${f(ex)} ${f(ey)}`;
+      })
+      .join("");
+
+  const start: [number, number] = [1, DRIFT_EDGE + 5];
+  const end: [number, number] = [width - 1, DRIFT_EDGE + 5];
+  const crest = contour(26, 64, () => between(-1, 8));
+  let deep = false;
+  const droop = contour(13, 30, () => {
+    deep = !deep;
+    return DRIFT_EDGE + (deep ? between(7, 14) : between(1, 5));
+  });
+
+  const snow = `M${f(start[0])} ${start[1]}${smooth(crest, end)}${smooth([...droop].reverse(), start)}Z`;
+  const icicles = droop
+    .filter(([x, y]) => y > DRIFT_EDGE + 8 && x > 24 && x < width - 24)
+    .filter(() => rand() < 0.35)
+    .map(([x]) => {
+      const half = between(1.4, 2.2);
+      const top = DRIFT_EDGE + 4;
+      return `M${f(x - half)} ${top}L${f(x)} ${f(between(DRIFT_EDGE + 11, DRIFT_HEIGHT - 1))}L${f(x + half)} ${top}Z`;
+    })
+    .join("");
+  return { snow, icicles };
+}
+
 export type Snowflake = {
   /** Left position, percent of the snow area. */
   x: number;

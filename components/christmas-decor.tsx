@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   buildSnowSheets,
   CRYSTAL_ANGLES,
   CRYSTAL_ARM,
+  DRIFT_EDGE,
+  DRIFT_HEIGHT,
   FESTIVE_BULBS,
   LIGHTS_WIRE_PATH,
   LIGHTS_WIRE_SAG,
   LIGHTS_WIRE_WIDTH,
+  panelSnow,
   SNOWFLAKES,
   TITLE_GLINTS,
   TITLE_SNOW_PATH,
@@ -16,6 +19,7 @@ import {
 } from "@/lib/christmas";
 import { attachFestivePointer, SHEET_PARALLAX } from "@/lib/festive-pointer";
 import { useChristmasDecor } from "@/hooks/use-christmas-decor";
+import { cn } from "@/lib/utils";
 
 /**
  * Pauses the decorations inside the returned ref's element while it is
@@ -90,6 +94,97 @@ function TitleSnowCaps() {
           }}
         />
       ))}
+    </div>
+  );
+}
+
+/**
+ * Snow lying along the top edge of a panel. Place inside a `relative` box the
+ * width of the panel that doesn't clip vertically. `seed` picks the shape.
+ */
+export function PanelSnow({
+  seed,
+  className,
+}: {
+  seed: number;
+  className?: string;
+}) {
+  const { enabled } = useChristmasDecor();
+  if (!enabled) return null;
+
+  return <PanelSnowDrift seed={seed} className={className} />;
+}
+
+function PanelSnowDrift({
+  seed,
+  className,
+}: {
+  seed: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const id = useId();
+
+  // Static once drawn; only a change of panel width redraws it.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setWidth(el.offsetWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const { snow, icicles } = panelSnow(width, seed);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-x-0 z-10",
+        className,
+      )}
+      style={{ top: -DRIFT_EDGE, height: DRIFT_HEIGHT }}
+    >
+      {width > 80 && (
+        <svg
+          width={width}
+          height={DRIFT_HEIGHT}
+          className="block drop-shadow-[0_2px_2px_rgba(2,12,27,0.55)]"
+        >
+          <defs>
+            <linearGradient
+              id={`${id}-snow`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="2"
+              x2="0"
+              y2={DRIFT_EDGE + 13}
+            >
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="0.5" stopColor="#eaf6ff" />
+              <stop offset="1" stopColor="#a9cfe8" />
+            </linearGradient>
+            <linearGradient
+              id={`${id}-ice`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1={DRIFT_EDGE + 4}
+              x2="0"
+              y2={DRIFT_HEIGHT}
+            >
+              <stop offset="0" stopColor="#d6eefc" />
+              <stop offset="1" stopColor="#7dc4ea" stopOpacity="0.55" />
+            </linearGradient>
+          </defs>
+          <path d={icicles} fill={`url(#${id}-ice)`} />
+          <path d={snow} fill={`url(#${id}-snow)`} />
+        </svg>
+      )}
     </div>
   );
 }

@@ -1,7 +1,9 @@
 // AutoSelectButton.tsx
-import React, { memo } from "react";
+import React, { memo, useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dices, Package, RefreshCw, Store } from "lucide-react";
+import { RollingPresents } from "@/components/christmas-presents";
+import { useChristmasDecor } from "@/hooks/use-christmas-decor";
 import { useLanguage } from "@/contexts/language-context";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +27,19 @@ function AutoSelectButtonImpl({
   stashAvailable = false,
 }: AutoSelectButtonProps) {
   const { t } = useLanguage();
+  const { enabled: festive } = useChristmasDecor();
+  // Picking is often near-instant, so a click always rolls at least one lap.
+  const [rolling, setRolling] = useState(false);
+  const stopRolling = useCallback(() => setRolling(false), []);
+
+  // Keyed so the presents keep rolling when the label around them changes.
+  const presents = festive ? (
+    <RollingPresents
+      key="presents"
+      rolling={isCalculating || rolling}
+      onCycle={stopRolling}
+    />
+  ) : null;
 
   const heroButton = isCalculating ? (
     <Button
@@ -32,7 +47,7 @@ function AutoSelectButtonImpl({
       disabled
       className="w-full h-11 rounded-xl bg-slate-800/60 border border-slate-700/40 text-slate-300 cursor-wait text-base"
     >
-      <RefreshCw className="mr-2 h-5 w-5 animate-spin" />
+      {presents ?? <RefreshCw className="mr-2 h-5 w-5 animate-spin" />}
       <span className="font-semibold">{t("Calculating...")}</span>
     </Button>
   ) : (
@@ -44,19 +59,24 @@ function AutoSelectButtonImpl({
         // portal-based UI (Radix Tooltip/Popover) closes before rerender.
         const ae = (typeof document !== 'undefined' ? document.activeElement : null) as HTMLElement | null;
         if (ae && typeof ae.blur === 'function') ae.blur();
+        setRolling(festive);
         handleAutoPick();
       }}
       disabled={isCalculating}
       className="relative w-full h-11 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 hover:border-emerald-400/60 text-emerald-400 hover:text-emerald-300 transition-all duration-200 font-semibold text-[15px]"
     >
+      {presents ??
+        (hasAutoSelected ? (
+          <RefreshCw className="mr-2 h-5 w-5" />
+        ) : (
+          <Dices className="mr-2 h-5 w-5" />
+        ))}
       {hasAutoSelected ? (
         <>
-          <RefreshCw className="mr-2 h-5 w-5" />
           {source === "stash" ? t("Re-roll from Stash") : t("Re-roll Selection")}
         </>
       ) : (
         <>
-          <Dices className="mr-2 h-5 w-5" />
           {source === "stash"
             ? t("Auto Select from Stash")
             : t("Auto Select Items")}
