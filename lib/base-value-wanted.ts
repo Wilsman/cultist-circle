@@ -13,16 +13,17 @@ interface WantedSetup {
   fillers: Filler[];
 }
 
-const RUN_POSTER: Filler = {
-  itemId: "675a1e502eac6c76e104ea1e",
-  name: "RUN poster",
-  baseValue: 80_000,
+// Cheap on the flea in both PvE and PvP.
+const RAM_STICK: Filler = {
+  itemId: "57347baf24597738002c6178",
+  name: "RAM stick",
+  baseValue: 39_000,
   qty: 1,
 };
-const UMP_STOCK: Filler = {
-  itemId: "5fc3e4ee7283c4046c5814af",
-  name: "HK UMP polymer stock",
-  baseValue: 6_500,
+const NT4_SUPPRESSOR: Filler = {
+  itemId: "57da93632459771cb65bf83f",
+  name: "KAC QDSS NT4 5.56x45 sound suppressor (Black)",
+  baseValue: 47_712,
   qty: 1,
 };
 const UZI_GRIP: Filler = {
@@ -42,12 +43,12 @@ const WANTED: readonly WantedSetup[] = [
   {
     id: "wanted-toz-pk120-a",
     subjectId: TOZ_PK120,
-    fillers: [RUN_POSTER, UMP_STOCK],
+    fillers: [RAM_STICK, NT4_SUPPRESSOR],
   },
   {
     id: "wanted-toz-pk120-b",
     subjectId: TOZ_PK120,
-    fillers: [RUN_POSTER, UMP_STOCK, UZI_GRIP],
+    fillers: [RAM_STICK, NT4_SUPPRESSOR, UZI_GRIP],
   },
 ];
 
