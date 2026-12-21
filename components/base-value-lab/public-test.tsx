@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { Subject } from "@/lib/base-value-lab";
 import type { RepeatRequest } from "@/lib/base-value-review";
 import { gunVersion } from "@/lib/base-value-site";
+import { WANTED_RESULTS, type WantedRequest } from "@/lib/base-value-wanted";
 import { DISCORD_CHANNEL, DISCORD_URL } from "./lab-data";
 
 const STEPS = [
@@ -97,25 +98,61 @@ export function GunList({
   );
 }
 
+interface SetupListProps<T> {
+  requests: readonly T[];
+  chosen: string | null;
+  onChoose: (testId: string) => void;
+}
+
+/** The setups we want most. Never says what timer to expect. */
+export function WantedList(props: SetupListProps<WantedRequest>) {
+  return (
+    <SetupList
+      {...props}
+      className="border-amber-400/40"
+      title="Most needed right now"
+      intro={`These decide whether our rule for guns is right. We need ${WANTED_RESULTS} people for each.`}
+      detail={({ results }) => `${results} of ${WANTED_RESULTS} results`}
+    />
+  );
+}
+
 /** Setups that need someone else's result. Never says what timer to expect. */
-export function RepeatList({
+export function RepeatList(props: SetupListProps<RepeatRequest>) {
+  return (
+    <SetupList
+      {...props}
+      className="border-gray-700"
+      title="Please repeat one of these"
+      intro="We need another result for these. Don’t worry if yours is different."
+    />
+  );
+}
+
+function SetupList<T extends Pick<RepeatRequest, "subject" | "test">>({
   requests,
   chosen,
   onChoose,
-}: {
-  requests: readonly RepeatRequest[];
-  chosen: string | null;
-  onChoose: (testId: string) => void;
+  className,
+  title,
+  intro,
+  detail,
+}: SetupListProps<T> & {
+  className: string;
+  title: string;
+  intro: string;
+  detail?: (request: T) => string;
 }) {
   if (requests.length === 0) return null;
   return (
-    <section className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-5">
-      <h2 className="font-medium">Please repeat one of these</h2>
-      <p className="text-sm text-gray-400">
-        We need another result for these. Don’t worry if yours is different.
-      </p>
+    <section
+      className={`space-y-3 rounded-xl border bg-gray-900/70 p-5 ${className}`}
+    >
+      <h2 className="font-medium">{title}</h2>
+      <p className="text-sm text-gray-400">{intro}</p>
       <ul className="space-y-2">
-        {requests.map(({ subject, test }) => {
+        {requests.map((request) => {
+          const { subject, test } = request;
           const version = gunVersion(subject);
           const extra = test.fillers.reduce((n, f) => n + f.qty, 0);
           return (
@@ -134,6 +171,7 @@ export function RepeatList({
                     version?.tag,
                     extra > 0 &&
                       `${extra} other ${extra === 1 ? "item" : "items"}`,
+                    detail?.(request),
                   ]
                     .filter(Boolean)
                     .join(" · ")}

@@ -25,7 +25,13 @@ import { k, MODE_LABELS, TONE } from "./labels";
 import { LAB_WIDTH } from "./lab-nav";
 import { LabOverview } from "./overview";
 import { DiscordLogin, SignedInAs } from "./lab-user";
-import { GunList, HowItWorks, RepeatList, TestSent } from "./public-test";
+import {
+  GunList,
+  HowItWorks,
+  RepeatList,
+  TestSent,
+  WantedList,
+} from "./public-test";
 import { LabResearch } from "./research";
 import { TheoryResults, TimerMeaning } from "./theories";
 import { OtherTestForm, type OtherTest } from "./other-test-form";
@@ -77,6 +83,7 @@ import {
   type Catalog,
 } from "@/lib/base-value-rule";
 import { repeatRequests } from "@/lib/base-value-review";
+import { wantedRequests } from "@/lib/base-value-wanted";
 import {
   baseValueTestSchema,
   testReference,
@@ -160,7 +167,7 @@ export function BaseValueLab({
   const [sending, setSending] = useState(false);
   // The reference of a public test that was just saved.
   const [sent, setSent] = useState<string | null>(null);
-  // The earlier test someone chose to repeat.
+  // The wanted setup or earlier test someone chose to run.
   const [repeatId, setRepeatId] = useState<string | null>(null);
   // On phones the list and the send button sit far below what they change.
   const mainPanel = useRef<HTMLDivElement>(null);
@@ -355,9 +362,18 @@ export function BaseValueLab({
     () => repeatRequests(modeSubjects, modeTests),
     [modeSubjects, modeTests],
   );
-  // A repeat uses the first tester's exact items, at today's values and prices.
+  const wanted = useMemo(
+    () => wantedRequests(modeSubjects, modeTests),
+    [modeSubjects, modeTests],
+  );
+  // The most needed setup shows first, until the tester picks or skips.
+  const setupId =
+    repeatId ??
+    (chosenId ? null : wanted.find((w) => !skip.has(w.test.id))?.test.id) ??
+    null;
+  // These use the exact items asked for, at today's values and prices.
   const repeat = useMemo((): CardTest | null => {
-    const request = repeats.find((r) => r.test.id === repeatId);
+    const request = [...wanted, ...repeats].find((r) => r.test.id === setupId);
     if (!request) return null;
     const plan = request.test.fillers.map((f) => {
       const item = f.itemId ? itemById.get(f.itemId) : undefined;
@@ -378,7 +394,7 @@ export function BaseValueLab({
         fillerCost: plan.reduce((sum, f) => sum + f.cost * f.qty, 0),
       },
     };
-  }, [repeats, repeatId, itemById, playerLevel, traderLevels]);
+  }, [wanted, repeats, setupId, itemById, playerLevel, traderLevels]);
   const card: CardTest | null = repeat ?? next;
   // A custom build has no picture of its own, so show the default gun.
   const pictureId = useMemo(() => {
@@ -392,7 +408,7 @@ export function BaseValueLab({
 
   // A new suggestion starts with nothing picked.
   const planKey = repeat
-    ? `repeat:${repeatId}`
+    ? `repeat:${setupId}`
     : next
       ? `${next.subject.id}:${next.plan.qty}:${next.plan.fillerTotal}`
       : "";
@@ -420,8 +436,11 @@ export function BaseValueLab({
     timer: Timer;
     prediction?: BaseValueTestSubmission["prediction"];
     notes: string;
+    /** The wanted or repeated setup this is a result for. */
+    setup?: string | null;
   }): Promise<boolean> {
     if (sending) return false;
+    const { setup } = test;
     const skill = prefs.skill.trim() === "" ? undefined : Number(prefs.skill);
     const parsed = baseValueTestSchema.safeParse({
       testId: crypto.randomUUID(),
@@ -471,6 +490,8 @@ export function BaseValueLab({
         throw new Error(body?.error ?? "Could not save your result.");
       const saved = body.data as SharedTest & { status?: string };
       setRepeatId(null);
+      // Offer the next one, not the setup they just ran.
+      if (setup) setSkip((current) => new Set(current).add(setup));
       if (saved.status === "pending") {
         // Waiting for review, so it must not change the results shown here.
         setSent(testReference(saved.id));
@@ -503,6 +524,7 @@ export function BaseValueLab({
       fillers: card.plan.fillers,
       timer,
       notes,
+      setup: repeat ? setupId : null,
     });
   }
 
@@ -736,7 +758,7 @@ export function BaseValueLab({
                 sender={sender}
                 login={
                   user ? null : checked ? (
-                    <DiscordLogin repeatId={repeatId} />
+                    <DiscordLogin repeatId={setupId} />
                   ) : (
                     <p role="status" className="text-sm text-gray-400">
                       Checking your login…
@@ -760,7 +782,10 @@ export function BaseValueLab({
                 sending={sending}
                 onSend={send}
                 onSkip={() => {
-                  if (repeat) return setRepeatId(null);
+                  if (repeat && setupId) {
+                    setSkip((current) => new Set(current).add(setupId));
+                    return setRepeatId(null);
+                  }
                   setSkip((current) => new Set(current).add(card.subject.id));
                   chooseGun(null);
                 }}
@@ -784,6 +809,14 @@ export function BaseValueLab({
                 <TimerMeaning next={next} />
               </section>
             )}
+            <WantedList
+              requests={wanted}
+              chosen={setupId}
+              onChoose={(id) => {
+                setSent(null);
+                setRepeatId(id);
+              }}
+            />
             {!sent && (
               <GunList
                 choices={choices.map(({ pick }) => {
@@ -809,7 +842,7 @@ export function BaseValueLab({
             )}
             <RepeatList
               requests={repeats}
-              chosen={repeatId}
+              chosen={setupId}
               onChoose={(id) => {
                 setSent(null);
                 setRepeatId(id);
@@ -959,6 +992,11 @@ function TestCard({
               {version && (
                 <span className="mt-1 block text-sm font-medium">
                   {version.instruction}
+                </span>
+              )}
+              {version && (
+                <span className="mt-1 block text-sm font-medium text-amber-300">
+                  Unload it first: no rounds in the magazine or the chamber.
                 </span>
               )}
               {subject.durability !== undefined && (
