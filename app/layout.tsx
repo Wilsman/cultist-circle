@@ -101,11 +101,13 @@ export default function RootLayout({
           async
           src="https://www.googletagmanager.com/gtag/js?id=G-MDQ1Z37Y5M"
         />
-        <Script
-          src={ADSENSE_SCRIPT_SRC}
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
-        />
+        {process.env.NODE_ENV !== "development" && (
+          <Script
+            src={ADSENSE_SCRIPT_SRC}
+            strategy="afterInteractive"
+            crossOrigin="anonymous"
+          />
+        )}
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];

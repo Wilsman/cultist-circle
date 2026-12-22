@@ -23,7 +23,9 @@ const AdBanner: React.FC<AdBannerProps> = (props) => {
   const isAdLoaded = useRef(false);
 
   useEffect(() => {
-    if (isAdLoaded.current) return;
+    // Local development keeps the production slot footprint without requesting
+    // live ads or creating unsized placeholder iframes.
+    if (process.env.NODE_ENV === "development" || isAdLoaded.current) return;
     let retryTimeout: number | undefined;
     let retries = 0;
     const maxRetries = 20;
@@ -63,6 +65,20 @@ const AdBanner: React.FC<AdBannerProps> = (props) => {
       }
     };
   }, []);
+
+  if (process.env.NODE_ENV === "development") {
+    return (
+      <div
+        aria-hidden="true"
+        data-ad-preview-slot={dataAdSlot}
+        style={
+          props.size
+            ? { width: props.size.width, height: props.size.height }
+            : { width: "100%", minHeight: 100 }
+        }
+      />
+    );
+  }
 
   if (props.size) {
     const { width, height } = props.size;
