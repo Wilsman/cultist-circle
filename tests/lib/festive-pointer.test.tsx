@@ -54,7 +54,13 @@ describe("festive pointer effects", () => {
   it("contains horizontal bulb glow without clipping the vertical halo", () => {
     const { container } = render(<HeaderFestiveDecor />);
     const glow = container.querySelector(".xmas-bulb-lit");
-    expect(glow?.closest(".xmas-decor")).toHaveClass("overflow-x-clip");
+    expect(glow?.closest(".xmas-decor")).toHaveClass(
+      "overflow-x-clip",
+      "-inset-x-3",
+    );
+    expect(glow?.closest("[data-bulb]")?.parentElement).toHaveClass(
+      "inset-x-3",
+    );
     expect(glow?.closest(".xmas-decor")).not.toHaveClass("overflow-hidden");
   });
 

@@ -183,12 +183,12 @@ function SupportDisclosure() {
         }}
         className={`pointer-events-auto relative z-10 flex h-12 w-36 shrink-0 justify-center self-start rounded-[24px] border-0 bg-transparent px-3 py-2 text-[#74E2F6] shadow-none hover:bg-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#74E2F6] transition-transform duration-200 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${isOpen ? "translate-x-0 max-[359px]:w-28 max-[359px]:px-2" : "min-[1840px]:translate-x-[104px]"}`}
       >
-        <span className="flex w-28 max-w-full items-center gap-1.5">
+        <span className="flex w-full min-w-0 items-center gap-1.5">
           <Heart
             className="h-4 w-4 shrink-0 fill-[#74E2F6]/15 text-[#74E2F6]"
             aria-hidden
           />
-          <span className="min-w-0 whitespace-normal text-[13px] font-semibold leading-tight">
+          <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] text-[13px] font-semibold leading-tight max-[359px]:text-xs">
             {t("Support")}
           </span>
           <ChevronUp

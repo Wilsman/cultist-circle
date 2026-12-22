@@ -199,19 +199,33 @@ it("does not take keyboard focus away when the mouse leaves", () => {
 
 it("honors dismissal when writing local storage fails", () => {
   vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
   const trigger = renderWidget();
   const write = vi
-    .spyOn(Storage.prototype, "setItem")
+    .spyOn(window.localStorage, "setItem")
     .mockImplementation(() => {
       throw new Error("storage unavailable");
     });
   fireEvent.click(trigger, { detail: 0 });
   fireEvent.click(screen.getByRole("button", { name: "Hide for 24 hours" }));
   expect(screen.queryByRole("button", { name: "Support" })).toBeNull();
+  expect(write).toHaveBeenCalledWith(HIDE_KEY, String(Date.now() + DAY));
+  expect(window.localStorage.getItem(HIDE_KEY)).toBeNull();
   write.mockRestore();
   act(() => vi.advanceTimersByTime(DAY));
   expect(screen.getByRole("button", { name: "Support" })).toHaveAttribute(
     "aria-expanded",
     "false",
   );
+});
+
+it("keeps the localized German label inside a flexible wrapping box", () => {
+  localStorage.setItem("language", "de");
+  renderComponent();
+  const trigger = screen.getByRole("button", { name: "Unterstützen" });
+  const label = screen.getByText("Unterstützen");
+  expect(label).toHaveClass("min-w-0", "flex-1", "[overflow-wrap:anywhere]");
+  fireEvent.click(trigger, { detail: 0 });
+  expect(trigger).toHaveAttribute("aria-expanded", "true");
+  expect(label).toBeVisible();
 });
