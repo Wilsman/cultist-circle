@@ -10,9 +10,8 @@ import {
 } from "@/components/ui/tooltip";
 import { EventCountdowns } from "@/components/app/event-countdowns";
 import type { GitHubContributor } from "@/lib/github-contributors";
-import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/language-context";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, MessageSquare } from "lucide-react";
 import Link from "next/link";
 
 interface FooterSectionProps {
@@ -22,18 +21,14 @@ interface FooterSectionProps {
 
 function ContributorAvatars({
   contributors,
-  size = "h-9 w-9",
-  className = "",
 }: {
   contributors: GitHubContributor[];
-  size?: string;
-  className?: string;
 }) {
   const { t } = useLanguage();
   return (
     <TooltipProvider>
       {/* isolate keeps the overlap z-indexes from rising above page dropdowns */}
-      <div className={`isolate flex items-center ${className}`}>
+      <div className="isolate flex items-center">
         {contributors.map((contributor, index) => (
           <Tooltip key={contributor.login}>
             <TooltipTrigger asChild>
@@ -50,7 +45,7 @@ function ContributorAvatars({
                 <img
                   src={contributor.avatarUrl}
                   alt={`${contributor.login} GitHub avatar`}
-                  className={`${size} rounded-full border border-slate-800 bg-slate-900 object-cover`}
+                  className="h-8 w-8 rounded-full border border-slate-800 bg-slate-900 object-cover"
                 />
               </a>
             </TooltipTrigger>
@@ -75,7 +70,7 @@ function ContributorAvatars({
 }
 
 const creditLinkClass =
-  "font-semibold text-slate-200 transition-colors hover:text-white";
+  "font-semibold text-slate-100 transition-colors hover:text-cyan-200";
 
 const TOOL_LINKS = [
   { label: "EFT Boss", href: "https://eftboss.com/" },
@@ -89,7 +84,7 @@ const COMMUNITY_LINKS = [
 ];
 
 const footerLinkClass =
-  "group inline-flex items-center gap-1 text-slate-400 transition-colors hover:text-slate-100";
+  "group inline-flex items-center gap-1.5 rounded-md py-1 text-slate-300 transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300";
 
 function FooterLink({ href, label }: { href: string; label: string }) {
   return (
@@ -109,7 +104,7 @@ function FooterLink({ href, label }: { href: string; label: string }) {
 }
 
 /**
- * Footer section with disclaimer, credits, external links, buy-me-coffee,
+ * Footer section with disclaimer, credits, external links,
  * and feedback button.
  * Extracted from app.tsx for better organization.
  */
@@ -120,81 +115,67 @@ export function FooterSection({
   const { t } = useLanguage();
 
   return (
-    <div className="mt-12 pb-10 lg:mt-6">
-      {/* Desktop: one slim row under a hairline, then a links row */}
-      <div className="hidden border-t border-white/8 pt-5 lg:block">
-        <div className="flex items-center justify-between gap-6">
-          <div className="flex min-w-0 items-center gap-4">
+    <footer className="mt-6 border-t border-white/[0.06] bg-[#09111b]/95 text-slate-300">
+      <div className="mx-auto w-full max-w-7xl [--radius:0.5rem]">
+        <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 lg:flex-nowrap">
             {contributors.length > 0 && (
               <div
-                className="flex shrink-0 items-center gap-2.5"
+                className="flex shrink-0 flex-wrap items-center gap-2.5 sm:border-r sm:border-white/10 sm:pr-4"
                 title={t(
                   "Thanks to everyone helping with fixes, testing, and recipe updates.",
                 )}
               >
-                <ContributorAvatars
-                  contributors={contributors}
-                  size="h-7 w-7"
-                />
-                <span className="text-[11px] font-medium text-slate-400">
-                  <span className="font-semibold text-slate-200">
+                <ContributorAvatars contributors={contributors} />
+                <span className="text-xs font-medium text-slate-300">
+                  <span className="font-semibold text-slate-100">
                     {contributors.length}
                   </span>{" "}
                   {t("Contributors").toLowerCase()}
                 </span>
               </div>
             )}
-            {contributors.length > 0 && (
-              <span className="h-8 w-px shrink-0 bg-white/10" aria-hidden />
-            )}
-            <div className="min-w-0 space-y-1">
-              <p className="whitespace-nowrap text-[11px] text-slate-400">
-                {t("Prices provided by")}{" "}
-                <a
-                  href="https://tarkov.dev/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={creditLinkClass}
-                >
-                  Tarkov.dev
-                </a>
-                <span className="mx-2 select-none text-slate-700">·</span>
-                {t("Research provided by")}{" "}
-                <a
-                  href="https://bio.link/verybadscav"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={creditLinkClass}
-                >
-                  VeryBadSCAV
-                </a>
-              </p>
-              <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.14em] text-slate-500">
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs leading-relaxed sm:text-[13px]">
+                <span>
+                  {t("Prices provided by")}{" "}
+                  <a
+                    href="https://tarkov.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={creditLinkClass}
+                  >
+                    Tarkov.dev
+                  </a>
+                </span>
+                <span>
+                  {t("Research provided by")}{" "}
+                  <a
+                    href="https://bio.link/verybadscav"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={creditLinkClass}
+                  >
+                    VeryBadSCAV
+                  </a>
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-slate-400">
                 {t("Fan-made tool - Not affiliated with Battlestate Games")}
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <a
-              href="https://www.buymeacoffee.com/wilsman77"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block transition-opacity hover:opacity-90"
-            >
-              <img
-                src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png"
-                alt={t("Buy Me a Coffee")}
-                width="140"
-                height="32"
-                className="h-8 w-auto rounded-md"
-              />
-            </a>
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
             <Button
               onClick={onFeedbackClick}
               size="sm"
-              className="h-8 rounded-md border border-white/10 bg-white/5 px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 transition-colors hover:bg-white/10"
+              className="min-h-10 gap-2 rounded-md border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.08] focus-visible:ring-cyan-300 sm:text-[13px]"
             >
+              <MessageSquare
+                className="h-4 w-4 shrink-0 text-cyan-300"
+                aria-hidden
+              />
               {t("Feedback")}
             </Button>
           </div>
@@ -202,10 +183,10 @@ export function FooterSection({
 
         <nav
           aria-label={t("Useful links")}
-          className="mt-4 flex items-center justify-between gap-6 border-t border-white/5 pt-3 text-[11px]"
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 px-4 py-3 text-xs sm:px-6 sm:text-[13px]"
         >
-          <div className="flex items-center gap-4">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="text-xs font-semibold text-slate-400">
               {t("Useful tools")}
             </span>
             {TOOL_LINKS.map((link) => (
@@ -213,7 +194,7 @@ export function FooterSection({
             ))}
           </div>
           <EventCountdowns />
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href="/recipes" className={footerLinkClass}>
               {t("Submit a recipe")}
             </Link>
@@ -222,110 +203,10 @@ export function FooterSection({
             ))}
           </div>
         </nav>
+        <p className="min-h-[88px] border-t border-white/[0.06] px-4 pt-3 pb-16 text-center text-[11px] text-slate-400 sm:flex sm:min-h-20 sm:items-center sm:justify-center sm:px-40 sm:py-4">
+          {t("Background by {name}", { name: "Zombiee" })}
+        </p>
       </div>
-
-      <div className="mx-auto w-full max-w-lg text-center lg:hidden">
-        {contributors.length > 0 && (
-          <div className="rounded-xl border border-white/8 bg-slate-950/28 px-4 py-3">
-            <div className="flex items-center justify-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                {t("Contributors")}
-              </span>
-              <span className="inline-flex min-w-6 items-center justify-center rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
-                {contributors.length}
-              </span>
-            </div>
-
-            <ContributorAvatars
-              contributors={contributors}
-              className="mt-3 justify-center"
-            />
-
-            <p className="mx-auto mt-3 max-w-md text-[11px] leading-relaxed text-slate-400">
-              {t(
-                "Thanks to everyone helping with fixes, testing, and recipe updates.",
-              )}
-            </p>
-          </div>
-        )}
-
-        <div className="mt-3 rounded-xl border border-white/8 bg-black/18 px-4 py-3">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">{t("Prices provided by")}</span>
-              <a
-                href="https://tarkov.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-slate-200 transition-colors hover:text-white"
-              >
-                Tarkov.dev
-              </a>
-            </div>
-            <span className="hidden select-none text-slate-700 sm:inline">
-              •
-            </span>
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">
-                {t("Research provided by")}
-              </span>
-              <a
-                href="https://bio.link/verybadscav"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-slate-200 transition-colors hover:text-white"
-              >
-                VeryBadSCAV
-              </a>
-            </div>
-          </div>
-
-          <p className="mt-3 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
-            {t("Fan-made tool - Not affiliated with Battlestate Games")}
-          </p>
-
-          <EventCountdowns className="mt-3" />
-
-          <nav
-            aria-label={t("Useful links")}
-            className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-white/5 pt-3 text-[11px] font-medium"
-          >
-            {[...TOOL_LINKS, ...COMMUNITY_LINKS].map((link) => (
-              <FooterLink key={link.href} {...link} />
-            ))}
-            <Link href="/recipes" className={footerLinkClass}>
-              {t("Submit a recipe")}
-            </Link>
-          </nav>
-
-          <div className="mt-3 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
-            <motion.a
-              href="https://www.buymeacoffee.com/wilsman77"
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              className="block"
-            >
-              <img
-                src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png"
-                alt={t("Buy Me a Coffee")}
-                width="140"
-                height="32"
-                className="h-9 w-auto rounded-md"
-              />
-            </motion.a>
-
-            <Button
-              onClick={onFeedbackClick}
-              size="sm"
-              className="h-9 min-w-[140px] rounded-lg border border-white/10 bg-white/5 px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-100 transition-colors hover:bg-white/10"
-            >
-              {t("Feedback")}
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </footer>
   );
 }

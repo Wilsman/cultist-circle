@@ -280,18 +280,12 @@
   animation: float 3s ease-in-out infinite;
 }
 
-.background-credit {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.5);
-  display: none;
-}
-
-@media (min-width: 900px) {
-  .background-credit {
-    display: block;
+/* The support menu may temporarily cover a 600px sticky ad on short
+   desktop windows. On pages with side ads, keep it inside the content gutter. */
+@media (min-width: 1280px) and (max-height: 849px) {
+  body:has(aside :is(ins.adsbygoogle, [data-ad-preview-slot])) [data-support-widget] {
+    left: max(12rem, calc((100% - 78rem) / 2));
+    transform: none;
   }
 }
 
