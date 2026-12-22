@@ -226,7 +226,9 @@ function FestiveLights() {
     <div
       ref={ref}
       aria-hidden
-      className="xmas-decor pointer-events-none absolute inset-x-0 -top-6 z-10"
+      // Clip the bulbs' oversized glow horizontally, not the vertical halo.
+      // Otherwise the animated end bulbs create document-wide scrollbars.
+      className="xmas-decor pointer-events-none absolute inset-x-0 -top-6 z-10 overflow-x-clip"
       style={{ height: LIGHTS_WIRE_SAG + 12 }}
     >
       <svg

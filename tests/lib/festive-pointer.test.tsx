@@ -51,6 +51,13 @@ const knockedBulbs = () =>
   );
 
 describe("festive pointer effects", () => {
+  it("contains horizontal bulb glow without clipping the vertical halo", () => {
+    const { container } = render(<HeaderFestiveDecor />);
+    const glow = container.querySelector(".xmas-bulb-lit");
+    expect(glow?.closest(".xmas-decor")).toHaveClass("overflow-x-clip");
+    expect(glow?.closest(".xmas-decor")).not.toHaveClass("overflow-hidden");
+  });
+
   it("knocks only the bulb the mouse brushes", () => {
     const { container } = render(<HeaderFestiveDecor />);
     const x = (FESTIVE_BULBS[3].x / 100) * WIDTH;
