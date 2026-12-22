@@ -7,6 +7,28 @@ const PUFF_POOL = 36;
 const TRAIL_SPACING = 26; // px of mouse travel per trail flake
 const DODGE_RADIUS = 80;
 const SNOW_COLOR = "#f0f9ff";
+// Match the 14×24px bulb box, 12px clipping gutter and ±5° ambient swing.
+const BULB_HALF_WIDTH = 7;
+const BULB_HEIGHT = 24;
+const LIGHTS_GUTTER = 12;
+const AMBIENT_SWING = 5;
+const BULB_RADIUS = Math.hypot(BULB_HALF_WIDTH, BULB_HEIGHT);
+
+/** Limit edge bulbs only when a full swing could leave the viewport. */
+function fitKnock(index: number, degrees: number, width: number) {
+  const bulb = FESTIVE_BULBS[index];
+  const clearance = LIGHTS_GUTTER + (Math.min(bulb.x, 100 - bulb.x) / 100) * width;
+  if (clearance >= BULB_RADIUS) return degrees;
+
+  // The furthest corner of the bulb box moves by w*cos(a) + h*sin(a).
+  // Reserve its static tilt and ambient swing before allowing pointer rotation.
+  const maxAngle =
+    (Math.asin(clearance / BULB_RADIUS) -
+      Math.atan2(BULB_HALF_WIDTH, BULB_HEIGHT)) *
+    (180 / Math.PI);
+  const limit = Math.max(0, maxAngle - Math.abs(bulb.tilt) - AMBIENT_SWING);
+  return clamp(degrees, -limit, limit);
+}
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -92,12 +114,13 @@ export function attachFestivePointer(root: HTMLElement): () => void {
   }
 
   /** Knocks a bulb so it swings to a stop, and flashes it. */
-  function knock(index: number, degrees: number, delay = 0) {
+  function knock(index: number, degrees: number, width: number, delay = 0) {
     const bulb = bulbs[index];
+    const fittedDegrees = fitKnock(index, degrees, width);
     // Carry on from wherever an earlier knock left it.
     const from = delay ? "0deg" : getComputedStyle(bulb).rotate || "0deg";
     const swing = [1, -0.68, 0.44, -0.26, 0.12, 0].map((k) => ({
-      rotate: `${degrees * k}deg`,
+      rotate: `${fittedDegrees * k}deg`,
       easing: "ease-in-out",
     }));
     bulb.animate([{ rotate: from, easing: "ease-out" }, ...swing], {
@@ -193,7 +216,7 @@ export function attachFestivePointer(root: HTMLElement): () => void {
       if (!crossed || middleY < bulb.y - 6 || middleY > bulb.y + 30) return;
       bulbReadyAt[i] = now + 450;
       const force = clamp(Math.abs(speed) * 32, 12, 52);
-      knock(i, dx > 0 ? -force : force);
+      knock(i, dx > 0 ? -force : force, box.width);
       for (let n = 0; n < 3; n++) {
         puff(bulbX, bulb.y + 14, speed * 14 + spread(22), 8 + spread(16), bulb.color);
       }
@@ -238,7 +261,7 @@ export function attachFestivePointer(root: HTMLElement): () => void {
       if (!bulbs[i]?.offsetWidth) return;
       const away = (bulb.x / 100) * box.width - x;
       const force = 34 * Math.exp(-Math.abs(away) / 600);
-      knock(i, away > 0 ? -force : force, 1 + Math.abs(away) * 0.9);
+      knock(i, away > 0 ? -force : force, box.width, 1 + Math.abs(away) * 0.9);
     });
   }
 
