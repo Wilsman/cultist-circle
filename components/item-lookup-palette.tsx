@@ -469,6 +469,7 @@ function ItemDetail({
       <div className="group relative rounded-xl border border-amber-300/20 bg-gradient-to-br from-amber-300/[0.09] to-amber-300/[0.02] px-4 py-3">
         <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-200/70">
           {t("Base value")}
+          {item.testedMinimum && ` · ${t("Tested min")}`}
         </div>
         <div className="flex items-baseline justify-between gap-3">
           <div className="text-3xl font-black tabular-nums text-amber-200">

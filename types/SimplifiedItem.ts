@@ -24,6 +24,8 @@ export interface SimplifiedItem {
   englishName?: string;
   englishShortName?: string;
   basePrice: number;
+  /** `basePrice` is a default gun's tested minimum, not its listed value. */
+  testedMinimum?: boolean;
   lastLowPrice?: number;
   updated?: string; // Upstream timestamps are serialized as strings
   lastOfferCount?: number;

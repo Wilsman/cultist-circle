@@ -1349,4 +1349,6 @@
   "League rank change in": "联赛段位变更倒计时",
   "Season 1 ends in": "第一赛季结束倒计时",
   "Help us test base values": "帮我们测试基础价值",
+  "Tested min": "实测最低",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "这是我们测试得出的这些枪械的最低价值。仅适用于完全默认的枪械:所有出厂配件齐全、未装弹且耐久度为 100%。",
 }

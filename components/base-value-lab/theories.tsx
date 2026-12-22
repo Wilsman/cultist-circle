@@ -112,11 +112,13 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
     <section className="space-y-4">
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold tracking-tight text-gray-100">
-          Results by gun
+          Every test, gun by gun
         </h2>
         <p className="text-sm text-gray-400">
-          Open a gun to see its tests. Values are in ₽. A struck-through
-          prediction misses the measured range.
+          Open a gun to see its tests. Values are in ₽. Measured is every value
+          that fits all of its tests. Nested and Flat are only our guesses at
+          how the game counts parts, and a crossed-out one is wrong for that
+          gun.
         </p>
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
@@ -143,7 +145,7 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
         >
           <span className="pl-6">Gun</span>
           <span className="text-amber-300">Measured</span>
-          <span>API</span>
+          <span>Listed</span>
           {RULES.map((rule) => (
             <span key={rule}>
               <Glyph mark={rule} /> {ruleName(rule, theories.multiplier)}
@@ -152,8 +154,7 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
         </div>
         {shown.rows.map((row) => {
           const { subject, result } = row;
-          const { range, width, precision, repeated, readiness } =
-            evidence(row);
+          const { range, width, precision, repeated } = evidence(row);
           const history = tests.filter((t) =>
             t.entries.some((e) => e.subjectId === subject.id),
           );
@@ -189,7 +190,7 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
                   {range ? interval(range) : "–"}
                 </span>
                 <span>
-                  <span className={CELL_LABEL}>API</span>
+                  <span className={CELL_LABEL}>Listed</span>
                   {number(subject.apiBaseValue)}
                 </span>
                 {RULES.map((rule) => (
@@ -208,7 +209,6 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
                   </p>
                 )}
                 <p>
-                  Calculator: {readiness}.{" "}
                   {range && (
                     <>
                       Spread:{" "}
@@ -297,9 +297,9 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
           What the labels mean
         </summary>
         <p className="mt-2 max-w-2xl">
-          High precision means a spread of up to 500 ₽, narrowed up to 5,000 ₽.
-          Exact means one possible whole value; verified also requires
-          independent review. Nothing publishes automatically.
+          High precision means a spread of up to 500 ₽, and narrowed up to 5,000
+          ₽. Exact means only one whole value fits. None of these labels reach
+          the calculator. It only uses the safe minimums at the top.
         </p>
       </details>
     </section>

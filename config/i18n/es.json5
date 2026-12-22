@@ -1350,4 +1350,6 @@
   "League rank change in": "Cambio de rango de liga en",
   "Season 1 ends in": "La Temporada 1 termina en",
   "Help us test base values": "Ayúdanos a probar valores base",
+  "Tested min": "Mín. probado",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Es lo mínimo que valen estas armas según nuestras pruebas. Solo cuenta para el arma exacta por defecto: con todas las piezas de fábrica, descargada y con 100 % de durabilidad.",
 }

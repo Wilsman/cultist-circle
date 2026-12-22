@@ -97,6 +97,25 @@ Both check the item values that came with a test. The site uses current item
 data. The local one uses the local lab's cache: run `bun run lab` once to make or
 refresh it.
 
+## Gun minimums in the calculator
+
+The calculator uses a default gun's safe minimum instead of its listed value.
+A minimum needs two different people who each prove it and no counted test that
+says otherwise. It never uses a predicted value. The sum is in
+`lib/base-value-minimum.ts`, and the Results page shows every gun's status.
+
+New tests don't change the calculator by themselves. To publish them:
+
+```powershell
+bun run lab:minimums   # rewrites config/gun-minimums.json from the live lab
+```
+
+Check the diff, then commit and deploy. If a gun's listed value changes in a
+patch, the site ignores its old minimum until it is tested and published again.
+
+The setups on the Test page are in `lib/base-value-wanted.ts`. A new gun also
+needs a row in `base_value_subjects`, added with `bun run lab:push`.
+
 ## Trusted testers
 
 Press "Trust this person" in `bun run lab:review`. It says when someone has five

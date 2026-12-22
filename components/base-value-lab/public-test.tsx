@@ -5,11 +5,15 @@ import { Button } from "@/components/ui/button";
 import type { Subject } from "@/lib/base-value-lab";
 import type { RepeatRequest } from "@/lib/base-value-review";
 import { gunVersion } from "@/lib/base-value-site";
-import { WANTED_RESULTS, type WantedRequest } from "@/lib/base-value-wanted";
+import {
+  WANTED_RESULTS,
+  type WantedKind,
+  type WantedRequest,
+} from "@/lib/base-value-wanted";
 import { DISCORD_CHANNEL, DISCORD_URL } from "./lab-data";
 
 const STEPS = [
-  "Put exactly the listed items in the circle.",
+  "Put exactly the listed items in the circle, with no Sacred Amulet.",
   "Screenshot the items before you start.",
   "Start the ritual and screenshot the timer.",
   "Pick that timer here and send it.",
@@ -59,9 +63,9 @@ export function GunList({
   if (choices.length < 2) return null;
   return (
     <section className="space-y-3 rounded-xl border border-gray-700 bg-gray-900/70 p-5">
-      <h2 className="font-medium">Or pick a gun</h2>
+      <h2 className="font-medium">Or pick another gun</h2>
       <p className="text-sm text-gray-400">
-        Cheapest first. Pick one you have or can buy.
+        Cheapest first. These narrow down what each gun is worth.
       </p>
       <ul className="space-y-2">
         {choices.map(({ subject, qty, total, extraCost }) => {
@@ -104,15 +108,34 @@ interface SetupListProps<T> {
   onChoose: (testId: string) => void;
 }
 
+const WANTED_TEXT: Record<
+  WantedKind,
+  { className: string; title: string; intro: string }
+> = {
+  gun: {
+    className: "border-amber-400/40",
+    title: "Most needed right now",
+    intro: `Guns that could be a cheap way to reach 350k or 400k. A gun goes in the calculator once ${WANTED_RESULTS} different people have tested it.`,
+  },
+  check: {
+    className: "border-gray-700",
+    title: "Help us check our method",
+    intro: `These don’t add a gun. They check what we rely on. Each needs ${WANTED_RESULTS} different people.`,
+  },
+};
+
 /** The setups we want most. Never says what timer to expect. */
-export function WantedList(props: SetupListProps<WantedRequest>) {
+export function WantedList({
+  kind,
+  requests,
+  ...props
+}: SetupListProps<WantedRequest> & { kind: WantedKind }) {
   return (
     <SetupList
       {...props}
-      className="border-amber-400/40"
-      title="Most needed right now"
-      intro={`These decide whether our rule for guns is right. We need ${WANTED_RESULTS} people for each.`}
-      detail={({ results }) => `${results} of ${WANTED_RESULTS} results`}
+      {...WANTED_TEXT[kind]}
+      requests={requests.filter((request) => request.kind === kind)}
+      detail={({ people }) => `${people.length} of ${WANTED_RESULTS} people`}
     />
   );
 }

@@ -1348,4 +1348,6 @@
   "League rank change in": "Lig rütbesi değişimine",
   "Season 1 ends in": "Sezon 1 bitimine",
   "Help us test base values": "Taban değerleri test etmemize yardım et",
+  "Tested min": "Test edilen min.",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Testlerimize göre bu silahların en düşük değeri budur. Yalnızca tam varsayılan silah için geçerlidir: tüm fabrika parçaları takılı, boş ve %100 dayanıklılıkta.",
 }

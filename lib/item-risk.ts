@@ -11,13 +11,17 @@ import { isItemNameExcluded } from "@/lib/excluded-item-names";
  * Why a selected item's result may be off:
  * - `unverified-value`: the real in-game base value is unknown (assembled
  *   gear such as weapons and armour).
+ * - `tested-minimum`: a default gun's tested minimum, which only holds for
+ *   the exact default gun.
  * - `stack-value`: price and base value are for a single round.
  * - `has-uses`: the cheapest flea listing may be a partly used copy.
  */
-export type ItemRisk = "unverified-value" | "stack-value" | "has-uses";
+export type ItemRisk =
+  "unverified-value" | "tested-minimum" | "stack-value" | "has-uses";
 
 export const ITEM_RISK_ORDER: readonly ItemRisk[] = [
   "unverified-value",
+  "tested-minimum",
   "has-uses",
   "stack-value",
 ];
@@ -52,7 +56,8 @@ export function getItemRisks(item: SimplifiedItem): ItemRisk[] {
   const ids = getItemCategoryIds(item);
   const inAny = (set: Set<string>) => ids.some((id) => set.has(id));
   const risks: ItemRisk[] = [];
-  if (inAny(UNVERIFIED_VALUE_CATEGORY_IDS)) risks.push("unverified-value");
+  if (item.testedMinimum) risks.push("tested-minimum");
+  else if (inAny(UNVERIFIED_VALUE_CATEGORY_IDS)) risks.push("unverified-value");
   if ((item.maxUses ?? 0) > 1 || inAny(HAS_USES_CATEGORY_IDS)) {
     risks.push("has-uses");
   }

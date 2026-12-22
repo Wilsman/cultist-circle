@@ -1345,7 +1345,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Užitečné nástroje",
     "League rank change in": "Změna ligové hodnosti za",
     "Season 1 ends in": "Sezóna 1 končí za",
-    "Help us test base values": "Pomozte nám testovat základní hodnoty"
+    "Help us test base values": "Pomozte nám testovat základní hodnoty",
+    "Tested min": "Testované min.",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tolik mají tyto zbraně podle našich testů nejméně. Platí to jen pro přesně výchozí zbraň: se všemi továrními díly, vybitou a se 100% odolností."
   },
   "de": {
     "· no time recorded": "· keine Zeit erfasst",
@@ -2663,7 +2665,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Hilfreiche Werkzeuge",
     "League rank change in": "Liga-Rangwechsel in",
     "Season 1 ends in": "Season 1 endet in",
-    "Help us test base values": "Hilf uns, Basiswerte zu testen"
+    "Help us test base values": "Hilf uns, Basiswerte zu testen",
+    "Tested min": "Getestetes Min.",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "So viel sind diese Waffen laut unseren Tests mindestens wert. Das gilt nur für die genaue Standardwaffe: mit allen Werksteilen, entladen und bei 100 % Haltbarkeit."
   },
   "en": {
     "FiR": "FiR",
@@ -4020,7 +4024,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Herramientas que ayudan",
     "League rank change in": "Cambio de rango de liga en",
     "Season 1 ends in": "La Temporada 1 termina en",
-    "Help us test base values": "Ayúdanos a probar valores base"
+    "Help us test base values": "Ayúdanos a probar valores base",
+    "Tested min": "Mín. probado",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Es lo mínimo que valen estas armas según nuestras pruebas. Solo cuenta para el arma exacta por defecto: con todas las piezas de fábrica, descargada y con 100 % de durabilidad."
   },
   "fr": {
     "· no time recorded": "· aucune heure enregistrée",
@@ -5337,7 +5343,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Outils utiles",
     "League rank change in": "Changement de rang de ligue dans",
     "Season 1 ends in": "La Saison 1 se termine dans",
-    "Help us test base values": "Aidez-nous à tester les valeurs de base"
+    "Help us test base values": "Aidez-nous à tester les valeurs de base",
+    "Tested min": "Min. testé",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "C'est le minimum que valent ces armes d'après nos tests. Cela ne compte que pour l'arme par défaut exacte : toutes les pièces d'origine, déchargée et à 100 % de durabilité."
   },
   "hu": {
     "· no time recorded": "· nincs rögzített idő",
@@ -6684,7 +6692,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Hasznos eszközök",
     "League rank change in": "Ligarang-váltás:",
     "Season 1 ends in": "Az 1. szezon vége:",
-    "Help us test base values": "Segíts tesztelni az alapértékeket"
+    "Help us test base values": "Segíts tesztelni az alapértékeket",
+    "Tested min": "Tesztelt min.",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "A tesztjeink szerint ezek a fegyverek legalább ennyit érnek. Csak a pontos alapfegyverre igaz: minden gyári alkatrésszel, kiürítve és 100%-os tartóssággal."
   },
   "it": {
     "· no time recorded": "· nessun orario registrato",
@@ -8031,7 +8041,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Strumenti utili",
     "League rank change in": "Cambio grado lega tra",
     "Season 1 ends in": "La Stagione 1 termina tra",
-    "Help us test base values": "Aiutaci a testare i valori base"
+    "Help us test base values": "Aiutaci a testare i valori base",
+    "Tested min": "Min. testato",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "È il minimo che valgono queste armi secondo i nostri test. Vale solo per l'arma predefinita esatta: con tutte le parti di fabbrica, scarica e al 100% di durabilità."
   },
   "ja": {
     "· no time recorded": "· 時間未記録",
@@ -9380,7 +9392,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "便利な機能",
     "League rank change in": "リーグランク変更まで",
     "Season 1 ends in": "シーズン1終了まで",
-    "Help us test base values": "ベース値のテストに協力してください"
+    "Help us test base values": "ベース値のテストに協力してください",
+    "Tested min": "検証済み最低値",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "テストで確認した、これらの銃の最低価値です。工場出荷時のパーツがすべて付き、弾が入っておらず、耐久度100%の完全なデフォルトの銃にのみ当てはまります。"
   },
   "ko": {
     "· no time recorded": "· 기록된 시간 없음",
@@ -10726,7 +10740,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "도움이 되는 도구",
     "League rank change in": "리그 등급 변경까지",
     "Season 1 ends in": "시즌 1 종료까지",
-    "Help us test base values": "기본 가치 테스트를 도와주세요"
+    "Help us test base values": "기본 가치 테스트를 도와주세요",
+    "Tested min": "검증된 최솟값",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "테스트로 확인한 이 총들의 최소 가치입니다. 기본 부품이 모두 달려 있고, 탄약이 없으며, 내구도가 100%인 정확한 기본 총에만 적용됩니다."
   },
   "pl": {
     "· no time recorded": "· brak zapisanej godziny",
@@ -12053,7 +12069,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Przydatne narzędzia",
     "League rank change in": "Zmiana rangi ligowej za",
     "Season 1 ends in": "Sezon 1 kończy się za",
-    "Help us test base values": "Pomóż nam testować wartości bazowe"
+    "Help us test base values": "Pomóż nam testować wartości bazowe",
+    "Tested min": "Min. z testów",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tyle według naszych testów te bronie są warte co najmniej. Dotyczy to tylko dokładnie domyślnej broni: ze wszystkimi fabrycznymi częściami, rozładowanej i ze 100% wytrzymałości."
   },
   "pt": {
     "· no time recorded": "· sem horário registado",
@@ -13403,7 +13421,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Ferramentas que ajudam",
     "League rank change in": "Mudança de rank da liga em",
     "Season 1 ends in": "A Temporada 1 termina em",
-    "Help us test base values": "Ajude-nos a testar valores base"
+    "Help us test base values": "Ajude-nos a testar valores base",
+    "Tested min": "Mín. testado",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "É o mínimo que estas armas valem nos nossos testes. Só conta para a arma padrão exata: com todas as peças de fábrica, descarregada e com 100% de durabilidade."
   },
   "ro": {
     "· no time recorded": "· fără oră înregistrată",
@@ -14750,7 +14770,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Instrumente utile",
     "League rank change in": "Schimbarea rangului de ligă în",
     "Season 1 ends in": "Sezonul 1 se încheie în",
-    "Help us test base values": "Ajută-ne să testăm valorile de bază"
+    "Help us test base values": "Ajută-ne să testăm valorile de bază",
+    "Tested min": "Min. testat",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Este minimul cât valorează aceste arme în testele noastre. Se aplică doar armei implicite exacte: cu toate piesele din fabrică, descărcată și la durabilitate 100%."
   },
   "ru": {
     "· no time recorded": "· время не записано",
@@ -16073,7 +16095,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Полезные инструменты",
     "League rank change in": "Смена ранга лиги через",
     "Season 1 ends in": "Сезон 1 закончится через",
-    "Help us test base values": "Помогите нам проверить базовые цены"
+    "Help us test base values": "Помогите нам проверить базовые цены",
+    "Tested min": "Мин. по тестам",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Это минимум, который стоит это оружие по нашим тестам. Верно только для точного оружия по умолчанию: со всеми заводскими деталями, разряженного и со 100% прочности."
   },
   "sk": {
     "· no time recorded": "· čas nezaznamenaný",
@@ -17418,7 +17442,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Užitočné nástroje",
     "League rank change in": "Zmena ligovej hodnosti o",
     "Season 1 ends in": "Sezóna 1 končí o",
-    "Help us test base values": "Pomôžte nám testovať základné hodnoty"
+    "Help us test base values": "Pomôžte nám testovať základné hodnoty",
+    "Tested min": "Testované min.",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Toľko majú tieto zbrane podľa našich testov najmenej. Platí to len pre presne predvolenú zbraň: so všetkými továrenskými dielmi, vybitú a so 100 % odolnosťou."
   },
   "tr": {
     "· no time recorded": "· kayıtlı zaman yok",
@@ -18763,7 +18789,9 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "Yardımcı araçlar",
     "League rank change in": "Lig rütbesi değişimine",
     "Season 1 ends in": "Sezon 1 bitimine",
-    "Help us test base values": "Taban değerleri test etmemize yardım et"
+    "Help us test base values": "Taban değerleri test etmemize yardım et",
+    "Tested min": "Test edilen min.",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Testlerimize göre bu silahların en düşük değeri budur. Yalnızca tam varsayılan silah için geçerlidir: tüm fabrika parçaları takılı, boş ve %100 dayanıklılıkta."
   },
   "zh": {
     "· no time recorded": "· 未记录时间",
@@ -20109,6 +20137,8 @@ export const GENERATED_MESSAGES = {
     "Tools that help": "实用工具",
     "League rank change in": "联赛段位变更倒计时",
     "Season 1 ends in": "第一赛季结束倒计时",
-    "Help us test base values": "帮我们测试基础价值"
+    "Help us test base values": "帮我们测试基础价值",
+    "Tested min": "实测最低",
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "这是我们测试得出的这些枪械的最低价值。仅适用于完全默认的枪械:所有出厂配件齐全、未装弹且耐久度为 100%。"
   }
 } as const;

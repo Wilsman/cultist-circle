@@ -1349,4 +1349,6 @@
   "League rank change in": "리그 등급 변경까지",
   "Season 1 ends in": "시즌 1 종료까지",
   "Help us test base values": "기본 가치 테스트를 도와주세요",
+  "Tested min": "검증된 최솟값",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "테스트로 확인한 이 총들의 최소 가치입니다. 기본 부품이 모두 달려 있고, 탄약이 없으며, 내구도가 100%인 정확한 기본 총에만 적용됩니다.",
 }

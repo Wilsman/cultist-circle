@@ -1350,4 +1350,6 @@
   "League rank change in": "Schimbarea rangului de ligă în",
   "Season 1 ends in": "Sezonul 1 se încheie în",
   "Help us test base values": "Ajută-ne să testăm valorile de bază",
+  "Tested min": "Min. testat",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Este minimul cât valorează aceste arme în testele noastre. Se aplică doar armei implicite exacte: cu toate piesele din fabrică, descărcată și la durabilitate 100%.",
 }

@@ -1,0 +1,27 @@
+{
+  "68d669b220029562570c587a": {
+    "name": "Colt M16A2 5.56x45 assault rifle Default",
+    "listed": 80492,
+    "minimum": 142001
+  },
+  "5a88acfb86f77457fd2c0d8f": {
+    "name": "Glock 17 9x19 pistol Default",
+    "listed": 13862,
+    "minimum": 15559
+  },
+  "59411aa786f7747aeb37f9a5": {
+    "name": "HK MP5 9x19 submachine gun (Navy 3 Round Burst) Default",
+    "listed": 41548,
+    "minimum": 73001
+  },
+  "60479fb29c15b12b9a480fb0": {
+    "name": "Lebedev PL-15 9x19 pistol Default",
+    "listed": 16639,
+    "minimum": 17041
+  },
+  "5a3a859786f7747e2305e8bf": {
+    "name": "TOZ-106 20ga bolt-action shotgun Default",
+    "listed": 6763,
+    "minimum": 8166
+  }
+}

@@ -76,15 +76,5 @@ export function evidence(row: TheoryRow) {
               : width <= 5000
                 ? "Narrowed"
                 : "Approximate";
-  const readiness =
-    precision === "Conflict"
-      ? "Blocked"
-      : verified
-        ? "Approved"
-        : width === 0 || (repeated && fits(row, "nested"))
-          ? "Needs independent review"
-          : fits(row, "nested")
-            ? "Beta candidate only"
-            : "Not ready";
-  return { range, width, precision, repeated, readiness };
+  return { range, width, precision, repeated };
 }

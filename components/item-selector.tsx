@@ -845,6 +845,15 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
               title: t("Base value isn't confirmed, so the timer may not match"),
               tone: "warn",
             });
+          } else if (risk === "tested-minimum") {
+            tags.push({
+              key: risk,
+              label: t("Tested min"),
+              title: t(
+                "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability."
+              ),
+              tone: "info",
+            });
           } else if (risk === "has-uses") {
             tags.push({
               key: risk,

@@ -52,6 +52,18 @@ export function LabResearch({ theories, tests }: ResearchProps) {
         <h2 className="text-2xl font-semibold tracking-tight text-gray-100">
           Theories and evidence
         </h2>
+        <p className="max-w-3xl">
+          These are our guesses at how the game values a gun with parts on. We
+          use them to choose which test to ask for next. The calculator never
+          uses them. It only uses{" "}
+          <Link
+            className="text-sky-300 underline"
+            href="/base-value-lab/results"
+          >
+            minimums that two different people proved
+          </Link>
+          .
+        </p>
         <nav aria-label="On this page" className="flex flex-wrap gap-2 text-xs">
           {SECTIONS.map(([id, label]) => (
             <a
@@ -141,13 +153,17 @@ export function LabResearch({ theories, tests }: ResearchProps) {
         >
           <h3 className="font-medium text-gray-100">Open questions</h3>
           <p>
-            Inconclusive: do skill, game mode or durability change the result?
-            Current ranges pool reported modes and assume no sacrifice bonus.
+            Where exactly is the 350k line? Every minimum relies on it, and on
+            the listed values of normal items. Two gun-free tests on the Test
+            page check both.
           </p>
           <p>
-            Assumptions to check: integer rounding, exact timer boundaries and
-            whether values change between patches. Older tests may lack a game
-            version.
+            Do skill, game mode or durability change the result? We count PvP
+            and PvE tests together and assume nobody used a Sacred Amulet.
+          </p>
+          <p>
+            Do values change between patches? If a gun’s listed value changes,
+            the calculator stops using its old minimum until it is tested again.
           </p>
           <p>Untested here: does the same rule apply to armour?</p>
           <Link
@@ -167,6 +183,22 @@ function ResearchLog() {
   return (
     <section id="log" className={`max-w-5xl space-y-4 ${ANCHOR}`}>
       <h3 className="text-lg font-medium text-gray-100">Research log</h3>
+      <article className="space-y-2 border-l-2 border-emerald-400 pl-4">
+        <h4 className="font-medium text-gray-100">
+          22 December 2026 · From theories to safe minimums
+        </h4>
+        <p>
+          Two new tests of the TOZ-106 with a PK-120 sight returned 8h and 12h.
+          That puts the build between 108,166 and 113,288 ₽, and Nested predicts
+          110,810 ₽. An older 12h report needed at least 170,086 ₽, which the
+          new 8h rules out, so we took it out of the results.
+        </p>
+        <p>
+          That is good news for Nested, but one person ran both tests. So the
+          calculator does not rely on it. It uses the least a gun can be worth,
+          and only once two different people have proved it.
+        </p>
+      </article>
       <article className="space-y-2 border-l-2 border-amber-400 pl-4">
         <h4 className="font-medium text-gray-100">
           11 December 2026 · Review of 50 live reports

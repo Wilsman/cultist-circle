@@ -1348,4 +1348,6 @@
   "League rank change in": "Zmena ligovej hodnosti o",
   "Season 1 ends in": "Sezóna 1 končí o",
   "Help us test base values": "Pomôžte nám testovať základné hodnoty",
+  "Tested min": "Testované min.",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Toľko majú tieto zbrane podľa našich testov najmenej. Platí to len pre presne predvolenú zbraň: so všetkými továrenskými dielmi, vybitú a so 100 % odolnosťou.",
 }

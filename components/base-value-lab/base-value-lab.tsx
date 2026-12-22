@@ -24,6 +24,7 @@ import { BuildDiagram } from "./build-diagram";
 import { ItemPicture } from "./item-picture";
 import { k, MODE_LABELS, TONE } from "./labels";
 import { LAB_WIDTH } from "./lab-nav";
+import { MinimumExplained, MinimumTable } from "./minimums";
 import { LabOverview } from "./overview";
 import { DiscordLogin, SignedInAs } from "./lab-user";
 import {
@@ -118,6 +119,8 @@ const timerLabel = (t: Timer) =>
 /** What a test card needs, whether suggested or a repeat of an old test. */
 interface CardTest {
   subject: Subject;
+  /** What the test is for, without hinting at the timer we expect. */
+  why: string;
   plan: Pick<TestPlan, "qty" | "fillerCost"> & {
     fillers: (TestPlan["fillers"][number] & { source?: string })[];
   };
@@ -312,11 +315,22 @@ export function BaseValueLab({
     },
     [itemById, playerLevel, traderLevels],
   );
+  const wanted = useMemo(
+    () => wantedRequests(modeSubjects, modeTests),
+    [modeSubjects, modeTests],
+  );
+  // Guns with a wanted setup are asked for by that setup instead.
+  const pickable = useMemo(() => {
+    const asked = new Set(wanted.map((w) => w.subject.id));
+    return modeSubjects.filter(
+      (s) => s.kind.startsWith("weapon") && !asked.has(s.id),
+    );
+  }, [modeSubjects, wanted]);
   const pickArgs = useMemo(
     () =>
       items[priceMode] && catalog
         ? {
-            subjects: modeSubjects,
+            subjects: pickable,
             results,
             fillers,
             skip,
@@ -324,7 +338,7 @@ export function BaseValueLab({
             copyCost: (s: Subject) => gunOffer(s)?.cost || 50_000,
           }
         : null,
-    [items, priceMode, catalog, modeSubjects, results, fillers, skip, gunOffer],
+    [items, priceMode, catalog, pickable, results, fillers, skip, gunOffer],
   );
   // One test per gun, cheapest first, for the tester to choose from.
   const choices = useMemo(
@@ -364,18 +378,24 @@ export function BaseValueLab({
     () => repeatRequests(modeSubjects, modeTests),
     [modeSubjects, modeTests],
   );
-  const wanted = useMemo(
-    () => wantedRequests(modeSubjects, modeTests),
-    [modeSubjects, modeTests],
-  );
-  // The most needed setup shows first, until the tester picks or skips.
+  // The most needed setup shows first, until the tester picks or skips. One
+  // they already ran needs someone else.
   const setupId =
     repeatId ??
-    (chosenId ? null : wanted.find((w) => !skip.has(w.test.id))?.test.id) ??
+    (chosenId
+      ? null
+      : wanted.find(
+          (w) =>
+            !skip.has(w.test.id) &&
+            !w.people.some(
+              (name) => name === user?.username || name === user?.displayName,
+            ),
+        )?.test.id) ??
     null;
   // These use the exact items asked for, at today's values and prices.
   const repeat = useMemo((): CardTest | null => {
-    const request = [...wanted, ...repeats].find((r) => r.test.id === setupId);
+    const asked = wanted.find((r) => r.test.id === setupId);
+    const request = asked ?? repeats.find((r) => r.test.id === setupId);
     if (!request) return null;
     const plan = request.test.fillers.map((f) => {
       const item = f.itemId ? itemById.get(f.itemId) : undefined;
@@ -390,6 +410,9 @@ export function BaseValueLab({
     });
     return {
       subject: request.subject,
+      why:
+        asked?.why ??
+        "Checks an earlier result. We need someone else to run the same thing.",
       plan: {
         qty: request.test.entries[0].qty,
         fillers: plan,
@@ -397,7 +420,12 @@ export function BaseValueLab({
       },
     };
   }, [wanted, repeats, setupId, itemById, playerLevel, traderLevels]);
-  const card: CardTest | null = repeat ?? next;
+  const card = useMemo(
+    (): CardTest | null =>
+      repeat ??
+      (next && { ...next, why: "Narrows down what this gun is worth." }),
+    [repeat, next],
+  );
   // A custom build has no picture of its own, so show the default gun.
   const pictureId = useMemo(() => {
     const subject = card?.subject;
@@ -817,14 +845,18 @@ export function BaseValueLab({
                 <TimerMeaning next={next} />
               </section>
             )}
-            <WantedList
-              requests={wanted}
-              chosen={setupId}
-              onChoose={(id) => {
-                setSent(null);
-                setRepeatId(id);
-              }}
-            />
+            {(["gun", "check"] as const).map((kind) => (
+              <WantedList
+                key={kind}
+                kind={kind}
+                requests={wanted}
+                chosen={setupId}
+                onChoose={(id) => {
+                  setSent(null);
+                  setRepeatId(id);
+                }}
+              />
+            ))}
             {!sent && (
               <GunList
                 choices={choices.map(({ pick }) => {
@@ -861,6 +893,7 @@ export function BaseValueLab({
       ) : view === "overview" ? (
         <LabOverview
           theories={loading || !catalog ? null : theories}
+          subjects={modeSubjects}
           tests={modeTests}
         />
       ) : loadError ? null : loading || !catalog ? (
@@ -869,6 +902,28 @@ export function BaseValueLab({
         <LabResearch theories={theories} tests={modeTests} />
       ) : (
         <div className="space-y-10">
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight text-gray-100">
+                What each gun is safely worth
+              </h2>
+              <p className="mt-1 text-sm text-gray-400">
+                The calculator only uses these minimums, never our guesses. They
+                are for the default gun with every factory part on, unloaded and
+                at 100% durability.
+              </p>
+            </div>
+            <MinimumTable subjects={modeSubjects} tests={modeTests} />
+            <details className="text-sm text-gray-300">
+              <summary className="cursor-pointer text-gray-400 hover:text-gray-100">
+                How we work out a safe minimum
+              </summary>
+              <div className="mt-2 max-w-3xl">
+                <MinimumExplained />
+              </div>
+            </details>
+          </section>
+
           <TheoryResults
             theories={theories}
             tests={modeTests}
@@ -959,6 +1014,10 @@ function TestCard({
         <h2 className="font-medium">
           Put exactly these in the circle, nothing else
         </h2>
+        <p className="mt-1 text-sm text-gray-400">{next.why}</p>
+        <p className="mt-1 text-sm text-gray-400">
+          Don’t use a Sacred Amulet. It adds a bonus and changes the timer.
+        </p>
       </div>
       <ul className="space-y-2">
         <li
@@ -1008,6 +1067,12 @@ function TestCard({
                   {steps?.factory
                     ? `The default gun plus ${steps.addCount === 1 ? "1 part" : `these ${steps.addCount} parts`}. Don’t add or remove anything else.`
                     : version.instruction}
+                </span>
+              )}
+              {gunOffer?.source === "Flea" && version && (
+                <span className="mt-1 block text-sm font-medium text-amber-300">
+                  Players sell this one, so parts can be missing. Check the list
+                  before you buy.
                 </span>
               )}
               {version && (

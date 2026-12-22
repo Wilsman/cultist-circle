@@ -539,6 +539,12 @@ export default function FAQPage() {
               )}
             </li>
             <li>
+              {t("Tested min")}:{" "}
+              {t(
+                "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.",
+              )}
+            </li>
+            <li>
               {t(
                 "The cheapest flea listing may be a partly used copy. A full one can cost a lot more.",
               )}

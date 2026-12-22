@@ -1350,4 +1350,6 @@
   "League rank change in": "Ligarang-váltás:",
   "Season 1 ends in": "Az 1. szezon vége:",
   "Help us test base values": "Segíts tesztelni az alapértékeket",
+  "Tested min": "Tesztelt min.",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "A tesztjeink szerint ezek a fegyverek legalább ennyit érnek. Csak a pontos alapfegyverre igaz: minden gyári alkatrésszel, kiürítve és 100%-os tartóssággal.",
 }

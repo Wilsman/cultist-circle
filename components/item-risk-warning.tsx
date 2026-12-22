@@ -33,6 +33,11 @@ export function ItemRiskWarning({ selectedItems }: ItemRiskWarningProps) {
         "Base values for weapons, armour and rigs aren't confirmed, so the timer may not match."
       );
     }
+    if (risk === "tested-minimum") {
+      return t(
+        "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability."
+      );
+    }
     if (risk === "has-uses") {
       return t(
         "The cheapest flea listing may be a partly used copy. A full one can cost a lot more."

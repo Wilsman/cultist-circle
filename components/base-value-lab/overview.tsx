@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { evidence } from "@/lib/base-value-evidence";
-import type { LabTest } from "@/lib/base-value-lab";
+import type { LabTest, Subject } from "@/lib/base-value-lab";
 import type { Theories } from "@/lib/base-value-rule";
 import { gunVersion } from "@/lib/base-value-site";
 import { itemImage } from "./item-picture";
 import { DISCORD_CHANNEL, DISCORD_URL } from "./lab-data";
 import { LAB_WIDTH } from "./lab-nav";
+import { GoalCards, MinimumExplained, MinimumTable } from "./minimums";
 
 const MP5 = "59411aa786f7747aeb37f9a5";
 
@@ -395,9 +396,11 @@ function Findings({ findings }: { findings: Finding[] }) {
  */
 export function LabOverview({
   theories,
+  subjects,
   tests,
 }: {
   theories: Theories | null;
+  subjects: Subject[];
   tests: LabTest[];
 }) {
   const findings = theories && findFindings(theories);
@@ -414,9 +417,10 @@ export function LabOverview({
               Help us find out what guns are really worth
             </h2>
             <p className="mt-5 max-w-[46ch] text-lg leading-8">
-              A more valuable sacrifice gives a longer ritual. But the listed
-              value of many guns is wrong, so our calculator can be too. Your
-              timers fix that.
+              Most players want a sacrifice worth 350k or 400k. Guns can be a
+              cheap way there, but the listed value of many guns is wrong. Your
+              timers prove the least a gun is worth, so the calculator can use
+              it safely.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg">
@@ -438,14 +442,45 @@ export function LabOverview({
         <Steps />
       </section>
 
+      <section className={LAB_WIDTH}>
+        <h2 className="mb-5 text-2xl font-semibold text-gray-100">
+          What we are aiming for
+        </h2>
+        <GoalCards />
+      </section>
+
+      <section className={LAB_WIDTH}>
+        <h2 className="text-2xl font-semibold text-gray-100">
+          How a gun gets into the calculator
+        </h2>
+        <div className="mb-6 mt-3 max-w-4xl text-base leading-7">
+          <MinimumExplained />
+        </div>
+        {theories ? (
+          <>
+            <MinimumTable subjects={subjects} tests={tests} provenOnly />
+            <p className="mt-4">
+              <Link
+                href="/base-value-lab/results"
+                className="text-sky-300 underline"
+              >
+                See every gun
+              </Link>
+            </p>
+          </>
+        ) : (
+          <div className="h-[32rem] rounded-2xl bg-gray-900/50 motion-safe:animate-pulse" />
+        )}
+      </section>
+
       {findings?.length !== 0 && (
         <section className={LAB_WIDTH}>
           <h2 className="text-2xl font-semibold text-gray-100">
-            What we have found so far
+            How far off the listed values are
           </h2>
           <p className="mb-6 mt-1">
             {findings
-              ? `From ${count} checked tests. The shorter the bar, the surer we are. `
+              ? `From ${count} checked tests. The gun’s real value is somewhere in the bar. `
               : "Loading the results. "}
             <Link
               href="/base-value-lab/research"

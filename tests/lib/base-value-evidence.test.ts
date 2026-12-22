@@ -43,20 +43,16 @@ test("repeated exact limits are not independent approval", () => {
     precision: "Exact",
     repeated: true,
     width: 0,
-    readiness: "Needs independent review",
   });
   expect(score(defaultRows([row]), "api")).toEqual({ fit: 1, of: 1 });
 });
 
-test("conflicting limits block review and do not contribute to scores", () => {
+test("conflicting limits do not contribute to scores", () => {
   const row = measurement([
     report("a", "8h", 30358),
     report("b", "12h", 29915),
   ]);
-  expect(evidence(row)).toMatchObject({
-    precision: "Conflict",
-    readiness: "Blocked",
-  });
+  expect(evidence(row).precision).toBe("Conflict");
   expect(defaultRows([row])).toHaveLength(0);
 });
 

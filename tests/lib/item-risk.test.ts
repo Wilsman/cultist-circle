@@ -30,6 +30,12 @@ describe("getItemRisks", () => {
     }
   });
 
+  it("treats a gun with a tested minimum as tested, not unverified", () => {
+    expect(
+      getItemRisks(makeItem({ categories: [id("Weapon")], testedMinimum: true })),
+    ).toEqual(["tested-minimum"]);
+  });
+
   it("flags items with more than one use, and repair kits", () => {
     expect(getItemRisks(makeItem({ maxUses: 10 }))).toEqual(["has-uses"]);
     expect(getItemRisks(makeItem({ maxUses: 1 }))).toEqual([]);

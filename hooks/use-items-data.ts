@@ -1,6 +1,6 @@
 import useSWR from "swr";
 import { isMissingItemIcon, resolveItemIcon } from "@/lib/item-icon";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
 import {
   createSWRPersistMiddleware,
@@ -17,6 +17,7 @@ import {
 import { toast as sonnerToast } from "sonner";
 import { useLanguage } from "@/contexts/language-context";
 import { ITEM_CACHE_KEY } from "@/lib/app-version";
+import { applyGunMinimums } from "@/lib/gun-minimums";
 import {
   GAME_MODES,
   toTarkovJsonGameMode,
@@ -368,8 +369,11 @@ export function useItemsData(mode: GameMode) {
     }
   }, [error, mode]);
 
+  // Applied on the way out, so cached items keep their listed values.
+  const items = useMemo(() => applyGunMinimums(data ?? []), [data]);
+
   return {
-    data: data || [],
+    data: items,
     isLoading: !error && !data,
     hasError: !!error,
     mutate,

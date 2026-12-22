@@ -1326,4 +1326,6 @@
   "League rank change in": "Смена ранга лиги через",
   "Season 1 ends in": "Сезон 1 закончится через",
   "Help us test base values": "Помогите нам проверить базовые цены",
+  "Tested min": "Мин. по тестам",
+  "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Это минимум, который стоит это оружие по нашим тестам. Верно только для точного оружия по умолчанию: со всеми заводскими деталями, разряженного и со 100% прочности.",
 }

@@ -300,7 +300,7 @@ export function gunVersion(subject: Subject): GunVersion | null {
       name: shortGunName(subject.name.replace(/ Default$/, "")),
       tag: "Default",
       instruction:
-        "Exactly as traders sell it, with all its factory parts on. Don't add or remove anything.",
+        "The default gun, with all its factory parts on. Don't add or remove anything.",
       tone: "default",
       partsLabel: parts.length ? "It should have all of these on:" : undefined,
       parts,
