@@ -166,6 +166,21 @@ describe("SupportWidget", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("stays open when clicking panel text, but closes when focus moves outside", () => {
+    const trigger = renderWidget();
+    fireEvent.click(trigger, { detail: 0 });
+    act(() => trigger.focus());
+
+    // Pressing non-focusable content blurs the trigger with no relatedTarget.
+    fireEvent.pointerDown(screen.getByText("Help keep Cultist Circle running."));
+    act(() => trigger.blur());
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    act(() => trigger.focus());
+    act(() => screen.getByRole("button", { name: "Outside" }).focus());
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("dismisses with Escape and returns focus to the trigger", () => {
     const trigger = renderWidget();
     fireEvent.click(trigger);

@@ -146,7 +146,10 @@ function SupportDisclosure() {
         setIsOpen(false);
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
+        // Clicking the panel's own text blurs with no relatedTarget. Outside
+        // presses are already handled by the pointerdown listener.
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) {
           setIsOpen(false);
         }
       }}
