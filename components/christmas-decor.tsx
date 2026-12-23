@@ -226,61 +226,65 @@ function FestiveLights() {
     <div
       ref={ref}
       aria-hidden
-      className="xmas-decor pointer-events-none absolute inset-x-0 -top-6 z-10"
+      // The calculator has a 12px horizontal gutter. Use it as swing clearance
+      // while clipping the oversized glow at the viewport edge, not the bulb.
+      className="xmas-decor pointer-events-none absolute -inset-x-3 -top-6 z-10 overflow-x-clip"
       style={{ height: LIGHTS_WIRE_SAG + 12 }}
     >
-      <svg
-        viewBox={`0 0 ${LIGHTS_WIRE_WIDTH} ${LIGHTS_WIRE_SAG}`}
-        preserveAspectRatio="none"
-        fill="none"
-        className="absolute inset-x-0 top-0 w-full"
-        style={{ height: LIGHTS_WIRE_SAG }}
-      >
-        {/* Dark cable with a dashed highlight, which reads as twisted wire. */}
-        <path
-          d={LIGHTS_WIRE_PATH}
-          stroke="#0f2e22"
-          strokeWidth={2.6}
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          d={LIGHTS_WIRE_PATH}
-          stroke="#3f7a5f"
-          strokeWidth={1}
-          strokeDasharray="4 3"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      {FESTIVE_BULBS.map((bulb, i) => (
-        <span
-          key={i}
-          data-bulb
-          // Every other bulb on phones; the five colours still alternate.
-          className={`absolute block h-6 w-3.5 origin-top ${i % 2 ? "max-sm:hidden" : ""}`}
-          style={{
-            left: `${bulb.x}%`,
-            top: bulb.y - 2,
-            marginLeft: -7,
-            transform: `rotate(${bulb.tilt}deg)`,
-          }}
+      <div className="absolute inset-x-3 inset-y-0">
+        <svg
+          viewBox={`0 0 ${LIGHTS_WIRE_WIDTH} ${LIGHTS_WIRE_SAG}`}
+          preserveAspectRatio="none"
+          fill="none"
+          className="absolute inset-x-0 top-0 w-full"
+          style={{ height: LIGHTS_WIRE_SAG }}
         >
+          {/* Dark cable with a dashed highlight, which reads as twisted wire. */}
+          <path
+            d={LIGHTS_WIRE_PATH}
+            stroke="#0f2e22"
+            strokeWidth={2.6}
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={LIGHTS_WIRE_PATH}
+            stroke="#3f7a5f"
+            strokeWidth={1}
+            strokeDasharray="4 3"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {FESTIVE_BULBS.map((bulb, i) => (
           <span
-            className="xmas-bulb-swing block h-full w-full origin-top"
-            style={{ animationDelay: `${bulb.delay * 1.3}s` }}
+            key={i}
+            data-bulb
+            // Every other bulb on phones; the five colours still alternate.
+            className={`absolute block h-6 w-3.5 origin-top ${i % 2 ? "max-sm:hidden" : ""}`}
+            style={{
+              left: `${bulb.x}%`,
+              top: bulb.y - 2,
+              marginLeft: -7,
+              transform: `rotate(${bulb.tilt}deg)`,
+            }}
           >
-            <FestiveBulbGlass color={bulb.color} />
             <span
-              className="xmas-bulb-lit absolute -inset-x-[41px] -bottom-9 -top-9"
-              data-twinkle={bulb.twinkle}
-              style={{
-                // Hot filament, tight halo, then a wide pool of colour.
-                background: `radial-gradient(ellipse 4px 7px at 50% 52%, #fff 0%, rgba(255,255,255,0.55) 45%, transparent 100%), radial-gradient(circle 20px at 50% 52%, ${bulb.color}cc 0%, ${bulb.color}55 45%, transparent 100%), radial-gradient(circle 46px at 50% 52%, ${bulb.color}38 0%, ${bulb.color}14 50%, transparent 100%)`,
-                animationDelay: `${bulb.delay}s`,
-              }}
-            />
+              className="xmas-bulb-swing block h-full w-full origin-top"
+              style={{ animationDelay: `${bulb.delay * 1.3}s` }}
+            >
+              <FestiveBulbGlass color={bulb.color} />
+              <span
+                className="xmas-bulb-lit absolute -inset-x-[41px] -bottom-9 -top-9"
+                data-twinkle={bulb.twinkle}
+                style={{
+                  // Hot filament, tight halo, then a wide pool of colour.
+                  background: `radial-gradient(ellipse 4px 7px at 50% 52%, #fff 0%, rgba(255,255,255,0.55) 45%, transparent 100%), radial-gradient(circle 20px at 50% 52%, ${bulb.color}cc 0%, ${bulb.color}55 45%, transparent 100%), radial-gradient(circle 46px at 50% 52%, ${bulb.color}38 0%, ${bulb.color}14 50%, transparent 100%)`,
+                  animationDelay: `${bulb.delay}s`,
+                }}
+              />
+            </span>
           </span>
-        </span>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

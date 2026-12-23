@@ -2027,14 +2027,13 @@ function AppContent({ contributors = [] }: AppProps) {
   // Update the refresh button UI
   return (
     <>
-      <div className="isolate min-h-screen text-gray-100 px-3 pb-6 pt-2 overflow-auto relative lg:overflow-visible">
+      <div className="isolate relative flex min-h-[calc(100dvh-57px)] flex-col text-gray-100">
         <PageBackground />
-        <div className="flex items-start justify-center gap-4">
+        <div className="flex flex-1 items-start justify-center gap-4 px-3 pt-2">
           <AdRail side="left" showFrom="xl:flex" />
 
           {/* Main Content: single column on mobile; on desktop the calculator
-              sits beside a sticky column with the summary and hot sacrifices.
-              (The wrapper above drops overflow-auto at lg so sticky works.) */}
+              sits beside a sticky column with the summary and hot sacrifices. */}
           <div className="grid w-full min-w-0 max-w-3xl grid-cols-1 items-start gap-3 py-4 mx-auto lg:max-w-none xl:max-w-[1248px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-5 lg:gap-y-4 xl:grid-cols-[minmax(0,1fr)_400px]">
             {/* Header Section */}
             <div className="lg:col-span-2">
@@ -2570,21 +2569,14 @@ function AppContent({ contributors = [] }: AppProps) {
                 </Card>
               </div>
             </div>
-
-            {/* Footer Section */}
-            <div className="lg:col-span-2">
-              <FooterSection
-                contributors={contributors}
-                onFeedbackClick={() => setIsFeedbackFormVisible(true)}
-              />
-            </div>
           </div>
 
           <AdRail side="right" showFrom="xl:flex" />
         </div>
-      </div>
-      <div className="background-credit">
-        {t("Background by {name}", { name: "Zombiee" })}
+        <FooterSection
+          contributors={contributors}
+          onFeedbackClick={() => setIsFeedbackFormVisible(true)}
+        />
       </div>
 
       {isFeedbackFormVisible && (
