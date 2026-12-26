@@ -2,9 +2,9 @@ export const GAME_MODES = ["pvp", "pve", "season"] as const;
 
 export type GameMode = (typeof GAME_MODES)[number];
 
-// Greyed out between seasons (Season 1 ended 7 Dec 2026). Set back to true once
-// Season 2 starts. Saved rituals, votes and share codes keep their Season mode.
-const SEASON_ACTIVE: boolean = false;
+// On for Season 2 (December 2026). Set to false between seasons to grey Season
+// out. Saved rituals, votes and share codes keep their Season mode.
+const SEASON_ACTIVE: boolean = true;
 
 /** Whether a mode can be picked right now. Pickers grey out the others. */
 export function isGameModeAvailable(mode: GameMode): boolean {

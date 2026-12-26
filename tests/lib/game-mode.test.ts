@@ -27,17 +27,17 @@ describe("game mode", () => {
     expect(getStoredGameMode(storage({ gameMode: "pve" }))).toBe("pve");
   });
 
-  // Season is off between seasons. Update these when Season 2 starts.
-  test("only Season is unavailable between seasons", () => {
+  // Season is on while a season runs. Update these when Season 2 ends.
+  test("every mode is available during a season", () => {
     expect(isGameModeAvailable("pvp")).toBe(true);
     expect(isGameModeAvailable("pve")).toBe(true);
-    expect(isGameModeAvailable("season")).toBe(false);
+    expect(isGameModeAvailable("season")).toBe(true);
   });
 
-  test("moves a saved Season choice to PVP between seasons", () => {
+  test("restores a saved Season choice during a season", () => {
     expect(
       getStoredGameMode(storage({ gameMode: "season", isPVE: "true" })),
-    ).toBe("pvp");
+    ).toBe("season");
   });
 
   test("migrates the legacy PVE boolean and defaults invalid values to PVP", () => {

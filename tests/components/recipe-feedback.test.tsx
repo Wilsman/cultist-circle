@@ -171,13 +171,13 @@ describe("RecipeFeedback component", () => {
     });
   });
 
-  it("greys out PVP Season on regular recipes between seasons", async () => {
+  it("offers PVP Season on regular recipes during a season", async () => {
     renderFeedback();
     fireEvent.click(
       await screen.findByRole("button", { name: /mark as worked/i }),
     );
     expect(screen.getByRole("radio", { name: "PVP" })).toBeEnabled();
-    expect(screen.getByRole("radio", { name: "PVP-S" })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "PVP-S" })).toBeEnabled();
   });
 
   it("opens a keyboard and touch accessible mode breakdown including legacy totals", async () => {
