@@ -25,6 +25,18 @@ describe("ItemLookupCommand shortcuts", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("ignores autofill keydown events that have no key", () => {
+    render(<ItemLookupCommand />);
+
+    const event = new Event("keydown", { bubbles: true });
+    const onError = vi.fn((error: ErrorEvent) => error.preventDefault());
+    window.addEventListener("error", onError);
+    window.dispatchEvent(event);
+    window.removeEventListener("error", onError);
+
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it("opens the lookup with Ctrl+K", () => {
     render(<ItemLookupCommand />);
 

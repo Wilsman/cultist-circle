@@ -46,7 +46,8 @@ export function ItemLookupCommand() {
     const prewarm = () => setActivated(true);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat) return;
-      const key = event.key.toLowerCase();
+      // Browser autofill sends keydown events without a key.
+      const key = event.key?.toLowerCase();
       if (key === "k" && (event.ctrlKey || event.metaKey) && !event.altKey) {
         event.preventDefault();
         setActivated(true);
