@@ -23,6 +23,8 @@ import { isItemNameExcluded } from "@/lib/excluded-item-names";
 import { DEFAULT_EXCLUDED_ITEMS } from "@/config/excluded-items";
 import { useLanguage } from "@/contexts/language-context";
 import { useAppSettings } from "@/hooks/use-app-settings";
+import { FleaClosedNotice } from "@/components/flea-closed-notice";
+import { isFleaOpen } from "@/lib/game-mode";
 import {
   onStoredValueChange,
   useLocalStorageNumber,
@@ -1188,6 +1190,7 @@ export function StashScan({
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           {t("Limited trial")} · {t("Check matches before saving.")}
         </p>
+        {!isFleaOpen(settings.gameMode) && <FleaClosedNotice />}
         {/* Plan settings stay in view: they drive the plan on every tab. */}
         <div
           role="group"

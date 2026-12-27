@@ -11,6 +11,23 @@ export function isGameModeAvailable(mode: GameMode): boolean {
   return SEASON_ACTIVE || mode !== "season";
 }
 
+// The flea market is switched off in Season for now (December 2026). Set to
+// true once it opens; everyone's saved price mode then applies again.
+const SEASON_FLEA_OPEN: boolean = false;
+
+/** Whether the mode has a flea market right now. Without one, use traders. */
+export function isFleaOpen(mode: GameMode): boolean {
+  return SEASON_FLEA_OPEN || mode !== "season";
+}
+
+/** The price mode to use: the saved choice, or traders while the flea is shut. */
+export function getActivePriceMode(
+  mode: GameMode,
+  saved: "flea" | "trader",
+): "flea" | "trader" {
+  return isFleaOpen(mode) ? saved : "trader";
+}
+
 export const AVAILABLE_GAME_MODES = GAME_MODES.filter(isGameModeAvailable);
 
 export type TarkovJsonGameMode = "regular" | "pve" | "pvp-season";

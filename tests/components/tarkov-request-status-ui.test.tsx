@@ -127,12 +127,18 @@ describe("Tarkov request status UI", () => {
     });
 
     renderWithLanguage(<App />);
-    fireEvent.click(await screen.findByRole("radio", { name: "Season" }));
+    const fleaNotice = /flea market is currently disabled in Season/i;
+    const season = await screen.findByRole("radio", { name: "Season" });
+    expect(screen.queryByText(fleaNotice)).not.toBeInTheDocument();
+    fireEvent.click(season);
 
     await waitFor(() => {
       expect(useItemsDataMock).toHaveBeenLastCalledWith("season");
       expect(localStorage.getItem("gameMode")).toBe("season");
     });
+    expect(screen.getByText(fleaNotice)).toBeInTheDocument();
+    // Season borrows trader prices; the saved choice stays for PVP and PVE.
+    expect(localStorage.getItem("priceMode")).toBe("flea");
     // Full-App render with real backoff waits: allow headroom under load.
   }, 15000);
 

@@ -1355,4 +1355,5 @@
   "Help us test base values": "Ajută-ne să testăm valorile de bază",
   "Tested min": "Min. testat",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Este minimul cât valorează aceste arme în testele noastre. Se aplică doar armei implicite exacte: cu toate piesele din fabrică, descărcată și la durabilitate 100%.",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Piața de vechituri este momentan dezactivată în Sezon, așa că se folosesc prețurile comercianților. Verifică nivelurile comercianților în setări.",
 }

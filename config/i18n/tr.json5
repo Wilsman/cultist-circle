@@ -1353,4 +1353,5 @@
   "Help us test base values": "Taban değerleri test etmemize yardım et",
   "Tested min": "Test edilen min.",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Testlerimize göre bu silahların en düşük değeri budur. Yalnızca tam varsayılan silah için geçerlidir: tüm fabrika parçaları takılı, boş ve %100 dayanıklılıkta.",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Bit pazarı şu anda Sezon modunda kapalı, bu yüzden tüccar fiyatları kullanılıyor. Tüccar seviyelerini ayarlardan kontrol et.",
 }

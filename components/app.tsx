@@ -110,7 +110,9 @@ import {
   GAME_MODE_LABELS,
   GAME_MODE_STORAGE_KEY,
   LEGACY_PVE_STORAGE_KEY,
+  getActivePriceMode,
   getStoredGameMode,
+  isFleaOpen,
   type GameMode,
 } from "@/lib/game-mode";
 import { resolveSharedItems } from "@/lib/share-utils";
@@ -178,6 +180,7 @@ import type {
   ItemSelectorProps,
 } from "@/components/item-selector";
 import { PageBackground } from "@/components/page-background";
+import { FleaClosedNotice } from "@/components/flea-closed-notice";
 
 // FleaPriceType and PriceMode types are imported from use-app-settings
 
@@ -246,13 +249,15 @@ function AppContent({ contributors = [] }: AppProps) {
     );
     return "lastLowPrice";
   });
-  const [priceMode, setPriceMode] = useState<PriceMode>(() => {
+  const [savedPriceMode, setPriceMode] = useState<PriceMode>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem(PRICE_MODE_KEY) as PriceMode | null;
       if (saved === "flea" || saved === "trader") return saved;
     }
     return "flea";
   });
+  const fleaOpen = isFleaOpen(mode);
+  const priceMode = getActivePriceMode(mode, savedPriceMode);
   const [traderLevels, setTraderLevels] = useState<TraderLevels>(() => {
     if (typeof window !== "undefined") {
       try {
@@ -461,9 +466,9 @@ function AppContent({ contributors = [] }: AppProps) {
   // Save priceMode to localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem(PRICE_MODE_KEY, priceMode);
+      localStorage.setItem(PRICE_MODE_KEY, savedPriceMode);
     }
-  }, [priceMode]);
+  }, [savedPriceMode]);
 
   // Save traderLevels to localStorage
   useEffect(() => {
@@ -1688,6 +1693,7 @@ function AppContent({ contributors = [] }: AppProps) {
 
     for (const combo of HOT_SACRIFICES) {
       let totalCost = 0;
+      let hasUnpricedItem = false;
       for (const ingredient of combo.ingredients) {
         // Special case: labs-g28 combo - only include Labs Access Card in cost
         if (combo.id === "labs-g28" && ingredient.name !== "Labs Access") {
@@ -1705,6 +1711,14 @@ function AppContent({ contributors = [] }: AppProps) {
           const override = overriddenPrices[match.id];
           let itemPrice: number | undefined =
             typeof override === "number" ? override : undefined;
+
+          // No flea market: traders are the only source for every item
+          if (!fleaOpen) {
+            itemPrice ??= cheapestTraderPrice(match, traderLevels);
+            if (itemPrice === undefined) hasUnpricedItem = true;
+            else totalCost += itemPrice * ingredient.count;
+            continue;
+          }
 
           // 2. For non-weapon items, use flea price directly (skip trader prices)
           if (itemPrice === undefined && isNonWeapon) {
@@ -1733,7 +1747,8 @@ function AppContent({ contributors = [] }: AppProps) {
           }
         }
       }
-      costs[combo.id] = totalCost;
+      // 0 shows as unknown, rather than a total that leaves an item out.
+      costs[combo.id] = hasUnpricedItem ? 0 : totalCost;
     }
 
     return costs;
@@ -1743,6 +1758,7 @@ function AppContent({ contributors = [] }: AppProps) {
     overriddenPrices,
     traderLevels,
     fleaPriceType,
+    fleaOpen,
   ]);
 
   // Sidebar sticks below the nav (4.5rem) when it fits the window and
@@ -2001,9 +2017,13 @@ function AppContent({ contributors = [] }: AppProps) {
     setFleaPriceType(newType);
   }, []);
 
-  const handlePriceModeChange = useCallback((newMode: PriceMode) => {
-    setPriceMode(newMode);
-  }, []);
+  const handlePriceModeChange = useCallback(
+    (newMode: PriceMode) => {
+      // While the flea is shut the settings show traders; keep the saved choice.
+      if (fleaOpen) setPriceMode(newMode);
+    },
+    [fleaOpen],
+  );
 
   const handleTraderLevelsChange = useCallback((levels: TraderLevels) => {
     setTraderLevels(levels);
@@ -2038,6 +2058,7 @@ function AppContent({ contributors = [] }: AppProps) {
             {/* Header Section */}
             <div className="lg:col-span-2">
               <HeaderSection />
+              {!fleaOpen && <FleaClosedNotice className="mt-3" />}
             </div>
 
             {/* Main Calculator Card. Below lg it joins the summary card under
@@ -2173,6 +2194,7 @@ function AppContent({ contributors = [] }: AppProps) {
                       onSacrificeSlotCountChange={handleSacrificeSlotCountChange}
                       priceMode={priceMode}
                       onPriceModeChange={handlePriceModeChange}
+                      fleaOpen={fleaOpen}
                       traderLevels={traderLevels}
                       onTraderLevelsChange={handleTraderLevelsChange}
                       fleaPriceType={fleaPriceType}
@@ -2625,7 +2647,7 @@ function AppContent({ contributors = [] }: AppProps) {
                 excludeIncompatible,
                 excludedItems: Array.from(excludedItems),
                 fleaPriceType,
-                priceMode,
+                priceMode: savedPriceMode,
                 traderLevels,
                 useLastOfferCountFilter,
                 useLevelFilter,
@@ -2683,6 +2705,7 @@ function AppContent({ contributors = [] }: AppProps) {
             onFleaPriceTypeChange={handleFleaPriceTypeChange}
             priceMode={priceMode}
             onPriceModeChange={handlePriceModeChange}
+            fleaOpen={fleaOpen}
             traderLevels={traderLevels}
             onTraderLevelsChange={handleTraderLevelsChange}
             excludedCategories={Array.from(excludedCategories)}

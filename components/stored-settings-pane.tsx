@@ -6,7 +6,8 @@ import SettingsPane from "@/components/settings-pane";
 import { DEFAULT_EXCLUDED_CATEGORY_IDS } from "@/config/item-categories";
 import { DEFAULT_EXCLUDED_ITEMS } from "@/config/excluded-items";
 import { useLanguage } from "@/contexts/language-context";
-import { useAppSettings } from "@/hooks/use-app-settings";
+import { useAppSettings, type PriceMode } from "@/hooks/use-app-settings";
+import { isFleaOpen } from "@/lib/game-mode";
 import { useItemsData } from "@/hooks/use-items-data";
 import {
   setStoredValue,
@@ -78,6 +79,16 @@ export default function StoredSettingsPane({
     [setExcludedCategories],
   );
 
+  const fleaOpen = isFleaOpen(settings.gameMode);
+  const { setPriceMode } = settings;
+  // While the flea is shut the panel shows traders; keep the saved choice.
+  const changePriceMode = useCallback(
+    (next: PriceMode) => {
+      if (fleaOpen) setPriceMode(next);
+    },
+    [fleaOpen, setPriceMode],
+  );
+
   const { priceMode, useLevelFilter, playerLevel, useLastOfferCountFilter } =
     settings;
   const lowOfferCount = useMemo(() => {
@@ -120,7 +131,7 @@ export default function StoredSettingsPane({
       excludeIncompatible,
       excludedItems: Array.from(excludedItems),
       fleaPriceType: settings.fleaPriceType,
-      priceMode,
+      priceMode: settings.savedPriceMode,
       traderLevels: settings.traderLevels,
       useLastOfferCountFilter,
       useLevelFilter,
@@ -200,7 +211,8 @@ export default function StoredSettingsPane({
       fleaPriceType={settings.fleaPriceType}
       onFleaPriceTypeChange={settings.setFleaPriceType}
       priceMode={priceMode}
-      onPriceModeChange={settings.setPriceMode}
+      onPriceModeChange={changePriceMode}
+      fleaOpen={fleaOpen}
       traderLevels={settings.traderLevels}
       onTraderLevelsChange={settings.setTraderLevels}
       excludedCategories={excludedCategories}

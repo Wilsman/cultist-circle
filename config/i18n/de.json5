@@ -1326,4 +1326,5 @@
   "Help us test base values": "Hilf uns, Basiswerte zu testen",
   "Tested min": "Getestetes Min.",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "So viel sind diese Waffen laut unseren Tests mindestens wert. Das gilt nur für die genaue Standardwaffe: mit allen Werksteilen, entladen und bei 100 % Haltbarkeit.",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Der Flohmarkt ist in der Saison derzeit deaktiviert, daher werden Händlerpreise verwendet. Prüfe deine Händlerstufen in den Einstellungen.",
 }

@@ -60,6 +60,8 @@ interface SelectorSettingsPopoverProps {
   onSacrificeSlotCountChange: (count: number) => void;
   priceMode: PriceMode;
   onPriceModeChange: (mode: PriceMode) => void;
+  /** False while the chosen game mode has no flea market. */
+  fleaOpen?: boolean;
   traderLevels: TraderLevels;
   onTraderLevelsChange: (levels: TraderLevels) => void;
   fleaPriceType: FleaPriceType;
@@ -139,6 +141,7 @@ export function SelectorSettingsPopover({
   onSacrificeSlotCountChange,
   priceMode,
   onPriceModeChange,
+  fleaOpen = true,
   traderLevels,
   onTraderLevelsChange,
   fleaPriceType,
@@ -511,6 +514,9 @@ export function SelectorSettingsPopover({
                       priceMode === value
                         ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
                         : "border-slate-700 bg-slate-950/70 text-slate-300 hover:border-slate-600",
+                      value === "flea" &&
+                        !fleaOpen &&
+                        "pointer-events-none opacity-40",
                     )}
                   >
                     <span className="font-medium">
@@ -518,6 +524,7 @@ export function SelectorSettingsPopover({
                     </span>
                     <RadioGroupItem
                       value={value}
+                      disabled={value === "flea" && !fleaOpen}
                       className="border-current text-current"
                     />
                   </label>

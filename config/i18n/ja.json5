@@ -1357,4 +1357,5 @@
   "Help us test base values": "ベース値のテストに協力してください",
   "Tested min": "検証済み最低値",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "テストで確認した、これらの銃の最低価値です。工場出荷時のパーツがすべて付き、弾が入っておらず、耐久度100%の完全なデフォルトの銃にのみ当てはまります。",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "シーズンでは現在フリーマーケットが無効のため、トレーダー価格を使用しています。設定でトレーダーレベルを確認してください。",
 }

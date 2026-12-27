@@ -17,6 +17,7 @@ import {
 import {
   AVAILABLE_GAME_MODES,
   GAME_MODE_STORAGE_KEY,
+  getActivePriceMode,
   type GameMode,
 } from "@/lib/game-mode";
 
@@ -67,7 +68,7 @@ export function useAppSettings() {
     );
 
   // Price mode
-  const [priceMode, setPriceMode] = useLocalStorageString<PriceMode>(
+  const [savedPriceMode, setPriceMode] = useLocalStorageString<PriceMode>(
     PRICE_MODE_KEY,
     "flea",
     PRICE_MODES,
@@ -121,7 +122,8 @@ export function useAppSettings() {
     // Pricing
     fleaPriceType,
     setFleaPriceType,
-    priceMode,
+    priceMode: getActivePriceMode(gameMode, savedPriceMode),
+    savedPriceMode,
     setPriceMode,
     traderLevels,
     setTraderLevels,

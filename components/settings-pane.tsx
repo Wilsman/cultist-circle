@@ -88,6 +88,8 @@ interface SettingsPaneProps {
   onFleaPriceTypeChange: (priceType: "lastLowPrice" | "avg24hPrice") => void;
   priceMode: "flea" | "trader";
   onPriceModeChange: (mode: "flea" | "trader") => void;
+  /** False while the chosen game mode has no flea market. */
+  fleaOpen?: boolean;
   traderLevels: TraderLevels;
   onTraderLevelsChange: (levels: TraderLevels) => void;
   excludedCategories: string[]; // category IDs
@@ -127,6 +129,7 @@ export default function SettingsPane({
   onFleaPriceTypeChange,
   priceMode,
   onPriceModeChange,
+  fleaOpen = true,
   traderLevels,
   onTraderLevelsChange,
   excludedCategories,
@@ -483,11 +486,13 @@ export default function SettingsPane({
                             currentPriceMode === "flea"
                               ? "border-yellow-400/50 bg-yellow-400/5"
                               : "border-white/5 bg-white/5 hover:bg-white/10",
+                            !fleaOpen && "pointer-events-none opacity-40",
                           )}
                         >
                           <div className="flex items-center gap-2">
                             <RadioGroupItem
                               value="flea"
+                              disabled={!fleaOpen}
                               id="mode-flea"
                               className="sr-only"
                             />

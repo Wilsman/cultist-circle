@@ -67,6 +67,18 @@ describe("settings away from the calculator", () => {
     expect(saved("excludedItems")).toContain("Salewa");
   });
 
+  test("shows trader prices in Season without losing the saved choice", () => {
+    localStorage.setItem("gameMode", "season");
+    localStorage.setItem("priceMode", "flea");
+    render(<StoredSettingsPane onClose={vi.fn()} />);
+    expect(pane.priceMode).toBe("trader");
+    expect(pane.fleaOpen).toBe(false);
+
+    // The panel reports its current choice as soon as it opens.
+    act(() => pane.onPriceModeChange("trader"));
+    expect(localStorage.getItem("priceMode")).toBe("flea");
+  });
+
   test("imports a profile, keeping the items to the saved slots", async () => {
     render(<StoredSettingsPane onClose={vi.fn()} />);
     await act(() =>

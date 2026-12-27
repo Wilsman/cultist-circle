@@ -1331,4 +1331,5 @@
   "Help us test base values": "Помогите нам проверить базовые цены",
   "Tested min": "Мин. по тестам",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Это минимум, который стоит это оружие по нашим тестам. Верно только для точного оружия по умолчанию: со всеми заводскими деталями, разряженного и со 100% прочности.",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Барахолка сейчас отключена в режиме «Сезон», поэтому используются цены торговцев. Проверьте уровни торговцев в настройках.",
 }

@@ -1353,4 +1353,5 @@
   "Help us test base values": "Pomozte nám testovat základní hodnoty",
   "Tested min": "Testované min.",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tolik mají tyto zbraně podle našich testů nejméně. Platí to jen pro přesně výchozí zbraň: se všemi továrními díly, vybitou a se 100% odolností.",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Flea Market je v Sezóně momentálně vypnutý, proto se používají ceny obchodníků. Zkontroluj si úrovně obchodníků v nastavení.",
 }

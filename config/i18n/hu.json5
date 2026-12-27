@@ -1355,4 +1355,5 @@
   "Help us test base values": "Segíts tesztelni az alapértékeket",
   "Tested min": "Tesztelt min.",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "A tesztjeink szerint ezek a fegyverek legalább ennyit érnek. Csak a pontos alapfegyverre igaz: minden gyári alkatrésszel, kiürítve és 100%-os tartóssággal.",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "A bolhapiac jelenleg ki van kapcsolva az Évad módban, ezért a kereskedői árakat használjuk. Ellenőrizd a kereskedői szintjeidet a beállításokban.",
 }

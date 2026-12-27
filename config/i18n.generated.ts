@@ -1350,7 +1350,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Sezóna 1 končí za",
     "Help us test base values": "Pomozte nám testovat základní hodnoty",
     "Tested min": "Testované min.",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tolik mají tyto zbraně podle našich testů nejméně. Platí to jen pro přesně výchozí zbraň: se všemi továrními díly, vybitou a se 100% odolností."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tolik mají tyto zbraně podle našich testů nejméně. Platí to jen pro přesně výchozí zbraň: se všemi továrními díly, vybitou a se 100% odolností.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Flea Market je v Sezóně momentálně vypnutý, proto se používají ceny obchodníků. Zkontroluj si úrovně obchodníků v nastavení."
   },
   "de": {
     "· no time recorded": "· keine Zeit erfasst",
@@ -2673,7 +2674,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Season 1 endet in",
     "Help us test base values": "Hilf uns, Basiswerte zu testen",
     "Tested min": "Getestetes Min.",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "So viel sind diese Waffen laut unseren Tests mindestens wert. Das gilt nur für die genaue Standardwaffe: mit allen Werksteilen, entladen und bei 100 % Haltbarkeit."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "So viel sind diese Waffen laut unseren Tests mindestens wert. Das gilt nur für die genaue Standardwaffe: mit allen Werksteilen, entladen und bei 100 % Haltbarkeit.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Der Flohmarkt ist in der Saison derzeit deaktiviert, daher werden Händlerpreise verwendet. Prüfe deine Händlerstufen in den Einstellungen."
   },
   "en": {
     "FiR": "FiR",
@@ -2683,7 +2685,8 @@ export const GENERATED_MESSAGES = {
     "{count} random items from this pool": "{count} random items from this pool",
     "Duplicates possible": "Duplicates possible",
     "League rank change in": "League rank change in",
-    "Season 1 ends in": "Season 1 ends in"
+    "Season 1 ends in": "Season 1 ends in",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings."
   },
   "es": {
     "· no time recorded": "· sin hora registrada",
@@ -4035,7 +4038,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "La Temporada 1 termina en",
     "Help us test base values": "Ayúdanos a probar valores base",
     "Tested min": "Mín. probado",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Es lo mínimo que valen estas armas según nuestras pruebas. Solo cuenta para el arma exacta por defecto: con todas las piezas de fábrica, descargada y con 100 % de durabilidad."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Es lo mínimo que valen estas armas según nuestras pruebas. Solo cuenta para el arma exacta por defecto: con todas las piezas de fábrica, descargada y con 100 % de durabilidad.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "El mercado de pulgas está desactivado en Temporada por ahora, así que se usan los precios de los comerciantes. Revisa tus niveles de comerciantes en los ajustes."
   },
   "fr": {
     "· no time recorded": "· aucune heure enregistrée",
@@ -5357,7 +5361,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "La Saison 1 se termine dans",
     "Help us test base values": "Aidez-nous à tester les valeurs de base",
     "Tested min": "Min. testé",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "C'est le minimum que valent ces armes d'après nos tests. Cela ne compte que pour l'arme par défaut exacte : toutes les pièces d'origine, déchargée et à 100 % de durabilité."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "C'est le minimum que valent ces armes d'après nos tests. Cela ne compte que pour l'arme par défaut exacte : toutes les pièces d'origine, déchargée et à 100 % de durabilité.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Le marché aux puces est actuellement désactivé en Saison, les prix des marchands sont donc utilisés. Vérifie tes niveaux de marchands dans les paramètres."
   },
   "hu": {
     "· no time recorded": "· nincs rögzített idő",
@@ -6709,7 +6714,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Az 1. szezon vége:",
     "Help us test base values": "Segíts tesztelni az alapértékeket",
     "Tested min": "Tesztelt min.",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "A tesztjeink szerint ezek a fegyverek legalább ennyit érnek. Csak a pontos alapfegyverre igaz: minden gyári alkatrésszel, kiürítve és 100%-os tartóssággal."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "A tesztjeink szerint ezek a fegyverek legalább ennyit érnek. Csak a pontos alapfegyverre igaz: minden gyári alkatrésszel, kiürítve és 100%-os tartóssággal.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "A bolhapiac jelenleg ki van kapcsolva az Évad módban, ezért a kereskedői árakat használjuk. Ellenőrizd a kereskedői szintjeidet a beállításokban."
   },
   "it": {
     "· no time recorded": "· nessun orario registrato",
@@ -8061,7 +8067,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "La Stagione 1 termina tra",
     "Help us test base values": "Aiutaci a testare i valori base",
     "Tested min": "Min. testato",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "È il minimo che valgono queste armi secondo i nostri test. Vale solo per l'arma predefinita esatta: con tutte le parti di fabbrica, scarica e al 100% di durabilità."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "È il minimo che valgono queste armi secondo i nostri test. Vale solo per l'arma predefinita esatta: con tutte le parti di fabbrica, scarica e al 100% di durabilità.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Il mercato delle pulci è al momento disattivato in Stagione, quindi si usano i prezzi dei mercanti. Controlla i livelli dei mercanti nelle impostazioni."
   },
   "ja": {
     "· no time recorded": "· 時間未記録",
@@ -9415,7 +9422,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "シーズン1終了まで",
     "Help us test base values": "ベース値のテストに協力してください",
     "Tested min": "検証済み最低値",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "テストで確認した、これらの銃の最低価値です。工場出荷時のパーツがすべて付き、弾が入っておらず、耐久度100%の完全なデフォルトの銃にのみ当てはまります。"
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "テストで確認した、これらの銃の最低価値です。工場出荷時のパーツがすべて付き、弾が入っておらず、耐久度100%の完全なデフォルトの銃にのみ当てはまります。",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "シーズンでは現在フリーマーケットが無効のため、トレーダー価格を使用しています。設定でトレーダーレベルを確認してください。"
   },
   "ko": {
     "· no time recorded": "· 기록된 시간 없음",
@@ -10766,7 +10774,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "시즌 1 종료까지",
     "Help us test base values": "기본 가치 테스트를 도와주세요",
     "Tested min": "검증된 최솟값",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "테스트로 확인한 이 총들의 최소 가치입니다. 기본 부품이 모두 달려 있고, 탄약이 없으며, 내구도가 100%인 정확한 기본 총에만 적용됩니다."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "테스트로 확인한 이 총들의 최소 가치입니다. 기본 부품이 모두 달려 있고, 탄약이 없으며, 내구도가 100%인 정확한 기본 총에만 적용됩니다.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "현재 시즌에서는 플리마켓이 비활성화되어 상인 가격을 사용합니다. 설정에서 상인 레벨을 확인하세요."
   },
   "pl": {
     "· no time recorded": "· brak zapisanej godziny",
@@ -12098,7 +12107,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Sezon 1 kończy się za",
     "Help us test base values": "Pomóż nam testować wartości bazowe",
     "Tested min": "Min. z testów",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tyle według naszych testów te bronie są warte co najmniej. Dotyczy to tylko dokładnie domyślnej broni: ze wszystkimi fabrycznymi częściami, rozładowanej i ze 100% wytrzymałości."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tyle według naszych testów te bronie są warte co najmniej. Dotyczy to tylko dokładnie domyślnej broni: ze wszystkimi fabrycznymi częściami, rozładowanej i ze 100% wytrzymałości.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Pchli targ jest obecnie wyłączony w trybie Sezon, dlatego używane są ceny handlarzy. Sprawdź poziomy handlarzy w ustawieniach."
   },
   "pt": {
     "· no time recorded": "· sem horário registado",
@@ -13453,7 +13463,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "A Temporada 1 termina em",
     "Help us test base values": "Ajude-nos a testar valores base",
     "Tested min": "Mín. testado",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "É o mínimo que estas armas valem nos nossos testes. Só conta para a arma padrão exata: com todas as peças de fábrica, descarregada e com 100% de durabilidade."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "É o mínimo que estas armas valem nos nossos testes. Só conta para a arma padrão exata: com todas as peças de fábrica, descarregada e com 100% de durabilidade.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "O mercado de pulgas está desativado na Temporada por enquanto, por isso são usados os preços dos comerciantes. Confira os níveis dos comerciantes nas configurações."
   },
   "ro": {
     "· no time recorded": "· fără oră înregistrată",
@@ -14805,7 +14816,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Sezonul 1 se încheie în",
     "Help us test base values": "Ajută-ne să testăm valorile de bază",
     "Tested min": "Min. testat",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Este minimul cât valorează aceste arme în testele noastre. Se aplică doar armei implicite exacte: cu toate piesele din fabrică, descărcată și la durabilitate 100%."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Este minimul cât valorează aceste arme în testele noastre. Se aplică doar armei implicite exacte: cu toate piesele din fabrică, descărcată și la durabilitate 100%.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Piața de vechituri este momentan dezactivată în Sezon, așa că se folosesc prețurile comercianților. Verifică nivelurile comercianților în setări."
   },
   "ru": {
     "· no time recorded": "· время не записано",
@@ -16133,7 +16145,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Сезон 1 закончится через",
     "Help us test base values": "Помогите нам проверить базовые цены",
     "Tested min": "Мин. по тестам",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Это минимум, который стоит это оружие по нашим тестам. Верно только для точного оружия по умолчанию: со всеми заводскими деталями, разряженного и со 100% прочности."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Это минимум, который стоит это оружие по нашим тестам. Верно только для точного оружия по умолчанию: со всеми заводскими деталями, разряженного и со 100% прочности.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Барахолка сейчас отключена в режиме «Сезон», поэтому используются цены торговцев. Проверьте уровни торговцев в настройках."
   },
   "sk": {
     "· no time recorded": "· čas nezaznamenaný",
@@ -17483,7 +17496,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Sezóna 1 končí o",
     "Help us test base values": "Pomôžte nám testovať základné hodnoty",
     "Tested min": "Testované min.",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Toľko majú tieto zbrane podľa našich testov najmenej. Platí to len pre presne predvolenú zbraň: so všetkými továrenskými dielmi, vybitú a so 100 % odolnosťou."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Toľko majú tieto zbrane podľa našich testov najmenej. Platí to len pre presne predvolenú zbraň: so všetkými továrenskými dielmi, vybitú a so 100 % odolnosťou.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Flea Market je v Sezóne momentálne vypnutý, preto sa používajú ceny obchodníkov. Skontroluj si úrovne obchodníkov v nastaveniach."
   },
   "tr": {
     "· no time recorded": "· kayıtlı zaman yok",
@@ -18833,7 +18847,8 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "Sezon 1 bitimine",
     "Help us test base values": "Taban değerleri test etmemize yardım et",
     "Tested min": "Test edilen min.",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Testlerimize göre bu silahların en düşük değeri budur. Yalnızca tam varsayılan silah için geçerlidir: tüm fabrika parçaları takılı, boş ve %100 dayanıklılıkta."
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Testlerimize göre bu silahların en düşük değeri budur. Yalnızca tam varsayılan silah için geçerlidir: tüm fabrika parçaları takılı, boş ve %100 dayanıklılıkta.",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Bit pazarı şu anda Sezon modunda kapalı, bu yüzden tüccar fiyatları kullanılıyor. Tüccar seviyelerini ayarlardan kontrol et."
   },
   "zh": {
     "· no time recorded": "· 未记录时间",
@@ -20184,6 +20199,7 @@ export const GENERATED_MESSAGES = {
     "Season 1 ends in": "第一赛季结束倒计时",
     "Help us test base values": "帮我们测试基础价值",
     "Tested min": "实测最低",
-    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "这是我们测试得出的这些枪械的最低价值。仅适用于完全默认的枪械:所有出厂配件齐全、未装弹且耐久度为 100%。"
+    "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "这是我们测试得出的这些枪械的最低价值。仅适用于完全默认的枪械:所有出厂配件齐全、未装弹且耐久度为 100%。",
+    "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "赛季模式目前已关闭跳蚤市场，因此使用商人价格。请在设置中检查你的商人等级。"
   }
 } as const;

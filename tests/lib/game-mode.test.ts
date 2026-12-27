@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   fromTarkovJsonGameMode,
+  getActivePriceMode,
   getStoredGameMode,
   isGameModeAvailable,
   toTarkovJsonGameMode,
@@ -38,6 +39,13 @@ describe("game mode", () => {
     expect(
       getStoredGameMode(storage({ gameMode: "season", isPVE: "true" })),
     ).toBe("season");
+  });
+
+  // The flea is switched off in Season. Update this when it opens.
+  test("uses trader prices in Season and the saved choice elsewhere", () => {
+    expect(getActivePriceMode("season", "flea")).toBe("trader");
+    expect(getActivePriceMode("pvp", "flea")).toBe("flea");
+    expect(getActivePriceMode("pve", "trader")).toBe("trader");
   });
 
   test("migrates the legacy PVE boolean and defaults invalid values to PVP", () => {

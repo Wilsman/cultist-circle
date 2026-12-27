@@ -1354,4 +1354,5 @@
   "Help us test base values": "帮我们测试基础价值",
   "Tested min": "实测最低",
   "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "这是我们测试得出的这些枪械的最低价值。仅适用于完全默认的枪械:所有出厂配件齐全、未装弹且耐久度为 100%。",
+  "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "赛季模式目前已关闭跳蚤市场，因此使用商人价格。请在设置中检查你的商人等级。",
 }
