@@ -25,10 +25,6 @@ import {
   Lock,
   Star,
 } from "lucide-react";
-import {
-  getItemLevelRequirement,
-  getCategoryLevelRequirementByName,
-} from "@/config/flea-level-requirements";
 import { useLanguage } from "@/contexts/language-context";
 
 // Trader image mapping
@@ -195,15 +191,7 @@ export function VirtualizedTable({
               }, null)
           : null;
 
-      const itemLevelReq = getItemLevelRequirement(item.name);
-      const categoryLevelReqs =
-        item.categories?.map((cat) =>
-          getCategoryLevelRequirementByName(cat.name),
-        ) || [];
-      const maxCategoryReq =
-        categoryLevelReqs.length > 0 ? Math.max(...categoryLevelReqs) : 0;
-      // An item-specific requirement wins over the category requirement
-      const fleaLevelRequirement = itemLevelReq ?? maxCategoryReq;
+      const fleaLevelRequirement = item.minLevelForFlea ?? 0;
 
       const favorite = isFavorite?.(item.id) ?? false;
       const favoriteLabel = favorite

@@ -29,6 +29,8 @@ export interface SimplifiedItem {
   lastLowPrice?: number;
   updated?: string; // Upstream timestamps are serialized as strings
   lastOfferCount?: number;
+  /** Player level that unlocks this item on the flea. 0 means no extra limit. */
+  minLevelForFlea?: number;
   height?: number;
   width?: number;
   categories?: string[]; // Made optional to match DB schema

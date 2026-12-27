@@ -22,6 +22,7 @@ export interface ShopItem {
   name: string;
   basePrice: number;
   lastLowPrice: number | null;
+  minLevelForFlea?: number | null;
   categories: { name: string }[];
   buyFor: {
     priceRUB: number;
@@ -59,6 +60,9 @@ const FLEA_SANITY_RATIO = 0.1;
 export function canUseFlea(item: ShopItem, playerLevel?: number): boolean {
   if (playerLevel === undefined) return true;
   if (playerLevel < FLEA_UNLOCK_LEVEL) return false;
+  if (typeof item.minLevelForFlea === "number") {
+    return playerLevel >= item.minLevelForFlea;
+  }
   const itemLevel = getItemLevelRequirement(item.name);
   if (itemLevel !== undefined) return playerLevel >= itemLevel;
   return item.categories.every(

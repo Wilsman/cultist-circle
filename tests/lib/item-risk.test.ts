@@ -72,6 +72,15 @@ describe("getItemFleaLevel", () => {
     ).toBe(25);
     expect(getItemFleaLevel(makeItem({}))).toBe(0);
   });
+
+  it("prefers the level tarkov.dev gives for the item", () => {
+    const rifle = { categories: [id("Weapon"), "5447b5f14bdc2d61278b4567"] };
+    expect(getItemFleaLevel(makeItem({ ...rifle, minLevelForFlea: 40 }))).toBe(
+      40,
+    );
+    // 0 is a real answer: no extra level needed.
+    expect(getItemFleaLevel(makeItem({ ...rifle, minLevelForFlea: 0 }))).toBe(0);
+  });
 });
 
 describe("isBrokenExcludedItem", () => {

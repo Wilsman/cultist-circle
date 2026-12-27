@@ -2,7 +2,8 @@
  * Flea Market Level Requirements
  * 
  * Some items on the Flea Market are only purchasable once you reach a certain level.
- * This configuration supports:
+ * tarkov.dev's own level for each item (`minLevelForFlea`) is used first. This
+ * list is the fallback, and supports:
  * 1. Category-level requirements (applies to all items in a category)
  * 2. Individual item requirements (overrides category requirements for specific items)
  * 
@@ -41,7 +42,6 @@ export const CATEGORY_LEVEL_REQUIREMENTS: CategoryLevelRequirement[] = [
   
   // Weapons
   { categoryId: "5447b5f14bdc2d61278b4567", categoryName: "Assault rifle", levelRequirement: 25 },
-  { categoryId: "5447b5fc4bdc2d87278b4567", categoryName: "Assault carbine", levelRequirement: 25 },
   { categoryId: "5447b6254bdc2dc3278b4568", categoryName: "Sniper rifle", levelRequirement: 20 },
   { categoryId: "5447bed64bdc2d97278b4568", categoryName: "Machinegun", levelRequirement: 25 },
   { categoryId: "5447b6194bdc2d67278b4567", categoryName: "Marksman rifle", levelRequirement: 25 },
@@ -72,8 +72,6 @@ export const CATEGORY_LEVEL_REQUIREMENTS: CategoryLevelRequirement[] = [
   
   // Gear
   { categoryId: "5448e53e4bdc2d60728b4567", categoryName: "Backpack", levelRequirement: 25 },
-  { categoryId: "5448e5724bdc2ddf718b4568", categoryName: "Vis. observ. device", levelRequirement: 20 },
-  { categoryId: "55802f3e4bdc2de7118b4584", categoryName: "Gear mod", levelRequirement: 30 },
   { categoryId: "5a341c4086f77401f2541505", categoryName: "Headwear", levelRequirement: 20 },
   { categoryId: "5795f317245977243854e041", categoryName: "Common container", levelRequirement: 25 },
   { categoryId: "5671435f4bdc2d96058b4569", categoryName: "Locking container", levelRequirement: 25 },
@@ -102,6 +100,7 @@ export const ITEM_LEVEL_REQUIREMENTS: ItemLevelRequirement[] = [
   { itemName: "Vpx Flash Storage Module", levelRequirement: 35 },
   { itemName: "Virtex Programmable Processor", levelRequirement: 35 },
   { itemName: "Old firesteel", levelRequirement: 30 },
+  { itemName: "Injector case", levelRequirement: 35 },
   
   // Add more individual items as needed:
   // { itemName: "Item Name Here", levelRequirement: XX },

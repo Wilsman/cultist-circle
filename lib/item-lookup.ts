@@ -9,10 +9,7 @@ import { extractItemName } from "@/lib/recipe-item-matcher";
 import { DEFAULT_EXCLUDED_ITEMS } from "@/config/excluded-items";
 import { RITUAL_6H_EXCLUSIONS } from "@/config/ritual-exclusions";
 import { isItemNameExcluded } from "@/lib/excluded-item-names";
-import {
-  getCategoryLevelRequirement,
-  getItemLevelRequirement,
-} from "@/config/flea-level-requirements";
+import { getItemFleaLevel } from "@/lib/item-risk";
 import type { GameMode } from "@/lib/game-mode";
 
 export const ITEM_LOOKUP_RESULT_LIMIT = 50;
@@ -161,20 +158,7 @@ export function getTraderBuyOffers(item: SimplifiedItem): TraderBuyOffer[] {
 }
 
 export function getFleaLevelRequirement(item: SimplifiedItem): number {
-  for (const name of [
-    item.englishName,
-    item.name,
-    item.englishShortName,
-    item.shortName,
-  ]) {
-    if (!name) continue;
-    const requirement = getItemLevelRequirement(name);
-    if (requirement !== undefined) return requirement;
-  }
-  return Math.max(
-    0,
-    ...(item.categories ?? []).map(getCategoryLevelRequirement),
-  );
+  return getItemFleaLevel(item);
 }
 
 export function getItemSlots(item: SimplifiedItem): number {

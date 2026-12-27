@@ -24,6 +24,7 @@ const itemResponse = {
         width: 2,
         height: 1,
         lastOfferCount: 12,
+        minLevelForFlea: 35,
         iconLink: "https://assets.tarkov.dev/item1-icon.webp",
         link: "https://tarkov.dev/item/test-item",
         categories: ["cat1"],
@@ -151,6 +152,7 @@ describe("Tarkov.dev JSON fetchers", () => {
       ],
     });
     expect(english.items[0].lastLowPrice).toBeUndefined();
+    expect(english.items[0].minLevelForFlea).toBe(35);
     expect(german.items[0]).toMatchObject({
       name: "Testgegenstand",
       shortName: "Gegenstand",

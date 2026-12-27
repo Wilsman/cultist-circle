@@ -342,6 +342,7 @@ interface TarkovJsonItem {
   width?: number;
   height?: number;
   lastOfferCount?: number | null;
+  minLevelForFlea?: number | null;
   iconLink?: string;
   link?: string;
   categories?: string[];
@@ -551,6 +552,7 @@ function mapJsonSimplifiedItem(
     width: item.width,
     height: item.height,
     lastOfferCount: item.lastOfferCount ?? undefined,
+    minLevelForFlea: item.minLevelForFlea ?? undefined,
     iconLink: resolveItemIcon(item.iconLink),
     link: item.link,
     maxUses: getItemMaxUses(item.properties),
@@ -593,6 +595,7 @@ function mapJsonMinimalItem(
     basePrice: normalizeBasePrice(item.basePrice),
     lastLowPrice: item.lastLowPrice,
     avg24hPrice: item.avg24hPrice,
+    minLevelForFlea: item.minLevelForFlea,
     categories: mapJsonCategories(item, bundle).map(({ name }) => ({ name })),
     link: item.link ?? "",
     sellFor: (item.sellToTrader ?? []).map((offer) => ({
@@ -983,6 +986,8 @@ export interface MinimalItem {
   basePrice: number;
   lastLowPrice: number | null;
   avg24hPrice: number | null;
+  /** Player level that unlocks this item on the flea. 0 means no extra limit. */
+  minLevelForFlea?: number | null;
   categories: {
     name: string;
   }[];

@@ -66,10 +66,11 @@ export function getItemRisks(item: SimplifiedItem): ItemRisk[] {
 }
 
 /**
- * Player level needed to buy the item on the flea market. An item-specific
- * rule wins; otherwise the strictest of its categories applies. 0 means none.
+ * Player level needed to buy the item on the flea market. 0 means none.
+ * tarkov.dev's level for the item wins; the hand-kept list is only a fallback.
  */
 export function getItemFleaLevel(item: SimplifiedItem): number {
+  if (typeof item.minLevelForFlea === "number") return item.minLevelForFlea;
   const names = [
     item.englishName,
     item.name,
