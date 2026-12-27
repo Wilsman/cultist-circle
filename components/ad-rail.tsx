@@ -22,7 +22,9 @@ export function AdRail({ side, showFrom }: AdRailProps) {
         showFrom,
       )}
     >
-      <div className="sticky top-4 h-[600px] w-[160px]">
+      {/* AdSense can serve a creative wider than the slot; clip it so the page
+          never scrolls sideways. */}
+      <div className="sticky top-4 h-[600px] w-[160px] overflow-hidden">
         <AdBanner dataAdSlot={RAIL_SLOTS[side]} size={RAIL_AD_SIZE} />
       </div>
     </aside>
