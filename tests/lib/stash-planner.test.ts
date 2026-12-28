@@ -67,6 +67,35 @@ function makeInput(
 }
 
 describe("planFromStash", () => {
+  it("leaves out sets that don't fit in the circle next to pinned items", () => {
+    const pack = { ...makeItem("pack", 200_000, 10_000), width: 5, height: 6 };
+    const small = makeItem("small", 200_000, 50_000);
+    const inventory = makeInventory({ pack: { count: 2 }, small: { count: 2 } });
+    const input = makeInput([pack, small], inventory, { threshold: 400_000 });
+
+    const keys = (result: ReturnType<typeof planFromStash>) =>
+      result!.plan.picks.map((pick) => pick.key).sort();
+    expect(keys(planFromStash(input))).toEqual(["pack", "small"]);
+    expect(
+      keys(
+        planFromStash({
+          ...input,
+          selectedItems: [pack, null, null, null, null],
+          pinnedItems: [true, false, false, false, false],
+        }),
+      ),
+    ).toEqual(["small"]);
+  });
+
+  it("still shows the cheapest set when nothing fits", () => {
+    const pack = { ...makeItem("pack", 200_000), width: 5, height: 6 };
+    const input = makeInput([pack], makeInventory({ pack: { count: 2 } }), {
+      threshold: 400_000,
+    });
+
+    expect(planFromStash(input)!.plan.picks).toEqual([{ key: "pack", count: 2 }]);
+  });
+
   it("keeps pinned items, counts them toward the threshold and never reuses their units", () => {
     const a = makeItem("a", 300000, 1); // cheap: would be picked if available
     const b = makeItem("b", 150000, 2);

@@ -3,7 +3,11 @@
 // threshold. Going over the threshold costs nothing in-game, so overshoot is
 // never penalised and fewer items are fine.
 
-import { planSacrifice, type OwnedItem } from "@/lib/stash-scan/optimize";
+import {
+  planSacrifice,
+  planSacrificeThatFits,
+  type OwnedItem,
+} from "@/lib/stash-scan/optimize";
 import { sacrificeBaseValue } from "@/lib/stash-scan/owned-items";
 import type { TraderLevels } from "@/components/ui/trader-level-selector";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
@@ -44,6 +48,8 @@ export interface MarketPlanInput {
   avoid?: ReadonlySet<string>;
   /** Pool size for the exact solver; keeps large item lists fast. */
   poolSize?: number;
+  /** Whether these item ids fit in the circle together. */
+  fits?: (ids: string[]) => boolean;
 }
 
 export interface MarketPlan {
@@ -123,7 +129,9 @@ export function planFromMarket(input: MarketPlanInput): MarketPlan | null {
     baseValue: c.baseValue,
     cost: c.cost,
   }));
-  const plan = planSacrifice(owned, remaining, slots);
+  const plan = input.fits
+    ? planSacrificeThatFits(owned, remaining, slots, input.fits)
+    : planSacrifice(owned, remaining, slots);
   if (!plan) return null;
   return {
     ids: plan.picks.flatMap((pick) =>

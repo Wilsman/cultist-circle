@@ -106,3 +106,81 @@ export function planSacrifice(
     totalCost: best.cost,
   };
 }
+
+// Stops a hopeless search from freezing the page.
+const MAX_FIT_STEPS = 1_000_000;
+
+/**
+ * The cheapest plan whose items also pass `fits`, or null when none does.
+ * Adding an item must never turn a set that doesn't fit into one that does.
+ */
+export function planSacrificeThatFits(
+  owned: OwnedItem[],
+  threshold: number,
+  maxSlots: number,
+  fits: (keys: string[]) => boolean,
+): SacrificePlan | null {
+  const cheapest = planSacrifice(owned, threshold, maxSlots);
+  if (!cheapest) return null;
+  const keysOf = (picks: SacrificePick[]) =>
+    picks.flatMap(({ key, count }) => Array<string>(count).fill(key));
+  if (fits(keysOf(cheapest.picks))) return cheapest;
+
+  // Best value for money first, so the rest of the list bounds the cost of
+  // whatever value is still missing.
+  const items = owned
+    .filter(
+      (item) =>
+        Number.isFinite(item.baseValue) &&
+        item.baseValue > 0 &&
+        Number.isFinite(item.cost) &&
+        item.cost >= 0 &&
+        item.count >= 1,
+    )
+    .sort((a, b) => a.cost / a.baseValue - b.cost / b.baseValue);
+  const bestValueFrom = new Array<number>(items.length + 1).fill(0);
+  for (let i = items.length - 1; i >= 0; i--)
+    bestValueFrom[i] = Math.max(items[i].baseValue, bestValueFrom[i + 1]);
+
+  let best: { keys: string[]; value: number; cost: number } | null = null;
+  let steps = 0;
+  const keys: string[] = [];
+  const search = (from: number, used: number, value: number, cost: number) => {
+    const slotsLeft = Math.floor(maxSlots) - keys.length;
+    for (let i = from; i < items.length; i++) {
+      const item = items[i];
+      const missing = threshold - value;
+      if (missing > slotsLeft * bestValueFrom[i]) return;
+      if (best && cost + (missing * item.cost) / item.baseValue >= best.cost)
+        return;
+      if (++steps > MAX_FIT_STEPS) return;
+      const usedOfItem = i === from ? used : 0;
+      if (usedOfItem >= Math.floor(item.count)) continue;
+      const nextValue = value + item.baseValue;
+      const nextCost = cost + item.cost;
+      if (best && nextCost >= best.cost) continue;
+      if (nextValue < threshold && slotsLeft === 1) continue;
+      keys.push(item.key);
+      if (fits(keys)) {
+        if (nextValue >= threshold)
+          best = { keys: [...keys], value: nextValue, cost: nextCost };
+        else search(i, usedOfItem + 1, nextValue, nextCost);
+      }
+      keys.pop();
+    }
+  };
+  search(0, 0, 0, 0);
+  const found = best as { keys: string[]; value: number; cost: number } | null;
+  if (!found) return null;
+
+  const counts = new Map<string, number>();
+  for (const key of found.keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return {
+    picks: [...counts]
+      .map(([key, count]) => ({ key, count }))
+      .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)),
+    itemCount: found.keys.length,
+    totalBaseValue: found.value,
+    totalCost: found.cost,
+  };
+}

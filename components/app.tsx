@@ -48,7 +48,7 @@ import {
 } from "@/lib/calculator-settings";
 import { SETTINGS_OPEN_EVENT } from "@/components/settings-command";
 import { SimplifiedItem } from "@/types/SimplifiedItem";
-import { doItemsFitInBox } from "../lib/fit-items-in-box";
+import { createFitChecker, doItemsFitInBox } from "../lib/fit-items-in-box";
 import {
   TraderLevels,
   DEFAULT_TRADER_LEVELS,
@@ -1585,6 +1585,13 @@ function AppContent({ contributors = [] }: AppProps) {
         });
       }
 
+      // Pinned items take up room in the circle too.
+      const fitsNextToPinned = createFitChecker(
+        activeSlots.filter((_, i) => isPinned(i)),
+      );
+      const fits = (ids: string[]) =>
+        fitsNextToPinned(ids.map((id) => itemsById.get(id)));
+
       // Preserve overridden prices for items that remain selected
       const applySelection = (next: Array<SimplifiedItem | null>) => {
         const newOverriddenPrices = { ...overriddenPrices };
@@ -1602,7 +1609,9 @@ function AppContent({ contributors = [] }: AppProps) {
       // One slot left: cheapest single item that clears the rest; re-roll
       // steps to the next-cheapest.
       if (slotsLeft === 1) {
-        const singles = singleSlotCandidates(candidates, remainingThreshold);
+        const clearers = singleSlotCandidates(candidates, remainingThreshold);
+        const fitting = clearers.filter((c) => fits([c.id]));
+        const singles = fitting.length > 0 ? fitting : clearers;
         if (singles.length === 0) {
           sonnerToast.error(t("Auto Select"), {
             description: t(
@@ -1647,13 +1656,19 @@ function AppContent({ contributors = [] }: AppProps) {
               )
               .map((item) => item.id)
           : [],
-        planWithout: (avoid) =>
-          planFromMarket({
+        planWithout: (avoid) => {
+          const input = {
             candidates,
             remaining: remainingThreshold,
             slots: slotsLeft,
             avoid,
-          }),
+          };
+          return (
+            planFromMarket({ ...input, fits }) ??
+            // Nothing fits: show the cheapest set with the size warning.
+            (avoid ? null : planFromMarket(input))
+          );
+        },
         idsOf: (combo) => combo.ids,
       });
       rerollMemoryRef.current = memory;

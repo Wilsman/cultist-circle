@@ -6,6 +6,7 @@ import {
 } from "@/lib/stash-inventory";
 import {
   planSacrifice,
+  planSacrificeThatFits,
   type OwnedItem,
   type SacrificePlan,
 } from "@/lib/stash-scan/optimize";
@@ -14,6 +15,7 @@ import {
   valueGivenUp,
   type PricingSettings,
 } from "@/lib/stash-scan/owned-items";
+import { createFitChecker } from "@/lib/fit-items-in-box";
 import { isItemNameExcluded } from "@/lib/excluded-item-names";
 import { isRecipeOverrideItem } from "@/lib/recipe-override-items";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
@@ -100,7 +102,13 @@ export function planFromStash(input: StashPlanInput): StashPlanResult | null {
     reserved.set(item.id, (reserved.get(item.id) ?? 0) + 1);
   }
   const owned = ownedFromInventory({ ...input, reserved });
-  const plan = planSacrifice(owned, remaining, slotsLeft);
+  const fitsNextToPinned = createFitChecker(pinnedIds);
+  const plan =
+    planSacrificeThatFits(owned, remaining, slotsLeft, (keys) =>
+      fitsNextToPinned(keys.map((key) => input.itemsById.get(key))),
+    ) ??
+    // Nothing fits: show the cheapest set with the size warning.
+    (input.avoid ? null : planSacrifice(owned, remaining, slotsLeft));
   if (!plan) return null;
 
   const slots: Array<SimplifiedItem | null> = [...selectedItems];

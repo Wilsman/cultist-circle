@@ -1,4 +1,8 @@
-import { planSacrifice, type OwnedItem } from "@/lib/stash-scan/optimize";
+import {
+  planSacrifice,
+  planSacrificeThatFits,
+  type OwnedItem,
+} from "@/lib/stash-scan/optimize";
 import { describe, expect, it } from "vitest";
 
 /** Exhaustive search over every multiset of at most `slots` units. */
@@ -142,4 +146,58 @@ it("only uses overshoot to break equal costs", () => {
       1,
     )?.picks,
   ).toEqual([{ key: "cheap", count: 1 }]);
+});
+
+describe("planSacrificeThatFits", () => {
+  it("finds the cheapest set that fits, like an exhaustive search", () => {
+    const random = seeded(7);
+    let changed = 0;
+    for (let round = 0; round < 150; round++) {
+      const sizes = new Map<string, number>();
+      const owned: OwnedItem[] = Array.from(
+        { length: 2 + Math.floor(random() * 5) },
+        (_, i) => {
+          sizes.set(`item-${i}`, 1 + Math.floor(random() * 30));
+          return {
+            key: `item-${i}`,
+            count: 1 + Math.floor(random() * 3),
+            baseValue: 1 + Math.floor(random() * 200000),
+            cost: Math.floor(random() * 300000),
+          };
+        },
+      );
+      const threshold = 100 * (1000 + Math.floor(random() * 3000));
+      const slots = 1 + Math.floor(random() * 5);
+      const fits = (keys: string[]) =>
+        keys.reduce((sum, key) => sum + sizes.get(key)!, 0) <= 54;
+
+      let expected = Infinity;
+      const walk = (index: number, keys: string[], value: number, cost: number) => {
+        if (value >= threshold && fits(keys)) expected = Math.min(expected, cost);
+        if (index === owned.length) return;
+        const { key, count, baseValue, cost: each } = owned[index];
+        for (let n = 0; n <= count && keys.length + n <= slots; n++)
+          walk(
+            index + 1,
+            [...keys, ...Array<string>(n).fill(key)],
+            value + n * baseValue,
+            cost + n * each,
+          );
+      };
+      walk(0, [], 0, 0);
+
+      const plan = planSacrificeThatFits(owned, threshold, slots, fits);
+      expect(plan?.totalCost ?? Infinity).toBe(expected);
+      if (plan) {
+        const keys = plan.picks.flatMap((p) => Array<string>(p.count).fill(p.key));
+        expect(fits(keys)).toBe(true);
+        expect(keys.length).toBeLessThanOrEqual(slots);
+        expect(plan.totalBaseValue).toBeGreaterThanOrEqual(threshold);
+      }
+      if (plan?.totalCost !== planSacrifice(owned, threshold, slots)?.totalCost)
+        changed++;
+    }
+    // Make sure the size limit really mattered in some rounds.
+    expect(changed).toBeGreaterThan(10);
+  });
 });

@@ -41,7 +41,11 @@ import {
   MIN_SACRIFICE_SLOTS,
   SACRIFICE_SLOT_COUNT_KEY,
 } from "@/lib/sacrifice-slots";
-import { planSacrifice } from "@/lib/stash-scan/optimize";
+import { createFitChecker } from "@/lib/fit-items-in-box";
+import {
+  planSacrifice,
+  planSacrificeThatFits,
+} from "@/lib/stash-scan/optimize";
 import {
   isMatchPreferences,
   MATCH_PREFERENCES_STORAGE_KEY,
@@ -719,10 +723,14 @@ export function StashScan({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [groups, excluded, settings.priceMode, settings.fleaPriceType, itemBonus],
   );
-  const plan = useMemo(
-    () => planSacrifice(owned, settings.threshold, slots),
-    [owned, settings.threshold, slots],
-  );
+  const plan = useMemo(() => {
+    const fits = createFitChecker([]);
+    return (
+      planSacrificeThatFits(owned, settings.threshold, slots, (keys) =>
+        fits(keys.map((key) => itemsById.get(key))),
+      ) ?? planSacrifice(owned, settings.threshold, slots)
+    );
+  }, [owned, settings.threshold, slots, itemsById]);
   const bestReachable = useMemo(() => {
     const units = owned
       .flatMap((o) =>

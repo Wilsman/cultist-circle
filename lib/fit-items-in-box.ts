@@ -93,3 +93,36 @@ export function doItemsFitInBox(
     failReason: solved ? undefined : 'No arrangement found',
   };
 }
+
+/**
+ * Checks whether sets of items fit in the circle next to `placed`. Remembers
+ * answers by size, so a search can ask about thousands of sets.
+ */
+export function createFitChecker(
+  placed: ReadonlyArray<SimplifiedItem | null | undefined>,
+): (items: ReadonlyArray<SimplifiedItem | undefined>) => boolean {
+  const known = new Map<string, boolean>();
+  return (items) => {
+    const all = [...placed, ...items]
+      .filter((item): item is SimplifiedItem => Boolean(item))
+      .map((item) => ({
+        item,
+        width: item.width ?? 1,
+        height: item.height ?? 1,
+      }))
+      // Big items first finds a layout, or rules one out, much sooner.
+      .sort(
+        (a, b) =>
+          b.width * b.height - a.width * a.height || b.width - a.width,
+      );
+    const key = all.map(({ width, height }) => `${width}x${height}`).join();
+    let fits = known.get(key);
+    if (fits === undefined) {
+      const cells = all.reduce((sum, i) => sum + i.width * i.height, 0);
+      fits =
+        cells <= 9 * 6 && Boolean(doItemsFitInBox(all.map(({ item }) => item)));
+      known.set(key, fits);
+    }
+    return fits;
+  };
+}
