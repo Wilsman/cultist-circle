@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { useLanguage } from "@/contexts/language-context";
 import { formatMessageSlots } from "@/lib/format-message-slots";
 
@@ -39,6 +38,19 @@ export interface NotificationAction {
 
 export const NOTIFICATIONS: Notification[] = [
   {
+    id: "season-2-changes",
+    type: "info",
+    imageUrl: "https://assets.tarkov.dev/62a09cb7a04c0c5c6e0a84f8-icon.webp",
+    imageAlt: "Press pass (issued for NoiceGuy)",
+    title: "Season 2: what's changed",
+    priority: 0,
+    date: "2026-12-28",
+    description: (_notification, t) =>
+      t(
+        "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.",
+      ),
+  },
+  {
     id: "mei-mei-poster-tissue-sample-incompatible",
     type: "warning",
     imageUrl: "https://assets.tarkov.dev/6ad9d46e5301ed3de9046687-icon.webp",
@@ -55,73 +67,6 @@ export const NOTIFICATIONS: Notification[] = [
         {
           poster: <strong>Mei Mei poster</strong>,
           tissue: <strong>Infected tissue sample</strong>,
-        },
-      ),
-  },
-  {
-    id: "sas-thor-hot-sacrifice-disabled",
-    type: "warning",
-    imageUrl: "https://assets.tarkov.dev/60a283193cb70855c43a381d-icon.webp",
-    imageAlt: "NFM THOR Integrated Carrier body armor",
-    title: "SAS drive ➡️ THOR IC no longer works",
-    priority: 0,
-    date: "2026-09-29",
-    description: (_notification, t) =>
-      formatMessageSlots(
-        t(
-          "After the THOR IC base value change, the SAS drive ➡️ THOR IC hot sacrifice no longer works in {modes}. It has been disabled in Hot Sacrifices.",
-        ),
-        { modes: <strong>{t("PVP or PVE")}</strong> },
-      ),
-  },
-  {
-    id: "black-division-dogtag-recipe-season",
-    type: "warning",
-    imageUrl: "/images/recipes/bd-dogtag-ferrum.png",
-    imageAlt: "Black Division dogtag",
-    title: "Black Division ritual still works in PvP Season",
-    priority: 0,
-    date: "2026-10-28",
-    description: (_notification, t) =>
-      formatMessageSlots(
-        t(
-          "Sorry, we marked the 5x Ferrum dogtag ritual as expired by mistake. It still works in {mode}, it just doesn't work in regular PvP or PvE. The launcher codes no longer work, but you can find Ferrum dogtags on Black Division bodies or exchange BP documents for them in the Battlepass. {view}",
-        ),
-        {
-          mode: <strong>{t("PvP Season")}</strong>,
-          view: (
-            <Link
-              href="/recipes"
-              className="font-semibold underline transition-colors hover:text-amber-200"
-            >
-              {t("View the special recipe →")}
-            </Link>
-          ),
-        },
-      ),
-  },
-  {
-    id: "black-division-wedge-figurine-recipes",
-    type: "info",
-    imageUrl: "https://assets.tarkov.dev/68a602cbfb13db424b090c13-icon.webp",
-    imageAlt: "First Spear Siege-R plate carrier (Black Division)",
-    title: "New figurine recipes: Black Division and Wedge",
-    priority: 0,
-    date: "2026-10-30",
-    description: (_notification, t) =>
-      formatMessageSlots(
-        t(
-          "New rituals found: in 66 mins the Black Division Operator figurine returns a First Spear Siege-R plate carrier, the Black Division Team Leader figurine returns a Spiritus Systems LV-119 plate carrier (Black Division V1) and the Wedge figurine returns a Model 8230 CS gas grenade. {view}",
-        ),
-        {
-          view: (
-            <Link
-              href="/recipes"
-              className="font-semibold underline transition-colors hover:text-amber-200"
-            >
-              {t("View the new recipes →")}
-            </Link>
-          ),
         },
       ),
   },

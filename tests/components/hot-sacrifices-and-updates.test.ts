@@ -21,36 +21,21 @@ const comboById = (id: string) => {
 };
 
 describe("Update alerts", () => {
-  it("features the Black Division recipe's PvP Season return", () => {
-    const recipeNotification = NOTIFICATIONS.find(
-      (notification) =>
-        notification.id === "black-division-dogtag-recipe-season",
-    );
-
-    expect(recipeNotification).toMatchObject({
-      type: "warning",
-      title: "Black Division ritual still works in PvP Season",
-      priority: 0,
-    });
-  });
-
-  it("announces the new Black Division and Wedge figurine recipes", () => {
-    const notification = NOTIFICATIONS.find(
-      (candidate) => candidate.id === "black-division-wedge-figurine-recipes",
-    );
-
-    expect(notification).toMatchObject({
+  it("leads with the Season 2 changes", () => {
+    expect(NOTIFICATIONS[0]).toMatchObject({
+      id: "season-2-changes",
       type: "info",
-      title: "New figurine recipes: Black Division and Wedge",
-      date: "2026-10-30",
+      title: "Season 2: what's changed",
     });
   });
 
   it("apologises for suggesting items the circle rejects, and excludes them", () => {
-    expect(NOTIFICATIONS[0]).toMatchObject({
-      id: "mei-mei-poster-tissue-sample-incompatible",
-      type: "warning",
-    });
+    expect(NOTIFICATIONS).toContainEqual(
+      expect.objectContaining({
+        id: "mei-mei-poster-tissue-sample-incompatible",
+        type: "warning",
+      }),
+    );
     expect(DEFAULT_EXCLUDED_ITEMS).toContain("Mei Mei poster");
     expect(DEFAULT_EXCLUDED_ITEMS).toContain("Infected tissue sample");
   });
@@ -64,6 +49,13 @@ describe("Update alerts", () => {
     expect(notificationIds).not.toContain("black-division-dogtag-recipe");
     expect(notificationIds).not.toContain("new-figurine-recipes-round");
     expect(notificationIds).not.toContain("thor-hot-sacrifice-pvp-warning");
+    expect(notificationIds).not.toContain("sas-thor-hot-sacrifice-disabled");
+    expect(notificationIds).not.toContain(
+      "black-division-dogtag-recipe-season",
+    );
+    expect(notificationIds).not.toContain(
+      "black-division-wedge-figurine-recipes",
+    );
   });
 
   it("keeps standing notices out of the alerts list", () => {

@@ -66,13 +66,8 @@ const DYNAMIC_KEYS = [
   "Set mode & target",
   "Auto Select",
   "Start & track",
-  // Update alert / bell notification titles and toast notifications
-  "SAS drive ➡️ THOR IC no longer works",
-  "Black Division ritual still works in PvP Season",
-  "Update: Black Division ritual works in PvP Season",
-  "New figurine recipes: Black Division and Wedge",
-  "In 66 mins the Black Division Operator figurine returns a Siege-R plate carrier, the Team Leader figurine an LV-119 plate carrier and the Wedge figurine a CS gas grenade.",
-  "Confirmed working in PvP Season only. The launcher codes no longer work, but you can find Ferrum dogtags on Black Division bodies or exchange BP documents for them in the Battlepass.",
+  // Update alert / bell notification titles
+  "Season 2: what's changed",
   // Recipe feedback store messages ({key} objects, not t() literals)
   "Community reports are temporarily unavailable",
   "Too many reports. Try again in {seconds}s.",

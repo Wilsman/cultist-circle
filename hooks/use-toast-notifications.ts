@@ -23,28 +23,9 @@ interface ToastNotificationsState {
 const NOTIFICATIONS_STORAGE_KEY = "cultist_toast_notifications";
 const CURRENT_APP_VERSION = "2.1.2";
 
-const AVAILABLE_NOTIFICATIONS: Notification[] = [
-  {
-    id: "black-division-dogtag-recipe-season",
-    title: "Update: Black Division ritual works in PvP Season",
-    description:
-      "Confirmed working in PvP Season only. The launcher codes no longer work, but you can find Ferrum dogtags on Black Division bodies or exchange BP documents for them in the Battlepass.",
-    version: CURRENT_APP_VERSION,
-    type: "warning",
-    createdAt: "2026-10-28",
-    icon: "🔐",
-  },
-  {
-    id: "black-division-wedge-figurine-recipes",
-    title: "New figurine recipes: Black Division and Wedge",
-    description:
-      "In 66 mins the Black Division Operator figurine returns a Siege-R plate carrier, the Team Leader figurine an LV-119 plate carrier and the Wedge figurine a CS gas grenade.",
-    version: CURRENT_APP_VERSION,
-    type: "info",
-    createdAt: "2026-10-30",
-    icon: "🗿",
-  },
-];
+// Corner popups, for urgent news only. Normal updates go in the bell and top
+// bar (components/notification-panel.tsx), so nobody gets the same news twice.
+const AVAILABLE_NOTIFICATIONS: Notification[] = [];
 
 export function useToastNotifications() {
   const { t } = useLanguage();
