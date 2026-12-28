@@ -81,6 +81,7 @@ import {
   verifiedTotal,
 } from "@/components/hot-sacrifices-panel";
 import { hashString, seededShuffle } from "@/lib/item-utils";
+import { nextCombo, type RerollMemory } from "@/lib/reroll";
 import { RECIPE_COMPLETION_STORAGE_KEY } from "@/lib/recipe-completion";
 import { HeaderSection } from "@/components/app/header-section";
 import { FooterSection } from "@/components/app/footer-section";
@@ -329,6 +330,8 @@ function AppContent({ contributors = [] }: AppProps) {
     Record<string, number>
   >({});
   const [hasAutoSelected, setHasAutoSelected] = useState<boolean>(false);
+  // Combos already shown, so each re-roll finds a new one.
+  const rerollMemoryRef = useRef<RerollMemory | null>(null);
   const [itemBonus, setItemBonus] = useState<number>(0);
   const [sacrificeSlotCount, setSacrificeSlotCountState] = useState<number>(
     () => {
@@ -1407,22 +1410,35 @@ function AppContent({ contributors = [] }: AppProps) {
         // Small delay to prevent UI freezing
         await new Promise((resolve) => setTimeout(resolve, 50));
 
-        // On re-roll, avoid the items currently sitting in unpinned slots.
-        const avoid = hasAutoSelected
-          ? new Set(
-              input.selectedItems
-                .slice(0, input.slotCount)
-                .filter(
-                  (item, i): item is SimplifiedItem =>
-                    Boolean(item) && !input.pinnedItems[i],
-                )
-                .map((item) => item.id),
+        const unpinnedIds = (slots: Array<SimplifiedItem | null>) =>
+          slots
+            .slice(0, input.slotCount)
+            .filter(
+              (item, i): item is SimplifiedItem =>
+                Boolean(item) && !input.pinnedItems[i],
             )
-          : undefined;
-
-        const optimal = avoid ? planFromStash(input) : null;
-        const result =
-          planFromStash(avoid ? { ...input, avoid } : input) ?? optimal;
+            .map((item) => item.id);
+        const {
+          plan: result,
+          memory,
+          isOnlyCombo,
+        } = nextCombo({
+          goal: JSON.stringify([
+            "stash",
+            input.threshold,
+            input.slotCount,
+            input.pricing.itemBonus,
+            input.selectedItems.map((item, i) =>
+              input.pinnedItems[i] ? item?.id : null,
+            ),
+          ]),
+          memory: hasAutoSelected ? rerollMemoryRef.current : null,
+          currentIds: hasAutoSelected ? unpinnedIds(input.selectedItems) : [],
+          planWithout: (avoid) =>
+            planFromStash(avoid ? { ...input, avoid } : input),
+          idsOf: (plan) => unpinnedIds(plan.slots),
+        });
+        rerollMemoryRef.current = memory;
 
         if (!result) {
           const pinnedTotal = input.selectedItems
@@ -1456,20 +1472,10 @@ function AppContent({ contributors = [] }: AppProps) {
         }
 
         setSelectedItems(result.slots);
-        if (avoid && optimal) {
-          const idsOf = (slots: Array<SimplifiedItem | null>) =>
-            slots
-              .filter((item): item is SimplifiedItem => Boolean(item))
-              .map((item) => item.id)
-              .sort();
-          if (
-            JSON.stringify(idsOf(result.slots)) ===
-            JSON.stringify(idsOf(optimal.slots))
-          ) {
-            sonnerToast.info(
-              t("That's already the cheapest combo from your stash."),
-            );
-          }
+        if (isOnlyCombo) {
+          sonnerToast.info(
+            t("That's already the cheapest combo from your stash."),
+          );
         }
         setHasAutoSelected(true);
       } finally {
@@ -1605,26 +1611,33 @@ function AppContent({ contributors = [] }: AppProps) {
         return;
       }
 
-      // On re-roll, avoid the items currently sitting in unpinned slots.
-      const avoid = hasAutoSelected
-        ? new Set(
-            activeSlots
+      const { plan, memory, isOnlyCombo } = nextCombo({
+        // The remaining value covers the threshold, bonus and pinned items.
+        goal: JSON.stringify([
+          "market",
+          remainingThreshold,
+          slotsLeft,
+          priceMode,
+        ]),
+        memory: hasAutoSelected ? rerollMemoryRef.current : null,
+        currentIds: hasAutoSelected
+          ? activeSlots
               .filter(
                 (item, i): item is SimplifiedItem =>
                   Boolean(item) && !isPinned(i),
               )
-              .map((item) => item.id),
-          )
-        : undefined;
-      const planInput = {
-        candidates,
-        remaining: remainingThreshold,
-        slots: slotsLeft,
-      };
-      const optimal = planFromMarket(planInput);
-      const plan =
-        (avoid?.size ? planFromMarket({ ...planInput, avoid }) : null) ??
-        optimal;
+              .map((item) => item.id)
+          : [],
+        planWithout: (avoid) =>
+          planFromMarket({
+            candidates,
+            remaining: remainingThreshold,
+            slots: slotsLeft,
+            avoid,
+          }),
+        idsOf: (combo) => combo.ids,
+      });
+      rerollMemoryRef.current = memory;
 
       if (!plan) {
         if (mode !== "pve" && priceMode === "flea") {
@@ -1648,7 +1661,7 @@ function AppContent({ contributors = [] }: AppProps) {
         return;
       }
 
-      if (avoid?.size && plan === optimal) {
+      if (isOnlyCombo) {
         sonnerToast.info(t("That's already the cheapest combo."));
       }
 
