@@ -46,7 +46,7 @@ describe("Hot sacrifices section", () => {
     renderSection();
 
     expect(comboButtons().map((button) => button.textContent)).toEqual([
-      expect.stringContaining("Labs Card → G28"),
+      expect.stringContaining("2× NoiceGuy Pass → G28"),
       expect.stringContaining("4× STM-9 + Saiga-9"),
       expect.stringContaining("2× MP5 SD + Diary"),
       expect.stringContaining("4× MP5 + Diary"),
@@ -70,7 +70,7 @@ describe("Hot sacrifices section", () => {
     const { onUse } = renderSection({ loadedComboId: "labs-g28" });
 
     const row = screen.getByRole("button", {
-      name: "Fill slots with Labs Card → G28",
+      name: "Fill slots with 2× NoiceGuy Pass → G28",
     });
     expect(within(row).getByText("In your slots")).toBeInTheDocument();
 

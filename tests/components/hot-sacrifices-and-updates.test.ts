@@ -109,7 +109,7 @@ describe("Hot sacrifices", () => {
     expect(at350k[0].id).toBe("3x-stm-saiga");
   });
 
-  it("leaves the Labs card out of the G28 combo's slots", () => {
+  it("leaves the barter passes out of the G28 combo's slots", () => {
     expect(
       comboSlotIngredients(comboById("labs-g28")).map((item) => item.name),
     ).toEqual(["HK G28 7.62x51 marksman rifle Patrol"]);
@@ -118,7 +118,7 @@ describe("Hot sacrifices", () => {
 
   it("labels combos with counts and their separator", () => {
     expect(comboLabel(comboById("4x-mp5-diary"))).toBe("4× MP5 + Diary");
-    expect(comboLabel(comboById("labs-g28"))).toBe("Labs Card → G28");
+    expect(comboLabel(comboById("labs-g28"))).toBe("2× NoiceGuy Pass → G28");
   });
 
   it("detects a loaded combo only on an exact slot match", () => {

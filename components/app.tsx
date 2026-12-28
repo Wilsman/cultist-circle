@@ -74,6 +74,7 @@ import { useLanguage } from "@/contexts/language-context";
 import {
   SacrificeCombo,
   HOT_SACRIFICES,
+  G28_BARTER_ITEM,
   comboLabel,
   comboSlotIngredients,
   findLoadedCombo,
@@ -1695,15 +1696,15 @@ function AppContent({ contributors = [] }: AppProps) {
       let totalCost = 0;
       let hasUnpricedItem = false;
       for (const ingredient of combo.ingredients) {
-        // Special case: labs-g28 combo - only include Labs Access Card in cost
-        if (combo.id === "labs-g28" && ingredient.name !== "Labs Access") {
+        // Special case: labs-g28 combo - the cost is only the barter items
+        if (combo.id === "labs-g28" && ingredient.name !== G28_BARTER_ITEM) {
           continue;
         }
 
         const match = findMatchingItem(ingredient.name);
         if (match) {
           // Check if this is a non-weapon item (use flea price)
-          const nonWeaponItems = ["Diary", "Labs Access"];
+          const nonWeaponItems = ["Diary", G28_BARTER_ITEM];
           const isNonWeapon = nonWeaponItems.includes(ingredient.name);
 
           // Smart Pricing logic:

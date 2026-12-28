@@ -23,6 +23,9 @@ export interface SacrificeCombo {
   disabled?: boolean;
 }
 
+/** Traded to Peacekeeper for the G28. Sets the combo's cost, not a slot item. */
+export const G28_BARTER_ITEM = "Press pass (issued for NoiceGuy)";
+
 export const HOT_SACRIFICES: SacrificeCombo[] = [
   {
     id: "5x-mp5",
@@ -158,14 +161,15 @@ export const HOT_SACRIFICES: SacrificeCombo[] = [
     minBaseValue: 400_000,
   },
   {
+    // The id predates the barter change; kept so usage stats stay continuous.
     id: "labs-g28",
     ingredients: [
       {
-        name: "Labs Access",
-        shortName: "Labs Card",
-        count: 1,
+        name: G28_BARTER_ITEM,
+        shortName: "NoiceGuy Pass",
+        count: 2,
         imageUrl:
-          "https://assets.tarkov.dev/5c94bbff86f7747ee735c08f-icon.webp",
+          "https://assets.tarkov.dev/62a09cb7a04c0c5c6e0a84f8-icon.webp",
       },
       {
         name: "HK G28 7.62x51 marksman rifle Patrol",
@@ -258,13 +262,13 @@ export function orderCombosForThreshold(
 }
 
 /**
- * Ingredients that go into the sacrifice slots. The Labs card for the G28
- * combo is the price of entry to Labs, not a slot item.
+ * Ingredients that go into the sacrifice slots. The press passes for the
+ * G28 combo are what the barter costs, not slot items.
  */
 export function comboSlotIngredients(combo: SacrificeCombo): Ingredient[] {
   return combo.ingredients.filter(
     (ingredient) =>
-      !(combo.id === "labs-g28" && ingredient.name === "Labs Access"),
+      !(combo.id === "labs-g28" && ingredient.name === G28_BARTER_ITEM),
   );
 }
 
@@ -311,7 +315,7 @@ export function verifiedTotal(
     : calculatedTotal;
 }
 
-/** Short label such as "4× MP5 + Diary" or "Labs Card → G28". */
+/** Short label such as "4× MP5 + Diary" or "2× NoiceGuy Pass → G28". */
 export function comboLabel(combo: SacrificeCombo): string {
   return combo.ingredients
     .map(

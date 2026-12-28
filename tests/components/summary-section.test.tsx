@@ -29,7 +29,7 @@ describe("Summary section", () => {
       total: 400_000,
       isThresholdMet: true,
       verifiedCombo: {
-        label: "Labs Card → G28",
+        label: "2× NoiceGuy Pass → G28",
         resultText: "400K+ (6h & 14h)",
         calculatedTotal: 163_790,
       },
@@ -37,7 +37,7 @@ describe("Summary section", () => {
 
     const banner = screen.getByRole("status");
     expect(banner.textContent).toContain("Community-verified combo");
-    expect(banner.textContent).toContain("Labs Card → G28");
+    expect(banner.textContent).toContain("2× NoiceGuy Pass → G28");
     expect(banner.textContent).toContain("₽163,790");
     expect(screen.getByText("Verified Base Value")).toBeTruthy();
     expect(screen.getByText(/₽400,000/)).toBeTruthy();
