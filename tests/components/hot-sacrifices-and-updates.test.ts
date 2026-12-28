@@ -40,6 +40,13 @@ describe("Update alerts", () => {
     expect(DEFAULT_EXCLUDED_ITEMS).toContain("Infected tissue sample");
   });
 
+  it("excludes the Season 2 items the circle rejects", () => {
+    expect(DEFAULT_EXCLUDED_ITEMS).toContain(
+      "Bushhell ExfilTrack Portable GPS Navigator",
+    );
+    expect(DEFAULT_EXCLUDED_ITEMS).toContain("UNTAR radio");
+  });
+
   it("removes retired priority notices", () => {
     const notificationIds = NOTIFICATIONS.map(
       (notification) => notification.id,

@@ -67,6 +67,8 @@ const INCOMPATIBLE_GROUPS: { title: string; items: string[] }[] = [
       "GARY ZONT portable electronic warfare device",
       "Signal Jammer",
       "KOSA UAV electronic jamming device",
+      "Bushhell ExfilTrack Portable GPS Navigator",
+      "UNTAR radio",
       "Sacred Amulet",
     ],
   },

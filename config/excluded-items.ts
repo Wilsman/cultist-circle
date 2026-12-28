@@ -116,4 +116,8 @@ export const DEFAULT_EXCLUDED_ITEMS = new Set([
   // Reported by players as not accepted by the circle (feedback #711-#723)
   "Mei Mei poster",
   "Infected tissue sample",
+
+  // Season 2 items the circle rejects (feedback #728)
+  "Bushhell ExfilTrack Portable GPS Navigator",
+  "UNTAR radio",
 ]);
