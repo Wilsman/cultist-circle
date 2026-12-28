@@ -661,3 +661,176 @@
 ins.adsbygoogle[data-ad-status="unfilled"] {
   display: none !important;
 }
+
+/* Fuel tank in the Season flea notice (components/fuel-tank.tsx). */
+.fuel-level {
+  /* Half the sloshing edge sits past this, so the edge averages out right. */
+  width: max(0px, calc(var(--fuel) - 5px));
+  transition: width 1.2s ease-out;
+}
+
+/* The spout sits just inside the edge of the liquid. */
+.fuel-can-spot {
+  left: clamp(0px, calc(var(--fuel) - 13px), calc(100% - 28px));
+  transition: left 1.2s ease-out;
+}
+
+.fuel-can {
+  transform: rotate(-50deg);
+}
+
+.fuel-drop {
+  position: absolute;
+  left: 1px;
+  top: 13px;
+  width: 4px;
+  height: 6px;
+  border-radius: 60% 60% 50% 50%;
+  background: #fbbf24;
+  opacity: 0;
+}
+
+.fuel-bubble {
+  position: absolute;
+  bottom: -8px;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 251 235 / 0.7);
+  background: rgb(255 251 235 / 0.25);
+  opacity: 0;
+}
+
+.fuel-glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fuel-level {
+    animation: fuel-fill 2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fuel-can-spot {
+    animation: fuel-travel 2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fuel-can {
+    animation: fuel-pour 1.8s ease-in-out infinite;
+  }
+
+  .fuel-drop {
+    animation: fuel-drip 0.9s ease-in infinite;
+  }
+
+  .fuel-slosh {
+    animation: fuel-slosh 1.6s linear infinite;
+  }
+
+  .fuel-slosh-back {
+    animation: fuel-slosh 2.5s linear infinite reverse;
+  }
+
+  .fuel-bubble {
+    animation: fuel-rise 3s ease-in infinite;
+  }
+
+  .fuel-glint {
+    animation: fuel-glint 4.5s ease-in-out infinite;
+  }
+
+  .fuel-goal {
+    animation: fuel-goal 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes fuel-fill {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes fuel-travel {
+  from {
+    left: 0;
+  }
+}
+
+@keyframes fuel-pour {
+  0%,
+  100% {
+    transform: rotate(-44deg);
+  }
+
+  50% {
+    transform: rotate(-58deg) translateY(-1px);
+  }
+}
+
+@keyframes fuel-drip {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(26px) scale(1);
+  }
+}
+
+@keyframes fuel-slosh {
+  to {
+    transform: translateY(-32px);
+  }
+}
+
+@keyframes fuel-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  60% {
+    transform: translate(3px, -24px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-2px, -40px);
+  }
+}
+
+@keyframes fuel-glint {
+  0%,
+  45% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fuel-goal {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}

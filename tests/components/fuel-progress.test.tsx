@@ -32,8 +32,13 @@ describe("FuelProgress", () => {
 
     const bar = await screen.findByRole("progressbar");
     expect(bar.getAttribute("aria-valuenow")).toBe("11.7");
+    // The counter runs up to the total.
     expect(
-      screen.getByText(/942,293 of 8,000,000 liters \(11\.7%\)/),
+      await screen.findByText(
+        /942,293 of 8,000,000 liters \(11\.7%\)/,
+        undefined,
+        { timeout: 4000 },
+      ),
     ).toBeTruthy();
     expect(screen.getByText(/the goal is reached around/)).toBeTruthy();
   });
