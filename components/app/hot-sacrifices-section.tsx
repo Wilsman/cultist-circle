@@ -12,8 +12,6 @@ import {
 } from "@/components/hot-sacrifices-panel";
 import { useLanguage } from "@/contexts/language-context";
 
-const VISIBLE_COUNT = 4;
-
 interface HotSacrificesSectionProps {
   /** Selected sacrifice threshold; combos below it are dimmed and listed last. */
   threshold: number;
@@ -67,7 +65,6 @@ export function HotSacrificesSection({
   onUse,
 }: HotSacrificesSectionProps) {
   const { t } = useLanguage();
-  const [showAll, setShowAll] = useState(false);
   const [showRetired, setShowRetired] = useState(false);
 
   const combos = useMemo(
@@ -75,8 +72,6 @@ export function HotSacrificesSection({
     [sacrificeCosts, threshold],
   );
   const retired = HOT_SACRIFICES.filter((combo) => combo.disabled);
-  const visible = showAll ? combos : combos.slice(0, VISIBLE_COUNT);
-  const hiddenCount = combos.length - VISIBLE_COUNT;
 
   return (
     <section aria-labelledby="hot-sacrifices-heading" data-hot-sacrifices>
@@ -94,7 +89,7 @@ export function HotSacrificesSection({
       </div>
 
       <ul className="space-y-1">
-        {visible.map((combo) => {
+        {combos.map((combo) => {
           const label = comboLabel(combo);
           const cost = sacrificeCosts[combo.id];
           const isBelow = !meetsThreshold(combo, threshold);
@@ -144,8 +139,8 @@ export function HotSacrificesSection({
         })}
       </ul>
 
-      <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
-        {retired.length > 0 ? (
+      {retired.length > 0 && (
+        <div className="mt-1.5 flex px-1">
           <button
             type="button"
             onClick={() => setShowRetired((prev) => !prev)}
@@ -158,22 +153,8 @@ export function HotSacrificesSection({
               className={`h-3 w-3 transition-transform ${showRetired ? "rotate-180" : ""}`}
             />
           </button>
-        ) : (
-          <span />
-        )}
-        {hiddenCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            aria-expanded={showAll}
-            className="rounded text-[11px] font-semibold text-slate-400 transition-colors hover:text-slate-100"
-          >
-            {showAll
-              ? t("Show Less")
-              : t("+ {count} more", { count: hiddenCount })}
-          </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {showRetired && (
         <ul className="mt-1.5 space-y-1">

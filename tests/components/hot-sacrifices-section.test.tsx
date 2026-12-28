@@ -42,7 +42,7 @@ const comboButtons = () =>
 describe("Hot sacrifices section", () => {
   afterEach(cleanup);
 
-  it("lists combos that reach the threshold cheapest first, four at a time", async () => {
+  it("lists combos that reach the threshold cheapest first and the rest last", async () => {
     renderSection();
 
     expect(comboButtons().map((button) => button.textContent)).toEqual([
@@ -50,13 +50,10 @@ describe("Hot sacrifices section", () => {
       expect.stringContaining("4× STM-9 + Saiga-9"),
       expect.stringContaining("2× MP5 SD + Diary"),
       expect.stringContaining("4× MP5 + Diary"),
+      expect.stringContaining("5× MP5"),
+      expect.stringContaining("3× STM-9 + Saiga-9"),
     ]);
-
-    fireEvent.click(screen.getByRole("button", { name: "+ 2 more" }));
-    const all = comboButtons();
-    expect(all).toHaveLength(6);
-    expect(all[5]).toHaveTextContent("3× STM-9 + Saiga-9");
-    expect(all[5]).toHaveTextContent("Below your threshold");
+    expect(comboButtons()[5]).toHaveTextContent("Below your threshold");
   });
 
   it("moves a cheaper combo up once it reaches the threshold", () => {
