@@ -1347,4 +1347,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "赛季模式回归。赛季中跳蚤市场已关闭，因此价格来自商人。在所有模式中，兑换 G28 现在需要 2 张 NoiceGuy 通行证，而不是 Labs 卡，购买前请查看新价格。",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "跳蚤市场在 {level} 级开放。请使用商人价格，并在设置中检查你的商人等级。",
   "Not used with trader prices. Set your trader levels instead.": "使用商人价格时不生效。请改为设置你的商人等级。",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "开放跳蚤市场所需燃料：{liters} / {goal} 升（{percent}%）",
+  "At this rate, the goal is reached around {date}.": "按此速度，预计在 {date} 左右达成目标。",
 }

@@ -1324,4 +1324,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Режим «Сезон» вернулся. Барахолка в нём закрыта, поэтому цены берутся у торговцев. Во всех режимах бартер на G28 теперь стоит 2 пропуска NoiceGuy вместо карты Labs, поэтому проверьте новую цену перед покупкой.",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Барахолка открывается на уровне {level}. Используйте цены торговцев и проверьте уровни торговцев в настройках.",
   "Not used with trader prices. Set your trader levels instead.": "Не используется с ценами торговцев. Вместо этого укажите уровни торговцев.",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Топливо для открытия барахолки: {liters} из {goal} л ({percent}%)",
+  "At this rate, the goal is reached around {date}.": "При таком темпе цель будет достигнута примерно {date}.",
 }

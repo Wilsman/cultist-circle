@@ -1350,4 +1350,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "シーズンモードが復活しました。シーズンではフリーマーケットが閉鎖されているため、価格はトレーダーのものを使用します。すべてのモードで、G28の交換に必要なものがLabsカードからNoiceGuyのパス2枚に変わりました。購入前に新しい価格を確認してください。",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "フリーマーケットはレベル{level}で開放されます。トレーダー価格を使用し、設定でトレーダーレベルを確認してください。",
   "Not used with trader prices. Set your trader levels instead.": "トレーダー価格では使用されません。代わりにトレーダーレベルを設定してください。",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "フリーマーケット開放に必要な燃料：{liters} / {goal} リットル（{percent}%）",
+  "At this rate, the goal is reached around {date}.": "このペースだと、{date}頃に目標に到達します。",
 }

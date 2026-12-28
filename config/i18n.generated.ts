@@ -1343,7 +1343,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Sezóna 2: co se změnilo",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Režim Sezóna je zpět. Flea Market je v Sezóně zavřený, takže ceny tam pocházejí od obchodníků. Ve všech režimech teď barter na G28 stojí 2 propustky NoiceGuy místo karty Labs, takže si před nákupem zkontroluj novou cenu.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Flea Market se otevírá na úrovni {level}. Použij ceny obchodníků a zkontroluj si úrovně obchodníků v nastavení.",
-    "Not used with trader prices. Set your trader levels instead.": "S cenami obchodníků se nepoužívá. Místo toho nastav úrovně obchodníků."
+    "Not used with trader prices. Set your trader levels instead.": "S cenami obchodníků se nepoužívá. Místo toho nastav úrovně obchodníků.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Palivo na otevření Flea Marketu: {liters} z {goal} litrů ({percent} %)",
+    "At this rate, the goal is reached around {date}.": "Tímto tempem bude cíle dosaženo přibližně {date}."
   },
   "de": {
     "· no time recorded": "· keine Zeit erfasst",
@@ -2659,7 +2661,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Saison 2: Was sich geändert hat",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Der Saison-Modus ist zurück. Der Flohmarkt ist in der Saison geschlossen, daher stammen die Preise dort von den Händlern. In allen Modi kostet der G28-Tausch jetzt 2 NoiceGuy-Pässe statt einer Labs-Karte. Prüfe also den neuen Preis, bevor du kaufst.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Der Flohmarkt öffnet ab Level {level}. Nutze Händlerpreise und prüfe deine Händlerstufen in den Einstellungen.",
-    "Not used with trader prices. Set your trader levels instead.": "Wird bei Händlerpreisen nicht verwendet. Stelle stattdessen deine Händlerstufen ein."
+    "Not used with trader prices. Set your trader levels instead.": "Wird bei Händlerpreisen nicht verwendet. Stelle stattdessen deine Händlerstufen ein.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Treibstoff für die Öffnung des Flohmarkts: {liters} von {goal} Litern ({percent} %)",
+    "At this rate, the goal is reached around {date}.": "Bei diesem Tempo wird das Ziel etwa am {date} erreicht."
   },
   "en": {
     "FiR": "FiR",
@@ -4015,7 +4019,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Temporada 2: qué ha cambiado",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Vuelve el modo Temporada. El mercado de pulgas está cerrado en Temporada, así que los precios son los de los comerciantes. En todos los modos, el trueque del G28 ahora cuesta 2 pases de NoiceGuy en lugar de una tarjeta de Labs, así que revisa el nuevo precio antes de comprar.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "El mercado de pulgas se abre al nivel {level}. Usa los precios de los comerciantes y revisa tus niveles de comerciantes en los ajustes.",
-    "Not used with trader prices. Set your trader levels instead.": "No se usa con los precios de comerciantes. Configura tus niveles de comerciantes."
+    "Not used with trader prices. Set your trader levels instead.": "No se usa con los precios de comerciantes. Configura tus niveles de comerciantes.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Combustible para abrir el mercado de pulgas: {liters} de {goal} litros ({percent} %)",
+    "At this rate, the goal is reached around {date}.": "A este ritmo, la meta se alcanzará alrededor del {date}."
   },
   "fr": {
     "· no time recorded": "· aucune heure enregistrée",
@@ -5330,7 +5336,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Saison 2 : ce qui a changé",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Le mode Saison est de retour. Le marché aux puces est fermé en Saison, les prix y viennent donc des marchands. Dans tous les modes, le troc du G28 coûte maintenant 2 pass NoiceGuy au lieu d'une carte Labs : vérifie le nouveau prix avant d'acheter.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Le marché aux puces ouvre au niveau {level}. Utilise les prix des marchands et vérifie tes niveaux de marchands dans les paramètres.",
-    "Not used with trader prices. Set your trader levels instead.": "Non utilisé avec les prix des marchands. Règle plutôt tes niveaux de marchands."
+    "Not used with trader prices. Set your trader levels instead.": "Non utilisé avec les prix des marchands. Règle plutôt tes niveaux de marchands.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Carburant pour ouvrir le marché aux puces : {liters} sur {goal} litres ({percent} %)",
+    "At this rate, the goal is reached around {date}.": "À ce rythme, l'objectif sera atteint vers le {date}."
   },
   "hu": {
     "· no time recorded": "· nincs rögzített idő",
@@ -6675,7 +6683,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "2. évad: mi változott",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Az Évad mód visszatért. A bolhapiac az Évad módban zárva van, ezért ott a kereskedői árakat használjuk. A G28 cseréje mostantól minden módban 2 NoiceGuy-belépőbe kerül egy Labs-kártya helyett, ezért vásárlás előtt nézd meg az új árat.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "A bolhapiac a(z) {level}. szinten nyílik meg. Használd a kereskedői árakat, és ellenőrizd a kereskedői szintjeidet a beállításokban.",
-    "Not used with trader prices. Set your trader levels instead.": "Kereskedői áraknál nincs használatban. Állítsd be helyette a kereskedői szintjeidet."
+    "Not used with trader prices. Set your trader levels instead.": "Kereskedői áraknál nincs használatban. Állítsd be helyette a kereskedői szintjeidet.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Üzemanyag a bolhapiac megnyitásához: {liters} / {goal} liter ({percent}%)",
+    "At this rate, the goal is reached around {date}.": "Ebben az ütemben a cél várható elérése: {date}"
   },
   "it": {
     "· no time recorded": "· nessun orario registrato",
@@ -8020,7 +8030,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Stagione 2: cosa è cambiato",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "La modalità Stagione è tornata. Il mercato delle pulci è chiuso in Stagione, quindi lì i prezzi sono quelli dei mercanti. In tutte le modalità, il baratto del G28 ora costa 2 pass NoiceGuy invece di una carta Labs, quindi controlla il nuovo prezzo prima di comprare.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Il mercato delle pulci si apre al livello {level}. Usa i prezzi dei mercanti e controlla i livelli dei mercanti nelle impostazioni.",
-    "Not used with trader prices. Set your trader levels instead.": "Non usato con i prezzi dei mercanti. Imposta invece i livelli dei mercanti."
+    "Not used with trader prices. Set your trader levels instead.": "Non usato con i prezzi dei mercanti. Imposta invece i livelli dei mercanti.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Carburante per aprire il mercato delle pulci: {liters} di {goal} litri ({percent}%)",
+    "At this rate, the goal is reached around {date}.": "Di questo passo, l'obiettivo sarà raggiunto intorno al {date}."
   },
   "ja": {
     "· no time recorded": "· 時間未記録",
@@ -9367,7 +9379,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "シーズン2：変更点",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "シーズンモードが復活しました。シーズンではフリーマーケットが閉鎖されているため、価格はトレーダーのものを使用します。すべてのモードで、G28の交換に必要なものがLabsカードからNoiceGuyのパス2枚に変わりました。購入前に新しい価格を確認してください。",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "フリーマーケットはレベル{level}で開放されます。トレーダー価格を使用し、設定でトレーダーレベルを確認してください。",
-    "Not used with trader prices. Set your trader levels instead.": "トレーダー価格では使用されません。代わりにトレーダーレベルを設定してください。"
+    "Not used with trader prices. Set your trader levels instead.": "トレーダー価格では使用されません。代わりにトレーダーレベルを設定してください。",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "フリーマーケット開放に必要な燃料：{liters} / {goal} リットル（{percent}%）",
+    "At this rate, the goal is reached around {date}.": "このペースだと、{date}頃に目標に到達します。"
   },
   "ko": {
     "· no time recorded": "· 기록된 시간 없음",
@@ -10711,7 +10725,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "시즌 2: 변경 사항",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "시즌 모드가 돌아왔습니다. 시즌에서는 플리마켓이 닫혀 있어 상인 가격을 사용합니다. 모든 모드에서 G28 물물교환에 이제 Labs 카드 대신 NoiceGuy 출입증 2개가 필요하니, 구매하기 전에 새 가격을 확인하세요.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "플리마켓은 레벨 {level}에 열립니다. 상인 가격을 사용하고 설정에서 상인 레벨을 확인하세요.",
-    "Not used with trader prices. Set your trader levels instead.": "상인 가격에서는 사용되지 않습니다. 대신 상인 레벨을 설정하세요."
+    "Not used with trader prices. Set your trader levels instead.": "상인 가격에서는 사용되지 않습니다. 대신 상인 레벨을 설정하세요.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "플리마켓 개방에 필요한 연료: {liters} / {goal}리터 ({percent}%)",
+    "At this rate, the goal is reached around {date}.": "이 속도라면 {date}쯤 목표에 도달합니다."
   },
   "pl": {
     "· no time recorded": "· brak zapisanej godziny",
@@ -12036,7 +12052,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Sezon 2: co się zmieniło",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Tryb Sezon powrócił. Pchli targ jest w Sezonie zamknięty, więc ceny pochodzą tam od handlarzy. We wszystkich trybach wymiana na G28 kosztuje teraz 2 przepustki NoiceGuy zamiast karty Labs, więc sprawdź nową cenę przed zakupem.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Pchli targ otwiera się na poziomie {level}. Użyj cen handlarzy i sprawdź poziomy handlarzy w ustawieniach.",
-    "Not used with trader prices. Set your trader levels instead.": "Nieużywane przy cenach handlarzy. Zamiast tego ustaw poziomy handlarzy."
+    "Not used with trader prices. Set your trader levels instead.": "Nieużywane przy cenach handlarzy. Zamiast tego ustaw poziomy handlarzy.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Paliwo na otwarcie pchlego targu: {liters} z {goal} litrów ({percent}%)",
+    "At this rate, the goal is reached around {date}.": "W tym tempie cel zostanie osiągnięty około {date}."
   },
   "pt": {
     "· no time recorded": "· sem horário registado",
@@ -13384,7 +13402,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Temporada 2: o que mudou",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "O modo Temporada está de volta. O mercado de pulgas está fechado na Temporada, por isso os preços são os dos comerciantes. Em todos os modos, a troca do G28 agora custa 2 passes NoiceGuy em vez de um cartão do Labs, então confira o novo preço antes de comprar.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "O mercado de pulgas abre no nível {level}. Use os preços dos comerciantes e confira os níveis dos comerciantes nas configurações.",
-    "Not used with trader prices. Set your trader levels instead.": "Não é usado com os preços dos comerciantes. Defina os níveis dos comerciantes."
+    "Not used with trader prices. Set your trader levels instead.": "Não é usado com os preços dos comerciantes. Defina os níveis dos comerciantes.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Combustível para abrir o mercado de pulgas: {liters} de {goal} litros ({percent}%)",
+    "At this rate, the goal is reached around {date}.": "Nesse ritmo, a meta será atingida por volta de {date}."
   },
   "ro": {
     "· no time recorded": "· fără oră înregistrată",
@@ -14729,7 +14749,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Sezonul 2: ce s-a schimbat",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Modul Sezon a revenit. Piața de vechituri este închisă în Sezon, așa că prețurile de acolo vin de la comercianți. În toate modurile, trocul pentru G28 costă acum 2 permise NoiceGuy în loc de un card Labs, așa că verifică noul preț înainte să cumperi.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Piața de vechituri se deschide la nivelul {level}. Folosește prețurile comercianților și verifică nivelurile comercianților în setări.",
-    "Not used with trader prices. Set your trader levels instead.": "Nu se folosește cu prețurile comercianților. Setează în schimb nivelurile comercianților."
+    "Not used with trader prices. Set your trader levels instead.": "Nu se folosește cu prețurile comercianților. Setează în schimb nivelurile comercianților.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Combustibil pentru deschiderea pieței de vechituri: {liters} din {goal} litri ({percent}%)",
+    "At this rate, the goal is reached around {date}.": "În acest ritm, obiectivul va fi atins în jurul datei de {date}."
   },
   "ru": {
     "· no time recorded": "· время не записано",
@@ -16050,7 +16072,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Сезон 2: что изменилось",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Режим «Сезон» вернулся. Барахолка в нём закрыта, поэтому цены берутся у торговцев. Во всех режимах бартер на G28 теперь стоит 2 пропуска NoiceGuy вместо карты Labs, поэтому проверьте новую цену перед покупкой.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Барахолка открывается на уровне {level}. Используйте цены торговцев и проверьте уровни торговцев в настройках.",
-    "Not used with trader prices. Set your trader levels instead.": "Не используется с ценами торговцев. Вместо этого укажите уровни торговцев."
+    "Not used with trader prices. Set your trader levels instead.": "Не используется с ценами торговцев. Вместо этого укажите уровни торговцев.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Топливо для открытия барахолки: {liters} из {goal} л ({percent}%)",
+    "At this rate, the goal is reached around {date}.": "При таком темпе цель будет достигнута примерно {date}."
   },
   "sk": {
     "· no time recorded": "· čas nezaznamenaný",
@@ -17393,7 +17417,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Sezóna 2: čo sa zmenilo",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Režim Sezóna je späť. Flea Market je v Sezóne zatvorený, takže ceny tam pochádzajú od obchodníkov. Vo všetkých režimoch teraz barter na G28 stojí 2 priepustky NoiceGuy namiesto karty Labs, takže si pred nákupom skontroluj novú cenu.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Flea Market sa otvára na úrovni {level}. Použi ceny obchodníkov a skontroluj si úrovne obchodníkov v nastaveniach.",
-    "Not used with trader prices. Set your trader levels instead.": "S cenami obchodníkov sa nepoužíva. Namiesto toho nastav úrovne obchodníkov."
+    "Not used with trader prices. Set your trader levels instead.": "S cenami obchodníkov sa nepoužíva. Namiesto toho nastav úrovne obchodníkov.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Palivo na otvorenie Flea Marketu: {liters} z {goal} litrov ({percent} %)",
+    "At this rate, the goal is reached around {date}.": "Týmto tempom sa cieľ dosiahne približne {date}."
   },
   "tr": {
     "· no time recorded": "· kayıtlı zaman yok",
@@ -18736,7 +18762,9 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "Sezon 2: neler değişti",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Sezon modu geri döndü. Bit pazarı Sezon modunda kapalı, bu yüzden oradaki fiyatlar tüccarlardan geliyor. Tüm modlarda G28 takası artık bir Labs kartı yerine 2 NoiceGuy kartına mal oluyor, bu yüzden satın almadan önce yeni fiyatı kontrol et.",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Bit pazarı {level}. seviyede açılır. Tüccar fiyatlarını kullan ve tüccar seviyelerini ayarlardan kontrol et.",
-    "Not used with trader prices. Set your trader levels instead.": "Tüccar fiyatlarıyla kullanılmaz. Bunun yerine tüccar seviyelerini ayarla."
+    "Not used with trader prices. Set your trader levels instead.": "Tüccar fiyatlarıyla kullanılmaz. Bunun yerine tüccar seviyelerini ayarla.",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Bit pazarını açmak için yakıt: {liters} / {goal} litre (%{percent})",
+    "At this rate, the goal is reached around {date}.": "Bu hızla hedefe ulaşılacak tahmini tarih: {date}"
   },
   "zh": {
     "· no time recorded": "· 未记录时间",
@@ -20080,6 +20108,8 @@ export const GENERATED_MESSAGES = {
     "Season 2: what's changed": "第二赛季：有哪些变化",
     "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "赛季模式回归。赛季中跳蚤市场已关闭，因此价格来自商人。在所有模式中，兑换 G28 现在需要 2 张 NoiceGuy 通行证，而不是 Labs 卡，购买前请查看新价格。",
     "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "跳蚤市场在 {level} 级开放。请使用商人价格，并在设置中检查你的商人等级。",
-    "Not used with trader prices. Set your trader levels instead.": "使用商人价格时不生效。请改为设置你的商人等级。"
+    "Not used with trader prices. Set your trader levels instead.": "使用商人价格时不生效。请改为设置你的商人等级。",
+    "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "开放跳蚤市场所需燃料：{liters} / {goal} 升（{percent}%）",
+    "At this rate, the goal is reached around {date}.": "按此速度，预计在 {date} 左右达成目标。"
   }
 } as const;

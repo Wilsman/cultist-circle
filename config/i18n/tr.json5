@@ -1346,4 +1346,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Sezon modu geri döndü. Bit pazarı Sezon modunda kapalı, bu yüzden oradaki fiyatlar tüccarlardan geliyor. Tüm modlarda G28 takası artık bir Labs kartı yerine 2 NoiceGuy kartına mal oluyor, bu yüzden satın almadan önce yeni fiyatı kontrol et.",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Bit pazarı {level}. seviyede açılır. Tüccar fiyatlarını kullan ve tüccar seviyelerini ayarlardan kontrol et.",
   "Not used with trader prices. Set your trader levels instead.": "Tüccar fiyatlarıyla kullanılmaz. Bunun yerine tüccar seviyelerini ayarla.",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Bit pazarını açmak için yakıt: {liters} / {goal} litre (%{percent})",
+  "At this rate, the goal is reached around {date}.": "Bu hızla hedefe ulaşılacak tahmini tarih: {date}",
 }

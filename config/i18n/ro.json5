@@ -1348,4 +1348,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Modul Sezon a revenit. Piața de vechituri este închisă în Sezon, așa că prețurile de acolo vin de la comercianți. În toate modurile, trocul pentru G28 costă acum 2 permise NoiceGuy în loc de un card Labs, așa că verifică noul preț înainte să cumperi.",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Piața de vechituri se deschide la nivelul {level}. Folosește prețurile comercianților și verifică nivelurile comercianților în setări.",
   "Not used with trader prices. Set your trader levels instead.": "Nu se folosește cu prețurile comercianților. Setează în schimb nivelurile comercianților.",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Combustibil pentru deschiderea pieței de vechituri: {liters} din {goal} litri ({percent}%)",
+  "At this rate, the goal is reached around {date}.": "În acest ritm, obiectivul va fi atins în jurul datei de {date}.",
 }

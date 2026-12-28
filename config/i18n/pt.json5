@@ -1351,4 +1351,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "O modo Temporada está de volta. O mercado de pulgas está fechado na Temporada, por isso os preços são os dos comerciantes. Em todos os modos, a troca do G28 agora custa 2 passes NoiceGuy em vez de um cartão do Labs, então confira o novo preço antes de comprar.",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "O mercado de pulgas abre no nível {level}. Use os preços dos comerciantes e confira os níveis dos comerciantes nas configurações.",
   "Not used with trader prices. Set your trader levels instead.": "Não é usado com os preços dos comerciantes. Defina os níveis dos comerciantes.",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Combustível para abrir o mercado de pulgas: {liters} de {goal} litros ({percent}%)",
+  "At this rate, the goal is reached around {date}.": "Nesse ritmo, a meta será atingida por volta de {date}.",
 }

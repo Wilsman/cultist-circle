@@ -1347,4 +1347,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "시즌 모드가 돌아왔습니다. 시즌에서는 플리마켓이 닫혀 있어 상인 가격을 사용합니다. 모든 모드에서 G28 물물교환에 이제 Labs 카드 대신 NoiceGuy 출입증 2개가 필요하니, 구매하기 전에 새 가격을 확인하세요.",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "플리마켓은 레벨 {level}에 열립니다. 상인 가격을 사용하고 설정에서 상인 레벨을 확인하세요.",
   "Not used with trader prices. Set your trader levels instead.": "상인 가격에서는 사용되지 않습니다. 대신 상인 레벨을 설정하세요.",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "플리마켓 개방에 필요한 연료: {liters} / {goal}리터 ({percent}%)",
+  "At this rate, the goal is reached around {date}.": "이 속도라면 {date}쯤 목표에 도달합니다.",
 }

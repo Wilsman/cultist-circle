@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
+import { FuelProgress } from "@/components/fuel-progress";
 import { useLanguage } from "@/contexts/language-context";
 import { cn } from "@/lib/utils";
 
@@ -19,11 +20,14 @@ export function FleaClosedNotice({ className }: { className?: string }) {
         className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
         aria-hidden
       />
-      <p>
-        {t(
-          "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.",
-        )}
-      </p>
+      <div className="min-w-0 flex-1">
+        <p>
+          {t(
+            "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.",
+          )}
+        </p>
+        <FuelProgress />
+      </div>
     </div>
   );
 }

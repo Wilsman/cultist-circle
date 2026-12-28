@@ -1348,4 +1348,6 @@
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Az Évad mód visszatért. A bolhapiac az Évad módban zárva van, ezért ott a kereskedői árakat használjuk. A G28 cseréje mostantól minden módban 2 NoiceGuy-belépőbe kerül egy Labs-kártya helyett, ezért vásárlás előtt nézd meg az új árat.",
   "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "A bolhapiac a(z) {level}. szinten nyílik meg. Használd a kereskedői árakat, és ellenőrizd a kereskedői szintjeidet a beállításokban.",
   "Not used with trader prices. Set your trader levels instead.": "Kereskedői áraknál nincs használatban. Állítsd be helyette a kereskedői szintjeidet.",
+  "Fuel to open the flea: {liters} of {goal} liters ({percent}%)": "Üzemanyag a bolhapiac megnyitásához: {liters} / {goal} liter ({percent}%)",
+  "At this rate, the goal is reached around {date}.": "Ebben az ütemben a cél várható elérése: {date}",
 }
