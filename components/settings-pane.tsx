@@ -759,13 +759,17 @@ export default function SettingsPane({
                                 </span>
                               </div>
                             </div>
-                            {playerLevel < 30 && (
+                            {(priceMode === "trader" || playerLevel < 30) && (
                               <div className="w-32 text-[10px] text-yellow-400/80 leading-relaxed bg-yellow-400/5 p-2 rounded-lg border border-yellow-400/10">
                                 ⚠️{" "}
-                                {t(
-                                  "High-value categories are restricted at Lv.{level}.",
-                                  { level: playerLevel },
-                                )}
+                                {priceMode === "trader"
+                                  ? t(
+                                      "Not used with trader prices. Set your trader levels instead.",
+                                    )
+                                  : t(
+                                      "High-value categories are restricted at Lv.{level}.",
+                                      { level: playerLevel },
+                                    )}
                               </div>
                             )}
                           </motion.div>

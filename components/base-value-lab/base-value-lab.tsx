@@ -74,10 +74,10 @@ import {
   bestGunOffer,
   buildFillerOptions,
   cheapestOffer,
-  FLEA_UNLOCK_LEVEL,
   gunVersion,
   type SiteFiller,
 } from "@/lib/base-value-site";
+import { FLEA_UNLOCK_LEVEL } from "@/config/flea-level-requirements";
 import {
   compareTheories,
   pickTest,

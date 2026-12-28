@@ -1317,4 +1317,6 @@
   "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Der Flohmarkt ist in der Saison derzeit deaktiviert, daher werden Händlerpreise verwendet. Prüfe deine Händlerstufen in den Einstellungen.",
   "Season 2: what's changed": "Saison 2: Was sich geändert hat",
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Der Saison-Modus ist zurück. Der Flohmarkt ist in der Saison geschlossen, daher stammen die Preise dort von den Händlern. In allen Modi kostet der G28-Tausch jetzt 2 NoiceGuy-Pässe statt einer Labs-Karte. Prüfe also den neuen Preis, bevor du kaufst.",
+  "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Der Flohmarkt öffnet ab Level {level}. Nutze Händlerpreise und prüfe deine Händlerstufen in den Einstellungen.",
+  "Not used with trader prices. Set your trader levels instead.": "Wird bei Händlerpreisen nicht verwendet. Stelle stattdessen deine Händlerstufen ein.",
 }

@@ -1326,4 +1326,6 @@
   "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Pchli targ jest obecnie wyłączony w trybie Sezon, dlatego używane są ceny handlarzy. Sprawdź poziomy handlarzy w ustawieniach.",
   "Season 2: what's changed": "Sezon 2: co się zmieniło",
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Tryb Sezon powrócił. Pchli targ jest w Sezonie zamknięty, więc ceny pochodzą tam od handlarzy. We wszystkich trybach wymiana na G28 kosztuje teraz 2 przepustki NoiceGuy zamiast karty Labs, więc sprawdź nową cenę przed zakupem.",
+  "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Pchli targ otwiera się na poziomie {level}. Użyj cen handlarzy i sprawdź poziomy handlarzy w ustawieniach.",
+  "Not used with trader prices. Set your trader levels instead.": "Nieużywane przy cenach handlarzy. Zamiast tego ustaw poziomy handlarzy.",
 }

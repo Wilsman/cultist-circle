@@ -656,6 +656,13 @@ export function SelectorSettingsPopover({
                       "Auto Select skips items you can't buy at your level. Search tags them instead.",
                     )}
                   </span>
+                  {useLevelFilter && priceMode === "trader" && (
+                    <span className="mt-1 text-[10px] font-medium text-amber-300">
+                      {t(
+                        "Not used with trader prices. Set your trader levels instead.",
+                      )}
+                    </span>
+                  )}
                   {useLevelFilter &&
                     fleaLevelFilteredCount > 0 && (
                       <span className="mt-1 text-[10px] font-medium text-amber-300">

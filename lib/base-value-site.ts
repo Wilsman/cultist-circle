@@ -15,6 +15,7 @@ import {
 import {
   getCategoryLevelRequirementByName,
   getItemLevelRequirement,
+  FLEA_UNLOCK_LEVEL,
 } from "@/config/flea-level-requirements";
 
 export interface ShopItem {
@@ -47,9 +48,6 @@ const UNRELIABLE =
   /^(weapon|armor|armor plate|armored equipment|headwear|key|keys|mechanical key|keycard|chest rig|backpack|preset|ammo container)$/i;
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** The flea market opens at this player level. */
-export const FLEA_UNLOCK_LEVEL = 15;
 
 // The flea feed sometimes reports a dollar or euro price as if it were
 // roubles (a 9,000 ₽ part shows as "71"). Anything this far under the base

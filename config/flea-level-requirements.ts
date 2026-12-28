@@ -180,6 +180,9 @@ export function getInaccessibleCategoriesAtLevel(playerLevel: number): string[] 
     .map((req) => req.categoryId);
 }
 
+/** The flea market opens at this player level. */
+export const FLEA_UNLOCK_LEVEL = 15;
+
 /**
  * Local storage key for player level setting
  */

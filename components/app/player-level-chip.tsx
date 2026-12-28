@@ -20,6 +20,8 @@ interface PlayerLevelChipProps {
   playerLevel: number;
   onPlayerLevelChange: (level: number) => void;
   filteredCount: number;
+  /** Trader prices are on, so the level changes nothing. */
+  isUnused?: boolean;
 }
 
 const clampLevel = (level: number) =>
@@ -35,9 +37,14 @@ export function PlayerLevelChip({
   playerLevel,
   onPlayerLevelChange,
   filteredCount,
+  isUnused = false,
 }: PlayerLevelChipProps) {
   const { t } = useLanguage();
   const level = clampLevel(playerLevel);
+  const unusedNote =
+    useLevelFilter && isUnused
+      ? t("Not used with trader prices. Set your trader levels instead.")
+      : null;
   const [draft, setDraft] = useState<string | null>(null);
 
   const commitLevel = (next: number) => {
@@ -58,13 +65,14 @@ export function PlayerLevelChip({
           type="button"
           aria-label={t("Set your player level")}
           title={
-            useLevelFilter
+            unusedNote ??
+            (useLevelFilter
               ? t("Auto Select uses items you can buy at level {level}", { level })
-              : t("Set your level so Auto Select skips items you can't buy yet")
+              : t("Set your level so Auto Select skips items you can't buy yet"))
           }
           className={cn(
             "flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors",
-            useLevelFilter
+            useLevelFilter && !unusedNote
               ? "border-amber-400/40 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20"
               : "border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-slate-200",
           )}
@@ -110,13 +118,14 @@ export function PlayerLevelChip({
           </button>
         </div>
         <p className="mt-2 text-[10px] text-slate-500">
-          {useLevelFilter
-            ? filteredCount > 0
-              ? t("Filtered {count} inaccessible items", {
-                  count: filteredCount.toLocaleString(),
-                })
-              : t("All items are available at this level")
-            : t("Set your level so Auto Select skips items you can't buy yet")}
+          {unusedNote ??
+            (useLevelFilter
+              ? filteredCount > 0
+                ? t("Filtered {count} inaccessible items", {
+                    count: filteredCount.toLocaleString(),
+                  })
+                : t("All items are available at this level")
+              : t("Set your level so Auto Select skips items you can't buy yet"))}
         </p>
         {useLevelFilter && (
           <button

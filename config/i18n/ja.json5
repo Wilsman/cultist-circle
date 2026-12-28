@@ -1348,4 +1348,6 @@
   "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "シーズンでは現在フリーマーケットが無効のため、トレーダー価格を使用しています。設定でトレーダーレベルを確認してください。",
   "Season 2: what's changed": "シーズン2：変更点",
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "シーズンモードが復活しました。シーズンではフリーマーケットが閉鎖されているため、価格はトレーダーのものを使用します。すべてのモードで、G28の交換に必要なものがLabsカードからNoiceGuyのパス2枚に変わりました。購入前に新しい価格を確認してください。",
+  "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "フリーマーケットはレベル{level}で開放されます。トレーダー価格を使用し、設定でトレーダーレベルを確認してください。",
+  "Not used with trader prices. Set your trader levels instead.": "トレーダー価格では使用されません。代わりにトレーダーレベルを設定してください。",
 }

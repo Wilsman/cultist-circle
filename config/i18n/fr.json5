@@ -1316,4 +1316,6 @@
   "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Le marché aux puces est actuellement désactivé en Saison, les prix des marchands sont donc utilisés. Vérifie tes niveaux de marchands dans les paramètres.",
   "Season 2: what's changed": "Saison 2 : ce qui a changé",
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Le mode Saison est de retour. Le marché aux puces est fermé en Saison, les prix y viennent donc des marchands. Dans tous les modes, le troc du G28 coûte maintenant 2 pass NoiceGuy au lieu d'une carte Labs : vérifie le nouveau prix avant d'acheter.",
+  "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Le marché aux puces ouvre au niveau {level}. Utilise les prix des marchands et vérifie tes niveaux de marchands dans les paramètres.",
+  "Not used with trader prices. Set your trader levels instead.": "Non utilisé avec les prix des marchands. Règle plutôt tes niveaux de marchands.",
 }

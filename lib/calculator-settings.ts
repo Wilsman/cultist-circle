@@ -5,6 +5,7 @@ import {
   localizeCategories,
   type ItemCategory,
 } from "@/config/item-categories";
+import { FLEA_UNLOCK_LEVEL } from "@/config/flea-level-requirements";
 import { getItemCategoryIds, getItemFleaLevel } from "@/lib/item-risk";
 import { listRituals } from "@/lib/ritual-tracker-db";
 import { createTrackerBackup } from "@/lib/ritual-tracker-export";
@@ -63,11 +64,15 @@ export function applyItemFilters(
       settings.excludedCategories.has(id),
     );
   });
-  const levelFiltered = settings.useLevelFilter
-    ? categoryFiltered.filter(
-        (item) => settings.playerLevel >= getItemFleaLevel(item),
-      )
-    : categoryFiltered;
+  // Flea levels only limit flea buys; trader prices go by trader levels.
+  const levelFiltered =
+    settings.useLevelFilter && settings.priceMode === "flea"
+      ? categoryFiltered.filter(
+          (item) =>
+            settings.playerLevel >=
+            Math.max(FLEA_UNLOCK_LEVEL, getItemFleaLevel(item)),
+        )
+      : categoryFiltered;
   const lowOfferFiltered =
     settings.priceMode === "flea" && settings.useLastOfferCountFilter
       ? levelFiltered.filter(

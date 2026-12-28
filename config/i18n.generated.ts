@@ -1341,7 +1341,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tolik mají tyto zbraně podle našich testů nejméně. Platí to jen pro přesně výchozí zbraň: se všemi továrními díly, vybitou a se 100% odolností.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Flea Market je v Sezóně momentálně vypnutý, proto se používají ceny obchodníků. Zkontroluj si úrovně obchodníků v nastavení.",
     "Season 2: what's changed": "Sezóna 2: co se změnilo",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Režim Sezóna je zpět. Flea Market je v Sezóně zavřený, takže ceny tam pocházejí od obchodníků. Ve všech režimech teď barter na G28 stojí 2 propustky NoiceGuy místo karty Labs, takže si před nákupem zkontroluj novou cenu."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Režim Sezóna je zpět. Flea Market je v Sezóně zavřený, takže ceny tam pocházejí od obchodníků. Ve všech režimech teď barter na G28 stojí 2 propustky NoiceGuy místo karty Labs, takže si před nákupem zkontroluj novou cenu.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Flea Market se otevírá na úrovni {level}. Použij ceny obchodníků a zkontroluj si úrovně obchodníků v nastavení.",
+    "Not used with trader prices. Set your trader levels instead.": "S cenami obchodníků se nepoužívá. Místo toho nastav úrovně obchodníků."
   },
   "de": {
     "· no time recorded": "· keine Zeit erfasst",
@@ -2655,7 +2657,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "So viel sind diese Waffen laut unseren Tests mindestens wert. Das gilt nur für die genaue Standardwaffe: mit allen Werksteilen, entladen und bei 100 % Haltbarkeit.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Der Flohmarkt ist in der Saison derzeit deaktiviert, daher werden Händlerpreise verwendet. Prüfe deine Händlerstufen in den Einstellungen.",
     "Season 2: what's changed": "Saison 2: Was sich geändert hat",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Der Saison-Modus ist zurück. Der Flohmarkt ist in der Saison geschlossen, daher stammen die Preise dort von den Händlern. In allen Modi kostet der G28-Tausch jetzt 2 NoiceGuy-Pässe statt einer Labs-Karte. Prüfe also den neuen Preis, bevor du kaufst."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Der Saison-Modus ist zurück. Der Flohmarkt ist in der Saison geschlossen, daher stammen die Preise dort von den Händlern. In allen Modi kostet der G28-Tausch jetzt 2 NoiceGuy-Pässe statt einer Labs-Karte. Prüfe also den neuen Preis, bevor du kaufst.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Der Flohmarkt öffnet ab Level {level}. Nutze Händlerpreise und prüfe deine Händlerstufen in den Einstellungen.",
+    "Not used with trader prices. Set your trader levels instead.": "Wird bei Händlerpreisen nicht verwendet. Stelle stattdessen deine Händlerstufen ein."
   },
   "en": {
     "FiR": "FiR",
@@ -4009,7 +4013,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Es lo mínimo que valen estas armas según nuestras pruebas. Solo cuenta para el arma exacta por defecto: con todas las piezas de fábrica, descargada y con 100 % de durabilidad.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "El mercado de pulgas está desactivado en Temporada por ahora, así que se usan los precios de los comerciantes. Revisa tus niveles de comerciantes en los ajustes.",
     "Season 2: what's changed": "Temporada 2: qué ha cambiado",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Vuelve el modo Temporada. El mercado de pulgas está cerrado en Temporada, así que los precios son los de los comerciantes. En todos los modos, el trueque del G28 ahora cuesta 2 pases de NoiceGuy en lugar de una tarjeta de Labs, así que revisa el nuevo precio antes de comprar."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Vuelve el modo Temporada. El mercado de pulgas está cerrado en Temporada, así que los precios son los de los comerciantes. En todos los modos, el trueque del G28 ahora cuesta 2 pases de NoiceGuy en lugar de una tarjeta de Labs, así que revisa el nuevo precio antes de comprar.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "El mercado de pulgas se abre al nivel {level}. Usa los precios de los comerciantes y revisa tus niveles de comerciantes en los ajustes.",
+    "Not used with trader prices. Set your trader levels instead.": "No se usa con los precios de comerciantes. Configura tus niveles de comerciantes."
   },
   "fr": {
     "· no time recorded": "· aucune heure enregistrée",
@@ -5322,7 +5328,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "C'est le minimum que valent ces armes d'après nos tests. Cela ne compte que pour l'arme par défaut exacte : toutes les pièces d'origine, déchargée et à 100 % de durabilité.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Le marché aux puces est actuellement désactivé en Saison, les prix des marchands sont donc utilisés. Vérifie tes niveaux de marchands dans les paramètres.",
     "Season 2: what's changed": "Saison 2 : ce qui a changé",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Le mode Saison est de retour. Le marché aux puces est fermé en Saison, les prix y viennent donc des marchands. Dans tous les modes, le troc du G28 coûte maintenant 2 pass NoiceGuy au lieu d'une carte Labs : vérifie le nouveau prix avant d'acheter."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Le mode Saison est de retour. Le marché aux puces est fermé en Saison, les prix y viennent donc des marchands. Dans tous les modes, le troc du G28 coûte maintenant 2 pass NoiceGuy au lieu d'une carte Labs : vérifie le nouveau prix avant d'acheter.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Le marché aux puces ouvre au niveau {level}. Utilise les prix des marchands et vérifie tes niveaux de marchands dans les paramètres.",
+    "Not used with trader prices. Set your trader levels instead.": "Non utilisé avec les prix des marchands. Règle plutôt tes niveaux de marchands."
   },
   "hu": {
     "· no time recorded": "· nincs rögzített idő",
@@ -6665,7 +6673,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "A tesztjeink szerint ezek a fegyverek legalább ennyit érnek. Csak a pontos alapfegyverre igaz: minden gyári alkatrésszel, kiürítve és 100%-os tartóssággal.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "A bolhapiac jelenleg ki van kapcsolva az Évad módban, ezért a kereskedői árakat használjuk. Ellenőrizd a kereskedői szintjeidet a beállításokban.",
     "Season 2: what's changed": "2. évad: mi változott",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Az Évad mód visszatért. A bolhapiac az Évad módban zárva van, ezért ott a kereskedői árakat használjuk. A G28 cseréje mostantól minden módban 2 NoiceGuy-belépőbe kerül egy Labs-kártya helyett, ezért vásárlás előtt nézd meg az új árat."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Az Évad mód visszatért. A bolhapiac az Évad módban zárva van, ezért ott a kereskedői árakat használjuk. A G28 cseréje mostantól minden módban 2 NoiceGuy-belépőbe kerül egy Labs-kártya helyett, ezért vásárlás előtt nézd meg az új árat.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "A bolhapiac a(z) {level}. szinten nyílik meg. Használd a kereskedői árakat, és ellenőrizd a kereskedői szintjeidet a beállításokban.",
+    "Not used with trader prices. Set your trader levels instead.": "Kereskedői áraknál nincs használatban. Állítsd be helyette a kereskedői szintjeidet."
   },
   "it": {
     "· no time recorded": "· nessun orario registrato",
@@ -8008,7 +8018,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "È il minimo che valgono queste armi secondo i nostri test. Vale solo per l'arma predefinita esatta: con tutte le parti di fabbrica, scarica e al 100% di durabilità.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Il mercato delle pulci è al momento disattivato in Stagione, quindi si usano i prezzi dei mercanti. Controlla i livelli dei mercanti nelle impostazioni.",
     "Season 2: what's changed": "Stagione 2: cosa è cambiato",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "La modalità Stagione è tornata. Il mercato delle pulci è chiuso in Stagione, quindi lì i prezzi sono quelli dei mercanti. In tutte le modalità, il baratto del G28 ora costa 2 pass NoiceGuy invece di una carta Labs, quindi controlla il nuovo prezzo prima di comprare."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "La modalità Stagione è tornata. Il mercato delle pulci è chiuso in Stagione, quindi lì i prezzi sono quelli dei mercanti. In tutte le modalità, il baratto del G28 ora costa 2 pass NoiceGuy invece di una carta Labs, quindi controlla il nuovo prezzo prima di comprare.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Il mercato delle pulci si apre al livello {level}. Usa i prezzi dei mercanti e controlla i livelli dei mercanti nelle impostazioni.",
+    "Not used with trader prices. Set your trader levels instead.": "Non usato con i prezzi dei mercanti. Imposta invece i livelli dei mercanti."
   },
   "ja": {
     "· no time recorded": "· 時間未記録",
@@ -9353,7 +9365,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "テストで確認した、これらの銃の最低価値です。工場出荷時のパーツがすべて付き、弾が入っておらず、耐久度100%の完全なデフォルトの銃にのみ当てはまります。",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "シーズンでは現在フリーマーケットが無効のため、トレーダー価格を使用しています。設定でトレーダーレベルを確認してください。",
     "Season 2: what's changed": "シーズン2：変更点",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "シーズンモードが復活しました。シーズンではフリーマーケットが閉鎖されているため、価格はトレーダーのものを使用します。すべてのモードで、G28の交換に必要なものがLabsカードからNoiceGuyのパス2枚に変わりました。購入前に新しい価格を確認してください。"
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "シーズンモードが復活しました。シーズンではフリーマーケットが閉鎖されているため、価格はトレーダーのものを使用します。すべてのモードで、G28の交換に必要なものがLabsカードからNoiceGuyのパス2枚に変わりました。購入前に新しい価格を確認してください。",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "フリーマーケットはレベル{level}で開放されます。トレーダー価格を使用し、設定でトレーダーレベルを確認してください。",
+    "Not used with trader prices. Set your trader levels instead.": "トレーダー価格では使用されません。代わりにトレーダーレベルを設定してください。"
   },
   "ko": {
     "· no time recorded": "· 기록된 시간 없음",
@@ -10695,7 +10709,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "테스트로 확인한 이 총들의 최소 가치입니다. 기본 부품이 모두 달려 있고, 탄약이 없으며, 내구도가 100%인 정확한 기본 총에만 적용됩니다.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "현재 시즌에서는 플리마켓이 비활성화되어 상인 가격을 사용합니다. 설정에서 상인 레벨을 확인하세요.",
     "Season 2: what's changed": "시즌 2: 변경 사항",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "시즌 모드가 돌아왔습니다. 시즌에서는 플리마켓이 닫혀 있어 상인 가격을 사용합니다. 모든 모드에서 G28 물물교환에 이제 Labs 카드 대신 NoiceGuy 출입증 2개가 필요하니, 구매하기 전에 새 가격을 확인하세요."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "시즌 모드가 돌아왔습니다. 시즌에서는 플리마켓이 닫혀 있어 상인 가격을 사용합니다. 모든 모드에서 G28 물물교환에 이제 Labs 카드 대신 NoiceGuy 출입증 2개가 필요하니, 구매하기 전에 새 가격을 확인하세요.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "플리마켓은 레벨 {level}에 열립니다. 상인 가격을 사용하고 설정에서 상인 레벨을 확인하세요.",
+    "Not used with trader prices. Set your trader levels instead.": "상인 가격에서는 사용되지 않습니다. 대신 상인 레벨을 설정하세요."
   },
   "pl": {
     "· no time recorded": "· brak zapisanej godziny",
@@ -12018,7 +12034,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Tyle według naszych testów te bronie są warte co najmniej. Dotyczy to tylko dokładnie domyślnej broni: ze wszystkimi fabrycznymi częściami, rozładowanej i ze 100% wytrzymałości.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Pchli targ jest obecnie wyłączony w trybie Sezon, dlatego używane są ceny handlarzy. Sprawdź poziomy handlarzy w ustawieniach.",
     "Season 2: what's changed": "Sezon 2: co się zmieniło",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Tryb Sezon powrócił. Pchli targ jest w Sezonie zamknięty, więc ceny pochodzą tam od handlarzy. We wszystkich trybach wymiana na G28 kosztuje teraz 2 przepustki NoiceGuy zamiast karty Labs, więc sprawdź nową cenę przed zakupem."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Tryb Sezon powrócił. Pchli targ jest w Sezonie zamknięty, więc ceny pochodzą tam od handlarzy. We wszystkich trybach wymiana na G28 kosztuje teraz 2 przepustki NoiceGuy zamiast karty Labs, więc sprawdź nową cenę przed zakupem.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Pchli targ otwiera się na poziomie {level}. Użyj cen handlarzy i sprawdź poziomy handlarzy w ustawieniach.",
+    "Not used with trader prices. Set your trader levels instead.": "Nieużywane przy cenach handlarzy. Zamiast tego ustaw poziomy handlarzy."
   },
   "pt": {
     "· no time recorded": "· sem horário registado",
@@ -13364,7 +13382,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "É o mínimo que estas armas valem nos nossos testes. Só conta para a arma padrão exata: com todas as peças de fábrica, descarregada e com 100% de durabilidade.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "O mercado de pulgas está desativado na Temporada por enquanto, por isso são usados os preços dos comerciantes. Confira os níveis dos comerciantes nas configurações.",
     "Season 2: what's changed": "Temporada 2: o que mudou",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "O modo Temporada está de volta. O mercado de pulgas está fechado na Temporada, por isso os preços são os dos comerciantes. Em todos os modos, a troca do G28 agora custa 2 passes NoiceGuy em vez de um cartão do Labs, então confira o novo preço antes de comprar."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "O modo Temporada está de volta. O mercado de pulgas está fechado na Temporada, por isso os preços são os dos comerciantes. Em todos os modos, a troca do G28 agora custa 2 passes NoiceGuy em vez de um cartão do Labs, então confira o novo preço antes de comprar.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "O mercado de pulgas abre no nível {level}. Use os preços dos comerciantes e confira os níveis dos comerciantes nas configurações.",
+    "Not used with trader prices. Set your trader levels instead.": "Não é usado com os preços dos comerciantes. Defina os níveis dos comerciantes."
   },
   "ro": {
     "· no time recorded": "· fără oră înregistrată",
@@ -14707,7 +14727,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Este minimul cât valorează aceste arme în testele noastre. Se aplică doar armei implicite exacte: cu toate piesele din fabrică, descărcată și la durabilitate 100%.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Piața de vechituri este momentan dezactivată în Sezon, așa că se folosesc prețurile comercianților. Verifică nivelurile comercianților în setări.",
     "Season 2: what's changed": "Sezonul 2: ce s-a schimbat",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Modul Sezon a revenit. Piața de vechituri este închisă în Sezon, așa că prețurile de acolo vin de la comercianți. În toate modurile, trocul pentru G28 costă acum 2 permise NoiceGuy în loc de un card Labs, așa că verifică noul preț înainte să cumperi."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Modul Sezon a revenit. Piața de vechituri este închisă în Sezon, așa că prețurile de acolo vin de la comercianți. În toate modurile, trocul pentru G28 costă acum 2 permise NoiceGuy în loc de un card Labs, așa că verifică noul preț înainte să cumperi.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Piața de vechituri se deschide la nivelul {level}. Folosește prețurile comercianților și verifică nivelurile comercianților în setări.",
+    "Not used with trader prices. Set your trader levels instead.": "Nu se folosește cu prețurile comercianților. Setează în schimb nivelurile comercianților."
   },
   "ru": {
     "· no time recorded": "· время не записано",
@@ -16026,7 +16048,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Это минимум, который стоит это оружие по нашим тестам. Верно только для точного оружия по умолчанию: со всеми заводскими деталями, разряженного и со 100% прочности.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Барахолка сейчас отключена в режиме «Сезон», поэтому используются цены торговцев. Проверьте уровни торговцев в настройках.",
     "Season 2: what's changed": "Сезон 2: что изменилось",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Режим «Сезон» вернулся. Барахолка в нём закрыта, поэтому цены берутся у торговцев. Во всех режимах бартер на G28 теперь стоит 2 пропуска NoiceGuy вместо карты Labs, поэтому проверьте новую цену перед покупкой."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Режим «Сезон» вернулся. Барахолка в нём закрыта, поэтому цены берутся у торговцев. Во всех режимах бартер на G28 теперь стоит 2 пропуска NoiceGuy вместо карты Labs, поэтому проверьте новую цену перед покупкой.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Барахолка открывается на уровне {level}. Используйте цены торговцев и проверьте уровни торговцев в настройках.",
+    "Not used with trader prices. Set your trader levels instead.": "Не используется с ценами торговцев. Вместо этого укажите уровни торговцев."
   },
   "sk": {
     "· no time recorded": "· čas nezaznamenaný",
@@ -17367,7 +17391,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Toľko majú tieto zbrane podľa našich testov najmenej. Platí to len pre presne predvolenú zbraň: so všetkými továrenskými dielmi, vybitú a so 100 % odolnosťou.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Flea Market je v Sezóne momentálne vypnutý, preto sa používajú ceny obchodníkov. Skontroluj si úrovne obchodníkov v nastaveniach.",
     "Season 2: what's changed": "Sezóna 2: čo sa zmenilo",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Režim Sezóna je späť. Flea Market je v Sezóne zatvorený, takže ceny tam pochádzajú od obchodníkov. Vo všetkých režimoch teraz barter na G28 stojí 2 priepustky NoiceGuy namiesto karty Labs, takže si pred nákupom skontroluj novú cenu."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Režim Sezóna je späť. Flea Market je v Sezóne zatvorený, takže ceny tam pochádzajú od obchodníkov. Vo všetkých režimoch teraz barter na G28 stojí 2 priepustky NoiceGuy namiesto karty Labs, takže si pred nákupom skontroluj novú cenu.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Flea Market sa otvára na úrovni {level}. Použi ceny obchodníkov a skontroluj si úrovne obchodníkov v nastaveniach.",
+    "Not used with trader prices. Set your trader levels instead.": "S cenami obchodníkov sa nepoužíva. Namiesto toho nastav úrovne obchodníkov."
   },
   "tr": {
     "· no time recorded": "· kayıtlı zaman yok",
@@ -18708,7 +18734,9 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "Testlerimize göre bu silahların en düşük değeri budur. Yalnızca tam varsayılan silah için geçerlidir: tüm fabrika parçaları takılı, boş ve %100 dayanıklılıkta.",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Bit pazarı şu anda Sezon modunda kapalı, bu yüzden tüccar fiyatları kullanılıyor. Tüccar seviyelerini ayarlardan kontrol et.",
     "Season 2: what's changed": "Sezon 2: neler değişti",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Sezon modu geri döndü. Bit pazarı Sezon modunda kapalı, bu yüzden oradaki fiyatlar tüccarlardan geliyor. Tüm modlarda G28 takası artık bir Labs kartı yerine 2 NoiceGuy kartına mal oluyor, bu yüzden satın almadan önce yeni fiyatı kontrol et."
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Sezon modu geri döndü. Bit pazarı Sezon modunda kapalı, bu yüzden oradaki fiyatlar tüccarlardan geliyor. Tüm modlarda G28 takası artık bir Labs kartı yerine 2 NoiceGuy kartına mal oluyor, bu yüzden satın almadan önce yeni fiyatı kontrol et.",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Bit pazarı {level}. seviyede açılır. Tüccar fiyatlarını kullan ve tüccar seviyelerini ayarlardan kontrol et.",
+    "Not used with trader prices. Set your trader levels instead.": "Tüccar fiyatlarıyla kullanılmaz. Bunun yerine tüccar seviyelerini ayarla."
   },
   "zh": {
     "· no time recorded": "· 未记录时间",
@@ -20050,6 +20078,8 @@ export const GENERATED_MESSAGES = {
     "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.": "这是我们测试得出的这些枪械的最低价值。仅适用于完全默认的枪械:所有出厂配件齐全、未装弹且耐久度为 100%。",
     "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "赛季模式目前已关闭跳蚤市场，因此使用商人价格。请在设置中检查你的商人等级。",
     "Season 2: what's changed": "第二赛季：有哪些变化",
-    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "赛季模式回归。赛季中跳蚤市场已关闭，因此价格来自商人。在所有模式中，兑换 G28 现在需要 2 张 NoiceGuy 通行证，而不是 Labs 卡，购买前请查看新价格。"
+    "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "赛季模式回归。赛季中跳蚤市场已关闭，因此价格来自商人。在所有模式中，兑换 G28 现在需要 2 张 NoiceGuy 通行证，而不是 Labs 卡，购买前请查看新价格。",
+    "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "跳蚤市场在 {level} 级开放。请使用商人价格，并在设置中检查你的商人等级。",
+    "Not used with trader prices. Set your trader levels instead.": "使用商人价格时不生效。请改为设置你的商人等级。"
   }
 } as const;

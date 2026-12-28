@@ -37,6 +37,7 @@ import {
   USE_LEVEL_FILTER_KEY,
   DEFAULT_PLAYER_LEVEL,
   DEFAULT_USE_LEVEL_FILTER,
+  FLEA_UNLOCK_LEVEL,
 } from "@/config/flea-level-requirements";
 import {
   applyItemFilters,
@@ -1540,6 +1541,24 @@ function AppContent({ contributors = [] }: AppProps) {
         return;
       }
 
+      if (
+        priceMode === "flea" &&
+        useLevelFilter &&
+        playerLevel < FLEA_UNLOCK_LEVEL
+      ) {
+        sonnerToast.error(t("Auto Select"), {
+          description: t(
+            "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.",
+            { level: FLEA_UNLOCK_LEVEL },
+          ),
+          action: {
+            label: t("Use Traders"),
+            onClick: () => setPriceMode("trader"),
+          },
+        });
+        return;
+      }
+
       const pinnedIds = new Set(
         activeSlots
           .filter((item, i): item is SimplifiedItem => Boolean(item) && isPinned(i))
@@ -1694,6 +1713,8 @@ function AppContent({ contributors = [] }: AppProps) {
     mode,
     priceMode,
     setPriceMode,
+    useLevelFilter,
+    playerLevel,
     effectiveAutoSelectSource,
     stashPlanInput,
     handleStashAutoPick,
@@ -2200,6 +2221,7 @@ function AppContent({ contributors = [] }: AppProps) {
                       playerLevel={playerLevel}
                       onPlayerLevelChange={setPlayerLevel}
                       filteredCount={fleaLevelFilteredCount}
+                      isUnused={priceMode === "trader"}
                     />
                     <SelectorSettingsPopover
                       sortOption={sortOption}
@@ -2386,7 +2408,9 @@ function AppContent({ contributors = [] }: AppProps) {
                                     : EMPTY_EXCLUDED_ITEMS
                                 }
                                 playerLevel={
-                                  useLevelFilter ? playerLevel : null
+                                  useLevelFilter && priceMode === "flea"
+                                    ? playerLevel
+                                    : null
                                 }
                                 flagLowOffers={useLastOfferCountFilter}
                                 itemAbove={

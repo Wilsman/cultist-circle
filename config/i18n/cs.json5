@@ -1344,4 +1344,6 @@
   "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "Flea Market je v Sezóně momentálně vypnutý, proto se používají ceny obchodníků. Zkontroluj si úrovně obchodníků v nastavení.",
   "Season 2: what's changed": "Sezóna 2: co se změnilo",
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Režim Sezóna je zpět. Flea Market je v Sezóně zavřený, takže ceny tam pocházejí od obchodníků. Ve všech režimech teď barter na G28 stojí 2 propustky NoiceGuy místo karty Labs, takže si před nákupem zkontroluj novou cenu.",
+  "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "Flea Market se otevírá na úrovni {level}. Použij ceny obchodníků a zkontroluj si úrovně obchodníků v nastavení.",
+  "Not used with trader prices. Set your trader levels instead.": "S cenami obchodníků se nepoužívá. Místo toho nastav úrovně obchodníků.",
 }

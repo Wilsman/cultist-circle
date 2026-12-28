@@ -1346,4 +1346,6 @@
   "The flea market is currently disabled in Season, so trader prices are used. Check your trader levels in Settings.": "El mercado de pulgas está desactivado en Temporada por ahora, así que se usan los precios de los comerciantes. Revisa tus niveles de comerciantes en los ajustes.",
   "Season 2: what's changed": "Temporada 2: qué ha cambiado",
   "Season mode is back. The flea is closed in Season, so prices there come from traders. In every mode, the G28 barter now costs 2 NoiceGuy passes instead of a Labs card, so check the new price before you buy.": "Vuelve el modo Temporada. El mercado de pulgas está cerrado en Temporada, así que los precios son los de los comerciantes. En todos los modos, el trueque del G28 ahora cuesta 2 pases de NoiceGuy en lugar de una tarjeta de Labs, así que revisa el nuevo precio antes de comprar.",
+  "The flea market opens at level {level}. Use trader prices and check your trader levels in Settings.": "El mercado de pulgas se abre al nivel {level}. Usa los precios de los comerciantes y revisa tus niveles de comerciantes en los ajustes.",
+  "Not used with trader prices. Set your trader levels instead.": "No se usa con los precios de comerciantes. Configura tus niveles de comerciantes.",
 }
