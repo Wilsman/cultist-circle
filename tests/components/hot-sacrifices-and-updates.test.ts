@@ -40,6 +40,18 @@ describe("Update alerts", () => {
     expect(DEFAULT_EXCLUDED_ITEMS).toContain("Infected tissue sample");
   });
 
+  it("apologises for suggesting the Halloween vaccines, and excludes them", () => {
+    expect(NOTIFICATIONS).toContainEqual(
+      expect.objectContaining({ id: "vaccines-incompatible", type: "warning" }),
+    );
+    expect(DEFAULT_EXCLUDED_ITEMS).toContain(
+      "TG-Vi-24 vaccine prototype (B.1.2 strain)",
+    );
+    expect(DEFAULT_EXCLUDED_ITEMS).toContain(
+      "RDA-78 vaccine (Replicative DNA Attenuator)",
+    );
+  });
+
   it("excludes the Season 2 items the circle rejects", () => {
     expect(DEFAULT_EXCLUDED_ITEMS).toContain(
       "Bushhell ExfilTrack Portable GPS Navigator",

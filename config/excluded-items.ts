@@ -120,4 +120,8 @@ export const DEFAULT_EXCLUDED_ITEMS = new Set([
   // Season 2 items the circle rejects (feedback #728)
   "Bushhell ExfilTrack Portable GPS Navigator",
   "UNTAR radio",
+
+  // Halloween 2026 vaccines, reported by a player as not accepted (survey)
+  "TG-Vi-24 vaccine prototype (B.1.2 strain)",
+  "RDA-78 vaccine (Replicative DNA Attenuator)",
 ]);

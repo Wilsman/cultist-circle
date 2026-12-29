@@ -51,6 +51,26 @@ export const NOTIFICATIONS: Notification[] = [
       ),
   },
   {
+    id: "vaccines-incompatible",
+    type: "warning",
+    imageUrl: "https://assets.tarkov.dev/6acc4e8fada0d6309902b04d-icon.webp",
+    imageAlt: "RDA-78 vaccine",
+    title:
+      "Sorry! TG-Vi-24 vaccine prototype and RDA-78 vaccine can't be sacrificed",
+    priority: 0,
+    date: "2026-12-29",
+    description: (_notification, t) =>
+      formatMessageSlots(
+        t(
+          "Auto Select kept suggesting the {prototype} and the {rda}, but the Cultist Circle doesn't accept either of them. Both are now marked as incompatible and left out of Auto Select by default. Sorry if you bought one, and thanks to everyone who reported it.",
+        ),
+        {
+          prototype: <strong>TG-Vi-24 vaccine prototype (B.1.2 strain)</strong>,
+          rda: <strong>RDA-78 vaccine (Replicative DNA Attenuator)</strong>,
+        },
+      ),
+  },
+  {
     id: "mei-mei-poster-tissue-sample-incompatible",
     type: "warning",
     imageUrl: "https://assets.tarkov.dev/6ad9d46e5301ed3de9046687-icon.webp",
