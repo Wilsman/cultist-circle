@@ -55,8 +55,12 @@ function storeSeen(ids: readonly string[]) {
 /**
  * Tracks which update ids this browser has already seen. `ready` is false
  * during server rendering and hydration, before storage can be read.
+ * `pinnedIds` only count as seen once they are dismissed.
  */
-export function useSeenUpdates(ids: readonly string[]) {
+export function useSeenUpdates(
+  ids: readonly string[],
+  pinnedIds: readonly string[] = [],
+) {
   const stored = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -70,8 +74,10 @@ export function useSeenUpdates(ids: readonly string[]) {
 
   // Stores only ids that still exist, so retired updates do not pile up.
   const markSeen = useCallback(() => {
-    storeSeen(ids);
-  }, [ids]);
+    storeSeen(
+      ids.filter((id) => !pinnedIds.includes(id) || !unseenIds.has(id)),
+    );
+  }, [ids, pinnedIds, unseenIds]);
 
   // Marks the updates seen and stops showing them as new right away.
   const dismiss = useCallback(() => {

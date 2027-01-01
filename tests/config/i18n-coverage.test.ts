@@ -67,7 +67,7 @@ const DYNAMIC_KEYS = [
   "Auto Select",
   "Start & track",
   // Update alert / bell notification titles
-  "New 6h sacrifice: one ADAR 2-15 from Skier LL1",
+  "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)",
   "Season 2: what's changed",
   // Recipe feedback store messages ({key} objects, not t() literals)
   "Community reports are temporarily unavailable",

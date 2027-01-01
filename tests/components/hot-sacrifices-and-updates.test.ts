@@ -23,7 +23,7 @@ const comboById = (id: string) => {
 describe("Update alerts", () => {
   it("leads with the ADAR 6h sacrifice, then the Season 2 changes", () => {
     expect(NOTIFICATIONS[0]).toMatchObject({
-      id: "adar-pk06-6h-sacrifice",
+      id: "adar-pk06-6h-14h-sacrifice",
       type: "hot-sacrifice",
     });
     expect(NOTIFICATIONS[1]).toMatchObject({

@@ -16,6 +16,8 @@ export interface Notification {
   icon?: string;
   imageUrl?: string;
   imageAlt?: string;
+  /** A wide, transparent picture for the bar, in place of the warning sign. */
+  barImageUrl?: string;
   title: string;
   description:
     | string
@@ -29,6 +31,8 @@ export interface Notification {
   estimatedCost?: number;
   /** Posted date (YYYY-MM-DD), shown with the details. */
   date?: string;
+  /** Stays in the bar on later visits until it is dismissed. */
+  pinned?: boolean;
 }
 
 export interface NotificationAction {
@@ -38,11 +42,14 @@ export interface NotificationAction {
 
 export const NOTIFICATIONS: Notification[] = [
   {
-    id: "adar-pk06-6h-sacrifice",
+    // A new id, so people who saw the first wording see this one too.
+    id: "adar-pk06-6h-14h-sacrifice",
+    pinned: true,
     type: "hot-sacrifice",
     imageUrl: "https://assets.tarkov.dev/707265736574000000000072-icon.webp",
     imageAlt: "ADAR 2-15 PK-06",
-    title: "New 6h sacrifice: one ADAR 2-15 from Skier LL1",
+    barImageUrl: "https://assets.tarkov.dev/707265736574000000000072-512.webp",
+    title: "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)",
     priority: 0,
     date: "2027-01-01",
     description: (_notification, t) =>
@@ -109,6 +116,9 @@ export const NOTIFICATIONS: Notification[] = [
 ];
 
 export const UPDATE_IDS = NOTIFICATIONS.map((notification) => notification.id);
+export const PINNED_UPDATE_IDS = NOTIFICATIONS.filter(
+  (notification) => notification.pinned,
+).map((notification) => notification.id);
 
 /** Formats a YYYY-MM-DD posted date, e.g. "29 Sep 2026" ("29 Sep" if short). */
 export function formatPostedDate(date: string, short = false): string {

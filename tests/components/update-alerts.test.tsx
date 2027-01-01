@@ -7,7 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NOTIFICATIONS, UPDATE_IDS } from "@/components/notification-panel";
+import {
+  NOTIFICATIONS,
+  PINNED_UPDATE_IDS,
+  UPDATE_IDS,
+} from "@/components/notification-panel";
 import {
   SEEN_UPDATES_STORAGE_KEY,
   getUnseenIds,
@@ -50,7 +54,7 @@ describe("Update alerts", () => {
     vi.useRealTimers();
   });
 
-  it("shows new updates on a first visit and hides them on the next", async () => {
+  it("shows new updates on a first visit and only pinned ones on the next", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     await renderVisit();
     expect(alertBar()).toHaveTextContent(NOTIFICATIONS[0].title);
@@ -65,10 +69,21 @@ describe("Update alerts", () => {
     act(() => vi.advanceTimersByTime(markSeenDelay - 1));
     expect(storedSeenIds()).toEqual([]);
     act(() => vi.advanceTimersByTime(1));
-    expect(storedSeenIds()).toEqual(UPDATE_IDS);
+    expect(storedSeenIds()).toEqual(
+      UPDATE_IDS.filter((id) => !PINNED_UPDATE_IDS.includes(id)),
+    );
     // Still shown for the rest of this visit.
     expect(alertBar()).toBeInTheDocument();
     vi.useRealTimers();
+
+    cleanup();
+    await renderVisit();
+    expect(
+      screen.getByRole("button", {
+        name: `Updates (${PINNED_UPDATE_IDS.length} new)`,
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss updates" }));
 
     cleanup();
     await renderVisit();

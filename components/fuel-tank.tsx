@@ -87,10 +87,12 @@ export function FuelTank({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      className="relative pt-7"
+      className="relative pt-5"
       // A full tank hides the sloshing edge past its end.
       style={
-        { "--fuel": isFull ? "calc(100% + 5px)" : `${percent}%` } as CSSProperties
+        {
+          "--fuel": isFull ? "calc(100% + 5px)" : `${percent}%`,
+        } as CSSProperties
       }
     >
       {!isFull && (

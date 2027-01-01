@@ -1372,7 +1372,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Zobrazit všechny předměty ({count})",
     "Check unsure items ({count})": "Zkontrolovat nejisté předměty ({count})",
     "Untick what you want to keep.": "Odškrtni, co si chceš nechat.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Nová 6h oběť: jeden ADAR 2-15 od Skiera LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Nové: jeden ADAR 2-15 PK-06 od Skiera LL1 dá 6h nebo 14h (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Jeden {weapon} od Skiera LL1 (asi ₽137 000) sám dosáhne 400K a dá 6h nebo 14h rituál. Vyberte ten s kolimátorem PK-06, ne levnější dřevěný ADAR. Skier vám prodá jeden za každé doplnění zásob. Nově je v sekci „Oblíbené oběti“."
   },
   "de": {
@@ -2718,7 +2718,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Alle {count} Gegenstände ansehen",
     "Check unsure items ({count})": "Unsichere Gegenstände prüfen ({count})",
     "Untick what you want to keep.": "Entferne den Haken bei allem, was du behalten willst.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Neues 6h-Opfer: eine ADAR 2-15 von Skier LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Neu: Eine ADAR 2-15 PK-06 von Skier LL1 ergibt 6h oder 14h (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Eine {weapon} von Skier LL1 (etwa ₽137.000) erreicht allein 400K und ergibt ein 6h- oder 14h-Ritual. Nimm die mit dem PK-06-Visier, nicht die billigere ADAR aus Holz. Skier verkauft dir eine pro Auffüllung. Sie steht jetzt unter „Beliebte Opfer“."
   },
   "en": {
@@ -4104,7 +4104,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Ver los {count} objetos",
     "Check unsure items ({count})": "Revisar objetos dudosos ({count})",
     "Untick what you want to keep.": "Desmarca lo que quieras quedarte.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Nuevo sacrificio de 6 h: un ADAR 2-15 de Skier LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Nuevo: un ADAR 2-15 PK-06 de Skier LL1 da 6 h o 14 h (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Un {weapon} de Skier LL1 (unos ₽137.000) llega por sí solo a 400K y da un ritual de 6 h o 14 h. Elige el que lleva la mira PK-06, no el ADAR de madera más barato. Skier te vende uno por reabastecimiento. Ya está en «Sacrificios destacados»."
   },
   "fr": {
@@ -5449,7 +5449,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Voir les {count} objets",
     "Check unsure items ({count})": "Vérifier les objets incertains ({count})",
     "Untick what you want to keep.": "Décoche ce que tu veux garder.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Nouveau sacrifice 6 h : un ADAR 2-15 chez Skier LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Nouveau : un ADAR 2-15 PK-06 chez Skier LL1 donne 6 h ou 14 h (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Un seul {weapon} chez Skier LL1 (environ ₽137 000) atteint 400K et donne un rituel de 6 h ou 14 h. Prenez celui avec le viseur PK-06, pas l'ADAR en bois moins cher. Skier vous en vend un par réapprovisionnement. Il est maintenant dans « Sacrifices populaires »."
   },
   "hu": {
@@ -6824,7 +6824,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Mind a {count} tárgy megtekintése",
     "Check unsure items ({count})": "Bizonytalan tárgyak ellenőrzése ({count})",
     "Untick what you want to keep.": "Vedd ki a pipát abból, amit meg akarsz tartani.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Új 6 órás áldozat: egy ADAR 2-15 Skiertől (LL1)",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Új: egy ADAR 2-15 PK-06 Skiertől (LL1) 6 vagy 14 órát ad (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Egyetlen {weapon} Skiertől LL1-en (kb. ₽137 000) önmagában eléri a 400K-t, és 6 vagy 14 órás rituálét ad. A PK-06 irányzékosat válaszd, ne az olcsóbb, fa ADAR-t. Skier feltöltésenként egyet ad el neked. Már a „Népszerű áldozatok” között is szerepel."
   },
   "it": {
@@ -8199,7 +8199,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Vedi tutti i {count} oggetti",
     "Check unsure items ({count})": "Controlla gli oggetti incerti ({count})",
     "Untick what you want to keep.": "Togli la spunta a ciò che vuoi tenere.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Nuovo sacrificio da 6 ore: un ADAR 2-15 da Skier LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Novità: un ADAR 2-15 PK-06 da Skier LL1 dà 6 o 14 ore (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Un solo {weapon} da Skier LL1 (circa ₽137.000) raggiunge 400K e dà un rituale da 6 o 14 ore. Scegli quello con il mirino PK-06, non l'ADAR in legno più economico. Skier te ne vende uno per rifornimento. Ora è in «Sacrifici popolari»."
   },
   "ja": {
@@ -9576,7 +9576,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "{count}個のアイテムをすべて見る",
     "Check unsure items ({count})": "不確かなアイテムを確認 ({count})",
     "Untick what you want to keep.": "残したいもののチェックを外してください。",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "新しい6時間のサクリファイス：Skier LL1のADAR 2-15が1丁",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "新発見：Skier LL1のADAR 2-15 PK-06が1丁で6時間または14時間（400K+）",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Skier LL1の{weapon}（約₽137,000）は1丁だけで400Kに届き、6時間または14時間の儀式になります。安い木製のADARではなく、PK-06サイト付きのものを選んでください。購入できるのは入荷ごとに1丁です。「人気のサクリファイス」に追加しました。"
   },
   "ko": {
@@ -10950,7 +10950,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "아이템 {count}개 모두 보기",
     "Check unsure items ({count})": "불확실한 아이템 확인 ({count})",
     "Untick what you want to keep.": "보관할 아이템의 체크를 해제하세요.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "새로운 6시간 희생 조합: Skier LL1의 ADAR 2-15 한 정",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "새 소식: Skier LL1의 ADAR 2-15 PK-06 한 정으로 6시간 또는 14시간 (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Skier LL1의 {weapon}(약 ₽137,000) 한 정만으로 400K에 도달해 6시간 또는 14시간 의식이 됩니다. 더 저렴한 목재 ADAR가 아니라 PK-06 조준경이 달린 것을 고르세요. 재입고마다 한 정만 살 수 있습니다. '핫 희생 조합'에 추가되었습니다."
   },
   "pl": {
@@ -12305,7 +12305,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Zobacz wszystkie przedmioty ({count})",
     "Check unsure items ({count})": "Sprawdź niepewne przedmioty ({count})",
     "Untick what you want to keep.": "Odznacz to, co chcesz zachować.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Nowa ofiara 6h: jeden ADAR 2-15 od Skiera LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Nowość: jeden ADAR 2-15 PK-06 od Skiera LL1 daje 6h lub 14h (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Jeden {weapon} od Skiera LL1 (około ₽137 000) sam osiąga 400K i daje rytuał 6h lub 14h. Wybierz ten z celownikiem PK-06, a nie tańszy drewniany ADAR. Skier sprzeda ci jeden na dostawę. Jest już w sekcji „Gorące ofiary”."
   },
   "pt": {
@@ -13683,7 +13683,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Ver todos os {count} itens",
     "Check unsure items ({count})": "Conferir itens incertos ({count})",
     "Untick what you want to keep.": "Desmarque o que você quer manter.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Novo sacrifício de 6h: um ADAR 2-15 do Skier LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Novo: um ADAR 2-15 PK-06 do Skier LL1 dá 6h ou 14h (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Um {weapon} do Skier LL1 (cerca de ₽137.000) chega sozinho a 400K e dá um ritual de 6h ou 14h. Escolha o que tem a mira PK-06, não o ADAR de madeira mais barato. O Skier vende um por reabastecimento. Já está em “Sacrifícios em alta”."
   },
   "ro": {
@@ -15058,7 +15058,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Vezi toate obiectele ({count})",
     "Check unsure items ({count})": "Verifică obiectele nesigure ({count})",
     "Untick what you want to keep.": "Debifează ce vrei să păstrezi.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Sacrificiu nou de 6 ore: un ADAR 2-15 de la Skier LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Nou: un ADAR 2-15 PK-06 de la Skier LL1 dă 6 sau 14 ore (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Un singur {weapon} de la Skier LL1 (circa ₽137.000) ajunge la 400K și dă un ritual de 6 sau 14 ore. Alege-l pe cel cu vizorul PK-06, nu ADAR-ul din lemn, mai ieftin. Skier îți vinde unul la fiecare reaprovizionare. Este acum în „Sacrificii populare”."
   },
   "ru": {
@@ -16409,7 +16409,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Показать все предметы ({count})",
     "Check unsure items ({count})": "Проверить сомнительные предметы ({count})",
     "Untick what you want to keep.": "Снимите галочку с того, что хотите оставить.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Новая жертва на 6 ч: один ADAR 2-15 у Skier LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Новое: один ADAR 2-15 PK-06 у Skier LL1 даёт 6 или 14 ч (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Один {weapon} у Skier LL1 (около ₽137 000) сам набирает 400K и даёт ритуал на 6 или 14 ч. Берите вариант с прицелом PK-06, а не более дешёвый деревянный ADAR. Skier продаёт один за каждое обновление товара. Он уже в разделе «Популярные жертвы»."
   },
   "sk": {
@@ -17782,7 +17782,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "Zobraziť všetky predmety ({count})",
     "Check unsure items ({count})": "Skontrolovať neisté predmety ({count})",
     "Untick what you want to keep.": "Odškrtni, čo si chceš nechať.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Nová 6h obeta: jeden ADAR 2-15 od Skiera LL1",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Nové: jeden ADAR 2-15 PK-06 od Skiera LL1 dá 6h alebo 14h (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Jeden {weapon} od Skiera LL1 (asi ₽137 000) sám dosiahne 400K a dá 6h alebo 14h rituál. Vyberte ten s kolimátorom PK-06, nie lacnejší drevený ADAR. Skier vám predá jeden za každé doplnenie zásob. Už je v sekcii „Obľúbené obete“."
   },
   "tr": {
@@ -19155,7 +19155,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "{count} eşyanın tümünü gör",
     "Check unsure items ({count})": "Emin olunmayan eşyaları kontrol et ({count})",
     "Untick what you want to keep.": "Saklamak istediklerinin işaretini kaldır.",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Yeni 6 saatlik adak: Skier LL1'den bir ADAR 2-15",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "Yeni: Skier LL1'den bir ADAR 2-15 PK-06, 6 veya 14 saat verir (400K+)",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Skier LL1'den tek bir {weapon} (yaklaşık ₽137.000) kendi başına 400K'ya ulaşır ve 6 veya 14 saatlik ritüel verir. Daha ucuz ahşap ADAR'ı değil, PK-06 nişangahlı olanı seç. Skier her stok yenilemesinde bir tane satar. Artık “Popüler adaklar” bölümünde."
   },
   "zh": {
@@ -20529,7 +20529,7 @@ export const GENERATED_MESSAGES = {
     "See all {count} items": "查看全部 {count} 件物品",
     "Check unsure items ({count})": "核对不确定的物品 ({count})",
     "Untick what you want to keep.": "取消勾选你想保留的物品。",
-    "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "新的6小时献祭：Skier LL1 的一把 ADAR 2-15",
+    "New: one ADAR 2-15 PK-06 from Skier LL1 gives 6h or 14h (400K+)": "新发现：Skier LL1 的一把 ADAR 2-15 PK-06 可得6小时或14小时（400K+）",
     "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Skier LL1 的一把 {weapon}（约 ₽137,000）单独就能达到 400K，触发6小时或14小时仪式。请选择带 PK-06 瞄具的那把，而不是更便宜的木制 ADAR。每次补货限购一把。它已加入“热门献祭”。"
   }
 } as const;

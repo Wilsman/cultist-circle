@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -11,7 +11,7 @@ function renderWith(response: () => Promise<Response>) {
   render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <LanguageProvider>
-        <FuelProgress />
+        <FuelProgress message="Flea closed" fallback={<p>No fuel count</p>} />
       </LanguageProvider>
     </SWRConfig>,
   );
@@ -21,7 +21,7 @@ function renderWith(response: () => Promise<Response>) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("FuelProgress", () => {
-  it("shows the fuel collected and when the goal is reached", async () => {
+  it("keeps the details out of the way until the bar is opened", async () => {
     renderWith(async () =>
       Response.json({
         goal: 8_000_000,
@@ -32,13 +32,12 @@ describe("FuelProgress", () => {
 
     const bar = await screen.findByRole("progressbar");
     expect(bar.getAttribute("aria-valuenow")).toBe("11.7");
-    // The counter runs up to the total.
+    expect(screen.queryByText(/942,293 of 8,000,000/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Flea closed" }));
+    expect(screen.getByText("Flea closed")).toBeTruthy();
     expect(
-      await screen.findByText(
-        /942,293 of 8,000,000 liters \(11\.7%\)/,
-        undefined,
-        { timeout: 4000 },
-      ),
+      screen.getByText(/942,293 of 8,000,000 liters \(11\.7%\)/),
     ).toBeTruthy();
     expect(screen.getByText(/the goal is reached around/)).toBeTruthy();
   });
@@ -55,13 +54,15 @@ describe("FuelProgress", () => {
     expect(
       (await screen.findByRole("progressbar")).getAttribute("aria-valuenow"),
     ).toBe("99.9");
+    fireEvent.click(screen.getByRole("button", { name: "Flea closed" }));
     expect(screen.queryByText(/the goal is reached around/)).toBeNull();
   });
 
-  it("shows nothing when the counter can't be read", async () => {
+  it("shows the plain notice when the counter can't be read", async () => {
     const fetchMock = renderWith(async () => new Response("", { status: 500 }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(await screen.findByText("No fuel count")).toBeTruthy();
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 });

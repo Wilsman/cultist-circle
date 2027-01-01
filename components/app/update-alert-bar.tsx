@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useId, useState } from "react";
@@ -5,6 +6,7 @@ import { AlertTriangle, ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   NOTIFICATIONS,
   NotificationDetails,
+  PINNED_UPDATE_IDS,
   UPDATE_IDS,
   formatPostedDate,
 } from "@/components/notification-panel";
@@ -20,12 +22,15 @@ export const MARK_SEEN_DELAY_MS = 3000;
 
 /**
  * One-line strip for updates this browser has not seen yet. It disappears
- * once they are dismissed or on the next visit; the nav bell keeps the full
+ * once they are dismissed or, unless pinned, on the next visit; the nav bell keeps the full
  * list.
  */
 export function UpdateAlertBar({ className = "" }: { className?: string }) {
   const { t } = useLanguage();
-  const { ready, unseenIds, markSeen, dismiss } = useSeenUpdates(UPDATE_IDS);
+  const { ready, unseenIds, markSeen, dismiss } = useSeenUpdates(
+    UPDATE_IDS,
+    PINNED_UPDATE_IDS,
+  );
   const unseen = NOTIFICATIONS.filter((notification) =>
     unseenIds.has(notification.id),
   );
@@ -52,10 +57,19 @@ export function UpdateAlertBar({ className = "" }: { className?: string }) {
       className={`overflow-hidden rounded-lg border border-amber-400/25 bg-amber-950/25 text-left backdrop-blur-sm ${className}`}
     >
       <div className="flex items-center gap-2 py-1.5 pl-3 pr-1.5">
-        <AlertTriangle
-          aria-hidden
-          className="h-4 w-4 shrink-0 text-amber-300"
-        />
+        {current.barImageUrl ? (
+          // Guns are near black, so lift them off the dark bar.
+          <img
+            src={current.barImageUrl}
+            alt={current.imageAlt ?? ""}
+            className="h-10 w-24 shrink-0 object-contain brightness-200"
+          />
+        ) : (
+          <AlertTriangle
+            aria-hidden
+            className="h-4 w-4 shrink-0 text-amber-300"
+          />
+        )}
         <button
           type="button"
           aria-expanded={expanded}
