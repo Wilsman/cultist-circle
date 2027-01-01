@@ -1378,4 +1378,6 @@
   "See all {count} items": "{count}個のアイテムをすべて見る",
   "Check unsure items ({count})": "不確かなアイテムを確認 ({count})",
   "Untick what you want to keep.": "残したいもののチェックを外してください。",
+  "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "新しい6時間のサクリファイス：Skier LL1のADAR 2-15が1丁",
+  "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Skier LL1の{weapon}（約₽137,000）は1丁だけで400Kに届き、6時間または14時間の儀式になります。安い木製のADARではなく、PK-06サイト付きのものを選んでください。購入できるのは入荷ごとに1丁です。「人気のサクリファイス」に追加しました。",
 }

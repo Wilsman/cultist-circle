@@ -38,6 +38,22 @@ export interface NotificationAction {
 
 export const NOTIFICATIONS: Notification[] = [
   {
+    id: "adar-pk06-6h-sacrifice",
+    type: "hot-sacrifice",
+    imageUrl: "https://assets.tarkov.dev/707265736574000000000072-icon.webp",
+    imageAlt: "ADAR 2-15 PK-06",
+    title: "New 6h sacrifice: one ADAR 2-15 from Skier LL1",
+    priority: 0,
+    date: "2027-01-01",
+    description: (_notification, t) =>
+      formatMessageSlots(
+        t(
+          "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.",
+        ),
+        { weapon: <strong>ADAR 2-15 PK-06</strong> },
+      ),
+  },
+  {
     id: "season-2-changes",
     type: "info",
     imageUrl: "https://assets.tarkov.dev/62a09cb7a04c0c5c6e0a84f8-icon.webp",

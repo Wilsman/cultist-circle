@@ -1375,4 +1375,6 @@
   "See all {count} items": "아이템 {count}개 모두 보기",
   "Check unsure items ({count})": "불확실한 아이템 확인 ({count})",
   "Untick what you want to keep.": "보관할 아이템의 체크를 해제하세요.",
+  "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "새로운 6시간 희생 조합: Skier LL1의 ADAR 2-15 한 정",
+  "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Skier LL1의 {weapon}(약 ₽137,000) 한 정만으로 400K에 도달해 6시간 또는 14시간 의식이 됩니다. 더 저렴한 목재 ADAR가 아니라 PK-06 조준경이 달린 것을 고르세요. 재입고마다 한 정만 살 수 있습니다. '핫 희생 조합'에 추가되었습니다.",
 }

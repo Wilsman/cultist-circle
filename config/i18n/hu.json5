@@ -1376,4 +1376,6 @@
   "See all {count} items": "Mind a {count} tárgy megtekintése",
   "Check unsure items ({count})": "Bizonytalan tárgyak ellenőrzése ({count})",
   "Untick what you want to keep.": "Vedd ki a pipát abból, amit meg akarsz tartani.",
+  "New 6h sacrifice: one ADAR 2-15 from Skier LL1": "Új 6 órás áldozat: egy ADAR 2-15 Skiertől (LL1)",
+  "One {weapon} from Skier LL1 (about ₽137,000) reaches 400K on its own and gives a 6h or 14h ritual. Pick the one with the PK-06 sight, not the cheaper wooden ADAR. Skier sells you one per restock. It's now in Hot Sacrifices.": "Egyetlen {weapon} Skiertől LL1-en (kb. ₽137 000) önmagában eléri a 400K-t, és 6 vagy 14 órás rituálét ad. A PK-06 irányzékosat válaszd, ne az olcsóbb, fa ADAR-t. Skier feltöltésenként egyet ad el neked. Már a „Népszerű áldozatok” között is szerepel.",
 }

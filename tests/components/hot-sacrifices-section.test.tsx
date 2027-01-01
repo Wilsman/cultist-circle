@@ -11,6 +11,7 @@ import { HotSacrificesSection } from "@/components/app/hot-sacrifices-section";
 import { LanguageProvider } from "@/contexts/language-context";
 
 const COSTS = {
+  "1x-adar-pk06": 110_000,
   "5x-mp5": 300_000,
   "4x-mp5-diary": 250_000,
   "2x-mp5sd-diary": 200_000,
@@ -46,6 +47,7 @@ describe("Hot sacrifices section", () => {
     renderSection();
 
     expect(comboButtons().map((button) => button.textContent)).toEqual([
+      expect.stringContaining("ADAR 2-15 PK-06"),
       expect.stringContaining("2× NoiceGuy Pass → G28"),
       expect.stringContaining("4× STM-9 + Saiga-9"),
       expect.stringContaining("2× MP5 SD + Diary"),
@@ -53,7 +55,7 @@ describe("Hot sacrifices section", () => {
       expect.stringContaining("5× MP5"),
       expect.stringContaining("3× STM-9 + Saiga-9"),
     ]);
-    expect(comboButtons()[5]).toHaveTextContent("Below your threshold");
+    expect(comboButtons()[6]).toHaveTextContent("Below your threshold");
   });
 
   it("moves a cheaper combo up once it reaches the threshold", () => {

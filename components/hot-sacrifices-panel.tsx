@@ -28,6 +28,26 @@ export const G28_BARTER_ITEM = "Press pass (issued for NoiceGuy)";
 
 export const HOT_SACRIFICES: SacrificeCombo[] = [
   {
+    // The PK-06 preset only; Skier's cheaper wooden ADAR is worth far less.
+    id: "1x-adar-pk06",
+    ingredients: [
+      {
+        name: "ADAR 2-15 5.56x45 carbine PK-06",
+        shortName: "ADAR 2-15 PK-06",
+        count: 1,
+        imageUrl:
+          "https://assets.tarkov.dev/707265736574000000000072-icon.webp",
+        vendor: {
+          name: "Skier",
+          level: "LL1",
+          imageUrl: "https://assets.tarkov.dev/58330581ace78e27b8b10cee.webp",
+        },
+      },
+    ],
+    resultText: "400K+ (6h & 14h)",
+    minBaseValue: 400_000,
+  },
+  {
     id: "5x-mp5",
     ingredients: [
       {
