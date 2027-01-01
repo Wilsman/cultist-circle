@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   CONSENT_REQUIRED_REGIONS,
   COOKIE_CONSENT_STORAGE_KEY,

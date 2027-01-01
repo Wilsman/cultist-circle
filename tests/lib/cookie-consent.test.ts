@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   DEFAULT_COOKIE_PREFERENCES,
   parseCookieConsent,

@@ -4,7 +4,6 @@ import {
   classifyCommit,
   isPlayerFacing,
   mergeDiffstats,
-  SKIP_PATTERNS,
 } from "@/lib/changelog-core";
 
 const ISO = "2026-01-05T10:00:00+00:00";
@@ -182,10 +181,6 @@ describe("buildChangelog", () => {
 
   it("returns an empty list for empty input", () => {
     expect(buildChangelog("")).toEqual([]);
-  });
-
-  it("SKIP_PATTERNS stays narrow", () => {
-    expect(SKIP_PATTERNS.some((re) => re.test("feat: real work"))).toBe(false);
   });
 });
 

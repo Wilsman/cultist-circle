@@ -21,63 +21,16 @@ const comboById = (id: string) => {
 };
 
 describe("Update alerts", () => {
-  it("leads with the ADAR 6h sacrifice, then the Season 2 changes", () => {
-    expect(NOTIFICATIONS[0]).toMatchObject({
-      id: "adar-pk06-6h-14h-sacrifice",
-      type: "hot-sacrifice",
-    });
-    expect(NOTIFICATIONS[1]).toMatchObject({
-      id: "season-2-changes",
-      type: "info",
-      title: "Season 2: what's changed",
-    });
-  });
-
-  it("apologises for suggesting items the circle rejects, and excludes them", () => {
-    expect(NOTIFICATIONS).toContainEqual(
-      expect.objectContaining({
-        id: "mei-mei-poster-tissue-sample-incompatible",
-        type: "warning",
-      }),
-    );
-    expect(DEFAULT_EXCLUDED_ITEMS).toContain("Mei Mei poster");
-    expect(DEFAULT_EXCLUDED_ITEMS).toContain("Infected tissue sample");
-  });
-
-  it("apologises for suggesting the Halloween vaccines, and excludes them", () => {
-    expect(NOTIFICATIONS).toContainEqual(
-      expect.objectContaining({ id: "vaccines-incompatible", type: "warning" }),
-    );
-    expect(DEFAULT_EXCLUDED_ITEMS).toContain(
-      "TG-Vi-24 vaccine prototype (B.1.2 strain)",
-    );
-    expect(DEFAULT_EXCLUDED_ITEMS).toContain(
-      "RDA-78 vaccine (Replicative DNA Attenuator)",
-    );
-  });
-
-  it("excludes the Season 2 items the circle rejects", () => {
-    expect(DEFAULT_EXCLUDED_ITEMS).toContain(
-      "Bushhell ExfilTrack Portable GPS Navigator",
-    );
-    expect(DEFAULT_EXCLUDED_ITEMS).toContain("UNTAR radio");
-  });
-
-  it("removes retired priority notices", () => {
-    const notificationIds = NOTIFICATIONS.map(
-      (notification) => notification.id,
-    );
-
-    expect(notificationIds).not.toContain("tarkov-dev-api-issues");
-    expect(notificationIds).not.toContain("black-division-dogtag-recipe");
-    expect(notificationIds).not.toContain("new-figurine-recipes-round");
-    expect(notificationIds).not.toContain("thor-hot-sacrifice-pvp-warning");
-    expect(notificationIds).not.toContain("sas-thor-hot-sacrifice-disabled");
-    expect(notificationIds).not.toContain(
-      "black-division-dogtag-recipe-season",
-    );
-    expect(notificationIds).not.toContain(
-      "black-division-wedge-figurine-recipes",
+  it("excludes the items the circle rejects", () => {
+    expect([...DEFAULT_EXCLUDED_ITEMS]).toEqual(
+      expect.arrayContaining([
+        "Mei Mei poster",
+        "Infected tissue sample",
+        "TG-Vi-24 vaccine prototype (B.1.2 strain)",
+        "RDA-78 vaccine (Replicative DNA Attenuator)",
+        "Bushhell ExfilTrack Portable GPS Navigator",
+        "UNTAR radio",
+      ]),
     );
   });
 

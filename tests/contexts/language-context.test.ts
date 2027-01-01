@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, test } from "vitest";
 import { detectBrowserLanguage } from "@/contexts/language-context";
 
