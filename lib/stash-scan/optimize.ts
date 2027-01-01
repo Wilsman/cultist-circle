@@ -1,5 +1,6 @@
 // Exact bounded knapsack in the browser. Prune only states dominated by a
-// cheaper state with at least as much value; never bucket distinct totals.
+// cheaper state with at least as much value, and states that can't become the
+// answer any more; never bucket distinct totals.
 export interface OwnedItem {
   key: string;
   count: number;
@@ -37,6 +38,41 @@ function frontier(states: State[]): State[] {
   }
   return kept;
 }
+function isUsable(item: OwnedItem): boolean {
+  return (
+    Number.isFinite(item.baseValue) &&
+    item.baseValue > 0 &&
+    Number.isFinite(item.cost) &&
+    item.cost >= 0 &&
+    Number.isFinite(item.count) &&
+    item.count >= 1
+  );
+}
+/** Cost of a decent plan, so the search can skip anything dearer. */
+function costToBeat(
+  items: OwnedItem[],
+  threshold: number,
+  slots: number,
+): number {
+  const byRate = [...items].sort(
+    (a, b) => a.cost / a.baseValue - b.cost / b.baseValue,
+  );
+  let lowest = Infinity;
+  for (let size = 1; size <= slots; size++) {
+    let left = size;
+    let cost = 0;
+    for (const item of byRate) {
+      // `size` of these always reach the threshold.
+      if (item.baseValue * size < threshold) continue;
+      const take = Math.min(left, Math.floor(item.count));
+      cost += take * item.cost;
+      left -= take;
+      if (!left) break;
+    }
+    if (!left) lowest = Math.min(lowest, cost);
+  }
+  return lowest;
+}
 export function planSacrifice(
   owned: OwnedItem[],
   threshold: number,
@@ -47,63 +83,73 @@ export function planSacrifice(
   if (!Number.isFinite(threshold) || !Number.isFinite(maxSlots)) return null;
   const slots = Math.max(0, Math.floor(maxSlots));
   if (!slots) return null;
+  // Most valuable first: what is left soon can't fill the gap of a low state.
+  const items = owned
+    .filter(isUsable)
+    .sort((a, b) => b.baseValue - a.baseValue || a.cost - b.cost);
+  // The lowest cost per value among the items from each position on.
+  const rateFrom = new Array<number>(items.length + 1).fill(Infinity);
+  for (let i = items.length - 1; i >= 0; i--)
+    rateFrom[i] = Math.min(items[i].cost / items[i].baseValue, rateFrom[i + 1]);
+  // Rounding must never rule out a plan that costs exactly this.
+  const withSlack = (cost: number) => cost + Math.abs(cost) * 1e-9;
+  let limit = withSlack(costToBeat(items, threshold, slots));
+
   let states: State[][] = Array.from({ length: slots + 1 }, () => []);
   states[0] = [{ value: 0, cost: 0 }];
   let best: State | null = null;
   let bestCount = 0;
-  for (const item of owned) {
-    if (
-      !Number.isFinite(item.baseValue) ||
-      item.baseValue <= 0 ||
-      !Number.isFinite(item.cost) ||
-      item.cost < 0 ||
-      !Number.isFinite(item.count) ||
-      item.count < 1
-    )
-      continue;
-    const next = states.map((list) => list.slice());
+  items.forEach((item, index) => {
+    const biggestLeft = items[index + 1]?.baseValue ?? 0;
+    /** Whether the items after this one can still turn it into the answer. */
+    const canWin = (value: number, cost: number, slotsLeft: number) => {
+      const missing = threshold - value;
+      return (
+        missing <= slotsLeft * biggestLeft &&
+        cost + missing * rateFrom[index + 1] <= limit
+      );
+    };
+    const next = states.map((list, count) =>
+      list.filter(({ value, cost }) => canWin(value, cost, slots - count)),
+    );
+    const most = Math.floor(item.count);
     for (let count = 0; count < slots; count++) {
       for (const previous of states[count]) {
-        for (
-          let take = 1;
-          take <= Math.min(Math.floor(item.count), slots - count);
-          take++
-        ) {
+        for (let take = 1; take <= Math.min(most, slots - count); take++) {
           const cost = previous.cost + take * item.cost;
-          if (best && cost > best.cost) break;
-          const candidate: State = {
-            value: previous.value + take * item.baseValue,
-            cost,
-            previous,
-            pick: { key: item.key, count: take },
-          };
-          if (candidate.value >= threshold) {
+          if (cost > limit) break;
+          const value = previous.value + take * item.baseValue;
+          const pick = { key: item.key, count: take };
+          if (value >= threshold) {
             if (
               !best ||
               cost < best.cost ||
-              (cost === best.cost && candidate.value < best.value)
+              (cost === best.cost && value < best.value)
             ) {
-              best = candidate;
+              best = { value, cost, previous, pick };
               bestCount = count + take;
+              limit = Math.min(limit, withSlack(cost));
             }
             break;
           }
-          if (count + take < slots) next[count + take].push(candidate);
+          if (canWin(value, cost, slots - count - take))
+            next[count + take].push({ value, cost, previous, pick });
         }
       }
     }
     states = next.map(frontier);
-  }
-  if (!best) return null;
+  });
+  const found = best as State | null;
+  if (!found) return null;
   const picks: SacrificePick[] = [];
-  for (let state: State | undefined = best; state?.pick; state = state.previous)
+  for (let state: State | undefined = found; state?.pick; state = state.previous)
     picks.push(state.pick);
   picks.sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
   return {
     picks,
     itemCount: bestCount,
-    totalBaseValue: best.value,
-    totalCost: best.cost,
+    totalBaseValue: found.value,
+    totalCost: found.cost,
   };
 }
 
@@ -129,14 +175,7 @@ export function planSacrificeThatFits(
   // Best value for money first, so the rest of the list bounds the cost of
   // whatever value is still missing.
   const items = owned
-    .filter(
-      (item) =>
-        Number.isFinite(item.baseValue) &&
-        item.baseValue > 0 &&
-        Number.isFinite(item.cost) &&
-        item.cost >= 0 &&
-        item.count >= 1,
-    )
+    .filter(isUsable)
     .sort((a, b) => a.cost / a.baseValue - b.cost / b.baseValue);
   const bestValueFrom = new Array<number>(items.length + 1).fill(0);
   for (let i = items.length - 1; i >= 0; i--)

@@ -44,6 +44,21 @@ function seeded(seed: number) {
 }
 
 describe("planSacrifice", () => {
+  // Trader prices follow the base value, so thousands of sets nearly tie.
+  // This used to take about a second per plan and froze the scan page.
+  it("plans a big stash at trader prices without freezing the page", () => {
+    const random = seeded(7);
+    const owned = Array.from({ length: 140 }, (_, i): OwnedItem => {
+      const baseValue = 2_000 + Math.floor(random() * 130_000);
+      const cost = Math.floor(baseValue * 0.44) + Math.floor(random() * 3);
+      return { key: `i${i}`, count: 1 + (i % 4), baseValue, cost };
+    });
+    const start = performance.now();
+    for (let i = 0; i < 3; i++)
+      expect(planSacrifice(owned.slice(i), 350_000, 5)).not.toBeNull();
+    expect(performance.now() - start).toBeLessThan(5_000);
+  });
+
   it("prefers the cheapest items that still reach the threshold", () => {
     const plan = planSacrifice(
       [
