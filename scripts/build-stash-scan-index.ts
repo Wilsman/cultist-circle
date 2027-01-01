@@ -3,7 +3,8 @@
 //   bun scripts/build-stash-scan-index.ts
 //
 // Writes .stash-scan/index-v<N>.bin, which next.config.mjs bundles with the
-// scan route, and public/scan-demo/demo.json. Grid images and the last good
+// scan route, a gzipped copy in public/stash-scan/ for scanning in the browser,
+// and public/scan-demo/demo.json. Grid images and the last good
 // index are kept in .next/cache/stash-scan/, which Vercel preserves between
 // builds (override with STASH_SCAN_BUILD_CACHE_DIR).
 //
@@ -14,6 +15,7 @@ import { scanEnabled } from "../lib/stash-scan/enabled";
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import {
   buildIndex,
   canReuseIndex,
@@ -34,6 +36,7 @@ const cacheDir = path.resolve(
 );
 const demoDir = path.join(root, "public", "scan-demo");
 const demoJson = path.join(demoDir, "demo.json");
+const browserDir = path.join(root, "public", "stash-scan");
 
 const log = (message: string) => console.log(`[stash-scan] ${message}`);
 
@@ -94,6 +97,24 @@ async function buildOrReuseIndex(): Promise<IconIndex | null> {
   return built.index;
 }
 
+/**
+ * Publishes the index for lib/stash-scan/browser-scan.ts. The file name holds
+ * a content hash, so browsers keep it until the item data changes.
+ */
+async function publishBrowserIndex(index: IconIndex | null): Promise<void> {
+  await rm(browserDir, { recursive: true, force: true });
+  if (!index) return;
+  const bytes = gzipSync(await readFile(path.join(outputDir, indexFileName())), { level: 9 });
+  const name = `index-${createHash("sha256").update(bytes).digest("hex").slice(0, 12)}.bin`;
+  await mkdir(browserDir, { recursive: true });
+  await writeFile(path.join(browserDir, name), bytes);
+  await writeFile(
+    path.join(browserDir, "index.json"),
+    JSON.stringify({ url: `/stash-scan/${name}` }),
+  );
+  log(`published the browser index (${(bytes.length / 1024 / 1024).toFixed(1)} MB)`);
+}
+
 async function scanDemo(index: IconIndex | null): Promise<void> {
   let names: string[] = [];
   try {
@@ -124,11 +145,14 @@ async function scanDemo(index: IconIndex | null): Promise<void> {
 
 try {
   if (scanEnabled()) {
-    await scanDemo(await buildOrReuseIndex());
+    const index = await buildOrReuseIndex();
+    await publishBrowserIndex(index);
+    await scanDemo(index);
   } else {
     // A previous beta build may have left generated assets in the cache.
     await rm(path.join(outputDir, indexFileName()), { force: true });
     await rm(demoJson, { force: true });
+    await rm(browserDir, { recursive: true, force: true });
     log("disabled; skipped index generation and demo scan");
   }
 } catch (error) {

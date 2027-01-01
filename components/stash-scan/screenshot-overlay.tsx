@@ -32,6 +32,8 @@ interface ScreenshotOverlayProps {
   reviewedCells?: ReadonlySet<CellKey>;
   /** Reviewed cells accepted in bulk; they keep the unchecked styling. */
   acceptedCells?: ReadonlySet<CellKey>;
+  /** Detected cells another screenshot shows too; drawn but not selectable. */
+  repeatedCells?: ReadonlySet<CellKey>;
   /** Names items picked from search, which have no scan match. */
   itemsById?: Map<string, SimplifiedItem>;
 }
@@ -48,12 +50,15 @@ export function ScreenshotOverlay({
   emphasiseAttention = false,
   reviewedCells,
   acceptedCells,
+  repeatedCells,
   itemsById,
 }: ScreenshotOverlayProps) {
   const { t } = useLanguage();
 
+  const isRepeated = (cell: DisplayCell) =>
+    repeatedCells?.has(cell.key.split("#")[0]) ?? false;
   const cells = allCells
-    .filter((cell) => !cell.empty)
+    .filter((cell) => !cell.empty && !isRepeated(cell))
     .map((cell) => ({ cell, key: cell.key }));
 
   // Same rule as groupOwnedItems' needsReview: unassigned, or assigned to the
@@ -134,6 +139,22 @@ export function ScreenshotOverlay({
             preserveAspectRatio="none"
             className="absolute inset-0 h-full w-full"
           >
+          {allCells.filter(isRepeated).map((cell) => (
+            <rect
+              key={cell.key}
+              x={cell.x + 1}
+              y={cell.y + 1}
+              width={cell.width - 2}
+              height={cell.height - 2}
+              fill="rgba(15, 23, 42, 0.55)"
+              stroke="#64748b"
+              strokeOpacity={0.5}
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+            >
+              <title>{t("Already counted")}</title>
+            </rect>
+          ))}
           {cells.map(({ cell, key }) => {
             const assigned = assignments[key];
             const planned = plannedCells.has(key);
@@ -276,7 +297,15 @@ export function ScreenshotOverlay({
 }
 
 /** Explains the box colours drawn over screenshots. */
-export function OverlayLegend({ showPlanned = true, showIgnored = false }: { showPlanned?: boolean; showIgnored?: boolean }) {
+export function OverlayLegend({
+  showPlanned = true,
+  showIgnored = false,
+  showRepeated = false,
+}: {
+  showPlanned?: boolean;
+  showIgnored?: boolean;
+  showRepeated?: boolean;
+}) {
   const { t } = useLanguage();
   const entries = [
     ...(showPlanned
@@ -287,6 +316,9 @@ export function OverlayLegend({ showPlanned = true, showIgnored = false }: { sho
     { label: t("Not recognised"), className: "border-red-400 bg-red-400/30" },
     ...(showIgnored
       ? [{ label: t("Ignored"), className: "border-slate-500" }]
+      : []),
+    ...(showRepeated
+      ? [{ label: t("Already counted"), className: "border-slate-600 bg-slate-900" }]
       : []),
   ];
   return (

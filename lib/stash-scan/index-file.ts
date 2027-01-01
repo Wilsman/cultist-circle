@@ -70,12 +70,14 @@ export function encodeIndex(index: IconIndex, metadata: IndexMetadata): Buffer {
  * a different feature version. Template vectors are views into `bytes`.
  */
 export function decodeIndex(
-  bytes: Buffer,
+  bytes: Uint8Array,
 ): { index: IconIndex; metadata: IndexMetadata } | null {
-  if (bytes.length < 8 || bytes.toString("ascii", 0, 4) !== MAGIC) return null;
-  const headerLength = bytes.readUInt32LE(4);
+  // No Buffer here: the browser scanner decodes the same file.
+  const text = new TextDecoder();
+  if (bytes.length < 8 || text.decode(bytes.subarray(0, 4)) !== MAGIC) return null;
+  const headerLength = new DataView(bytes.buffer, bytes.byteOffset).getUint32(4, true);
   const { templates, ...metadata } = JSON.parse(
-    bytes.toString("utf8", 8, 8 + headerLength),
+    text.decode(bytes.subarray(8, 8 + headerLength)),
   ) as IndexHeader;
   if (metadata.featureVersion !== FEATURE_VERSION) return null;
 

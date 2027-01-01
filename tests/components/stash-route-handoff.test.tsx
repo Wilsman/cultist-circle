@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, cleanup } from "@testing-library/react";
+import { fireEvent, render, screen, cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ScanWithCommit } from "@/components/stash-scan/scan-with-commit";
 import {
@@ -14,7 +14,7 @@ const { push, warning } = vi.hoisted(() => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), warning, error: vi.fn() },
+  toast: { success: vi.fn(), warning, error: vi.fn(), info: vi.fn() },
 }));
 vi.mock("@/contexts/language-context", () => ({
   useLanguage: () => ({ t: (s: string) => s }),
@@ -114,7 +114,8 @@ describe("route stash handoff", () => {
       },
     );
     const uploadedNames: string[] = [];
-    const response = {
+    // The item sits elsewhere in the second shot: another copy of it.
+    const responseFor = (name: string) => ({
       images: [
         {
           width: 50,
@@ -122,7 +123,7 @@ describe("route stash handoff", () => {
           pitch: 50,
           cells: [
             {
-              x: 0,
+              x: name === "retry.png" ? 200 : 0,
               y: 0,
               width: 50,
               height: 50,
@@ -142,7 +143,7 @@ describe("route stash handoff", () => {
           ],
         },
       ],
-    };
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_url, init: RequestInit) => {
@@ -157,7 +158,7 @@ describe("route stash handoff", () => {
             { status: 503 },
           );
         }
-        return new Response(JSON.stringify(response));
+        return new Response(JSON.stringify(responseFor(file.name)));
       }),
     );
     const { container } = render(
@@ -173,16 +174,14 @@ describe("route stash handoff", () => {
         ],
       },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Scan {count} screenshots" }),
-    );
+    // Scanning starts by itself.
     fireEvent.click(
       await screen.findByRole("button", { name: "Retry failed screenshots" }),
     );
-    await screen.findByRole("combobox", { name: "Choose screenshot" });
+    await screen.findAllByText("Screenshot {number}");
     expect(uploadedNames).toEqual(["success.png", "retry.png", "retry.png"]);
     fireEvent.click(
-      screen.getByRole("button", { name: "Save stash and load plan" }),
+      screen.getByRole("button", { name: "Use this combo" }),
     );
     const inventory = JSON.parse(localStorage.getItem("stashInventory")!);
     expect(inventory.screenshots).toBe(2);
@@ -201,73 +200,107 @@ describe("route stash handoff", () => {
     });
     renderScan();
     const commits = screen.getAllByRole("button", {
-      name: "Save stash and load plan",
+      name: "Use this combo",
     });
     expect(commits).toHaveLength(1);
     fireEvent.click(commits[0]);
     expect(push).toHaveBeenCalledWith("/");
   });
-  it("holds the plan until flagged matches are reviewed", () => {
+  it("shows the combo first and keeps review optional", () => {
     renderScan("low");
     expect(
-      screen.queryByRole("button", { name: "Save stash and load plan" }),
-    ).toBeNull();
-    // A successful scan opens the first flagged match without another click.
-    expect(
-      screen.getByRole("combobox", { name: "Search all items" }),
+      screen.getByText("Put these {count} items in the circle"),
     ).toBeTruthy();
-    expect(push).not.toHaveBeenCalled();
     expect(
-      JSON.parse(localStorage.getItem("stashInventory") ?? "null"),
+      screen.queryByRole("combobox", { name: "Search all items" }),
     ).toBeNull();
+    // The only matches are unsure ones: use them, but offer a look at each.
+    expect(screen.getAllByRole("button", { name: "Check" })).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Use this combo" }));
+    expect(
+      JSON.parse(localStorage.getItem("stashInventory")!).items["test-item"],
+    ).toMatchObject({ count: 2, needsReview: true });
+    expect(push).toHaveBeenCalledWith("/");
+  });
+  it("returns to the combo after checking one of its items", () => {
+    renderScan("low");
+    fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm {item}" }));
+    expect(screen.getByRole("button", { name: "Use this combo" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Check" })).toHaveLength(1);
+  });
+  it("returns to the combo after accepting every suggestion", () => {
+    renderScan("low");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check unsure items ({count})" }),
+    );
     fireEvent.click(
       screen.getByRole("button", { name: "Accept {count} remaining suggestions" }),
     );
-    expect(
-      screen.getAllByRole("button", { name: "Save stash and load plan" }),
-    ).toHaveLength(1);
-    // Accepting is not checking: the panel and plan say so.
-    expect(screen.queryByText("Every match has been confirmed.")).toBeNull();
-    expect(
-      screen.getByText("{count} suggestions were accepted without checking."),
-    ).toBeTruthy();
-    expect(screen.getAllByText("Provisional").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Use this combo" })).toBeTruthy();
+    // Accepting is not checking: a look at each is still offered.
+    expect(screen.getAllByRole("button", { name: "Check" })).toHaveLength(2);
   });
-  it("keeps corrections when switching views and advances to completion", () => {
+  it("keeps corrections when switching views and returns to the combo when done", () => {
     renderScan("low");
-    expect(
-      screen.queryByRole("searchbox", { name: "Search detected items" }),
-    ).toBeNull();
+    const review = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check unsure items ({count})" }),
+      );
+    const back = () =>
+      fireEvent.click(screen.getByRole("button", { name: "Back to your combo" }));
+    review();
     fireEvent.click(screen.getByRole("button", { name: "Confirm {item}" }));
-    expect(screen.queryByText("Ready to save")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "All items" }));
+    back();
+    fireEvent.click(
+      screen.getByRole("button", { name: "See all {count} items" }),
+    );
     expect(
       screen.getByRole("searchbox", { name: "Search detected items" }),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Review ({count})" }));
+    back();
+    review();
     // The last match still needs a decision; changing views did not accept it.
     expect(
       screen.getByRole("combobox", { name: "Search all items" }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Confirm {item}" }));
-    expect(screen.getByText("Ready to save")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Use this combo" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Check" })).toBeNull();
     expect(
-      screen.queryByRole("combobox", { name: "Search all items" }),
+      screen.queryByRole("button", { name: "Check unsure items ({count})" }),
     ).toBeNull();
-    expect(
-      screen.queryByText("{count} suggestions were accepted without checking."),
-    ).toBeNull();
-    expect(
-      screen.getAllByRole("button", { name: "Save stash and load plan" }),
-    ).toHaveLength(1);
   });
   it("keeps a skipped final match unresolved and lets review resume", () => {
     renderScan("low");
+    const review = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "Check unsure items ({count})" }),
+      );
+    review();
     fireEvent.click(screen.getByRole("button", { name: "Confirm {item}" }));
     fireEvent.click(screen.getByRole("button", { name: "Skip this cell" }));
-    expect(screen.queryByText("Ready to save")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Resume review" }));
+    expect(screen.getByRole("button", { name: "Use this combo" })).toBeTruthy();
+    review();
     expect(screen.getByRole("button", { name: "Confirm {item}" })).toBeTruthy();
+  });
+  it("shows what each item adds to the combo", () => {
+    renderScan();
+    const row = screen.getAllByRole("listitem")[0];
+    expect(row.textContent).toMatch(/Base value ₽[\d,.]+/);
+  });
+  it("plans without an item the player wants to keep", async () => {
+    renderScan();
+    fireEvent.click(screen.getAllByRole("button", { name: "Keep {item}" })[0]);
+    // Says it's working, and can't be used, until the next combo is there.
+    expect(
+      screen.getByRole("button", { name: "Use this combo" }),
+    ).toHaveProperty("disabled", true);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Use this combo" }),
+      ).toBeNull(),
+    );
   });
   it("updates an existing stash and switches back from market to stash", () => {
     localStorage.setItem(
@@ -283,7 +316,7 @@ describe("route stash handoff", () => {
     localStorage.setItem("autoSelectSource", "market");
     renderScan();
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Update stash and load plan" })[0],
+      screen.getAllByRole("button", { name: "Use this combo" })[0],
     );
     expect(localStorage.getItem("autoSelectSource")).toBe("stash");
     expect(push).toHaveBeenCalledWith("/");
@@ -340,7 +373,7 @@ describe("route stash handoff", () => {
       </StashScanStoreProvider>,
     );
     fireEvent.click(
-      await screen.findByRole("button", { name: "Load demo plan" }),
+      await screen.findByRole("button", { name: "Use this combo" }),
     );
     expect(
       JSON.parse(localStorage.getItem(SELECTED_ITEM_IDS_STORAGE_KEY)!),

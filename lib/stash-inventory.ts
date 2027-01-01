@@ -13,6 +13,8 @@ export interface StashInventoryEntry {
   keep?: boolean;
   /** The match was not confident enough to trust blindly. */
   needsReview?: boolean;
+  /** With `needsReview`: how many of the copies are confident matches. */
+  sure?: number;
 }
 
 export interface StashInventory {
@@ -35,7 +37,10 @@ export function buildInventoryFromGroups(
   for (const group of groups) {
     const entry: StashInventoryEntry = { count: group.cells.length };
     if (excluded.has(group.itemId)) entry.keep = true;
-    if (group.needsReview) entry.needsReview = true;
+    if (group.needsReview) {
+      entry.needsReview = true;
+      if (group.sureCount) entry.sure = group.sureCount;
+    }
     items[group.itemId] = entry;
   }
   return {
@@ -69,7 +74,7 @@ export function parseStashInventory(raw: unknown): StashInventory | null {
   const items: Record<string, StashInventoryEntry> = {};
   for (const [itemId, entry] of Object.entries(candidate.items)) {
     if (!entry || typeof entry !== "object") return null;
-    const { count, keep, needsReview } = entry as StashInventoryEntry;
+    const { count, keep, needsReview, sure } = entry as StashInventoryEntry;
     if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) {
       return null;
     }
@@ -77,6 +82,7 @@ export function parseStashInventory(raw: unknown): StashInventory | null {
       count: Math.floor(count),
       ...(keep === true ? { keep: true } : {}),
       ...(needsReview === true ? { needsReview: true } : {}),
+      ...(typeof sure === "number" && sure > 0 ? { sure: Math.floor(sure) } : {}),
     };
   }
   return {

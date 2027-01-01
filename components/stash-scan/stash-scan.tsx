@@ -4,15 +4,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Check,
   AlertTriangle,
+  ArrowLeft,
   Eye,
   ImagePlus,
+  List,
+  ListChecks,
   Loader2,
   Minus,
   Plus,
   RotateCcw,
   ScanSearch,
+  Settings2,
 } from "lucide-react";
 import { toast as sonnerToast } from "sonner";
 import ItemSocket from "@/components/item-socket";
@@ -45,7 +48,13 @@ import { createFitChecker } from "@/lib/fit-items-in-box";
 import {
   planSacrifice,
   planSacrificeThatFits,
+  type SacrificePlan as Plan,
 } from "@/lib/stash-scan/optimize";
+import {
+  avoidForNextCombo,
+  comboKey,
+  placeItems,
+} from "@/lib/stash-scan/combos";
 import {
   isMatchPreferences,
   MATCH_PREFERENCES_STORAGE_KEY,
@@ -57,6 +66,11 @@ import {
   prepareScreenshot,
   ScreenshotTooLargeError,
 } from "@/lib/stash-scan/prepare-screenshot";
+import {
+  getBrowserScanner,
+  UnreadableScreenshotError,
+} from "@/lib/stash-scan/browser-scan";
+import { findRepeatedCells } from "@/lib/stash-scan/overlaps";
 import {
   cellNeedsReview,
   cellsWithSameReviewSuggestion,
@@ -91,7 +105,7 @@ import {
 } from "@/hooks/use-stash-scan-store";
 import { DetectedItems } from "./detected-items";
 import { ReviewPanel } from "./review-panel";
-import { SacrificePlan } from "./sacrifice-plan";
+import { SacrificePlan, type ComboSearch } from "./sacrifice-plan";
 import { OverlayLegend, ScreenshotOverlay } from "./screenshot-overlay";
 import { UploadZone, type QueuedImage } from "./upload-zone";
 import { PageBackground } from "@/components/page-background";
@@ -101,6 +115,15 @@ interface ScanSession {
   images: Array<{ id: string; url: string; upload?: Blob }>;
   results: ScanImageResult[];
 }
+
+/** One press of "Another combo". */
+interface ComboStep {
+  /** Items the combo after this step leaves out. */
+  avoid: ReadonlySet<string>;
+  /** The combo that was on screen. */
+  skipped: Plan;
+}
+const NO_STEPS: ComboStep[] = [];
 
 type DemoStatus = "loading" | "missing" | "error" | "ready";
 
@@ -150,30 +173,76 @@ interface ScanOutcome {
   /** What was actually uploaded, reused when re-matching split cells. */
   upload?: Blob;
   error?: string;
+  /** Scanned fine, but shows no inventory; trying again won't help. */
+  noGrid?: boolean;
+}
+
+/** Waits for a server that is busy or starting up before giving up on it. */
+const MAX_SERVER_TRIES = 3;
+
+async function postScan(form: FormData): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch("/api/stash-scan", {
+      method: "POST",
+      body: form,
+    });
+    if (response.status !== 503 || attempt >= MAX_SERVER_TRIES) return response;
+    const body = (await response
+      .clone()
+      .json()
+      .catch(() => null)) as ScanErrorResponse | null;
+    if (body?.code !== "busy" && body?.code !== "warming-up") return response;
+    await new Promise((resolve) =>
+      setTimeout(resolve, (body.retryAfterSeconds ?? 10) * 1000),
+    );
+  }
 }
 
 /**
- * Prepares and scans screenshots one per request, so each upload stays under
- * the host's request body limit. Results keep the input order.
+ * Scans screenshots in the browser where possible. Otherwise uploads them one
+ * per request, so each stays under the host's request body limit. Results keep
+ * the input order.
  */
 async function scanEach(
   images: QueuedImage[],
   t: (key: string, vars?: Record<string, string | number>) => string,
+  onProgress?: (done: number) => void,
 ): Promise<ScanOutcome[]> {
   const outcomes: ScanOutcome[] = images.map((image) => ({ image }));
+  const scanner = await getBrowserScanner();
   let next = 0;
+  let done = 0;
+  const keep = (outcome: ScanOutcome, result: ScanImageResult | undefined) => {
+    if (!result) outcome.error = t("The scan failed. Try again.");
+    // No grid at all: a screenshot of something else, a crop without inventory
+    // slots, or a browser that sent a broken image.
+    else if (!result.cells.length) {
+      outcome.error = t(NO_GRID_ERROR);
+      outcome.noGrid = true;
+    } else outcome.result = result;
+  };
+  /** False when the server should have a go at it instead. */
+  const scanHere = async (outcome: ScanOutcome): Promise<boolean> => {
+    if (!scanner) return false;
+    try {
+      keep(outcome, await scanner.scan(outcome.image.file));
+      return true;
+    } catch (error) {
+      if (!(error instanceof UnreadableScreenshotError)) return false;
+      outcome.error = t("The screenshot could not be read.");
+      return true;
+    }
+  };
   const worker = async () => {
     while (next < images.length) {
       const outcome = outcomes[next++];
       try {
+        if (await scanHere(outcome)) continue;
         const upload = await prepareScreenshot(outcome.image.file);
         outcome.upload = upload;
         const form = new FormData();
         form.append("images", upload, outcome.image.file.name);
-        const response = await fetch("/api/stash-scan", {
-          method: "POST",
-          body: form,
-        });
+        const response = await postScan(form);
         if (!response.ok) {
           const body = (await response
             .json()
@@ -188,11 +257,7 @@ async function scanEach(
         const {
           images: [result],
         } = (await response.json()) as ScanResponse;
-        if (!result) outcome.error = t("The scan failed. Try again.");
-        // No grid at all: a crop without inventory slots, a heavily resized
-        // screenshot, or a browser that sent a broken image.
-        else if (!result.cells.length) outcome.error = t(NO_GRID_ERROR);
-        else outcome.result = result;
+        keep(outcome, result);
       } catch (error) {
         outcome.error =
           error instanceof ScreenshotTooLargeError
@@ -202,11 +267,14 @@ async function scanEach(
                   "Could not reach the scanner. Check your connection and try again.",
                 )
               : t("The screenshot could not be read.");
+      } finally {
+        onProgress?.(++done);
       }
     }
   };
+  const concurrency = scanner?.concurrency ?? UPLOAD_CONCURRENCY;
   await Promise.all(
-    Array.from({ length: Math.min(UPLOAD_CONCURRENCY, images.length) }, worker),
+    Array.from({ length: Math.min(concurrency, images.length) }, worker),
   );
   return outcomes;
 }
@@ -233,8 +301,6 @@ interface StashScanProps {
   initialFiles?: File[];
   /** Called with the reviewed stash to persist it for the calculator. */
   onCommitStash?: (inventory: StashInventory) => void;
-  /** A stash is already saved; the commit button becomes "Update stash". */
-  hasSavedInventory?: boolean;
   /** Lifted scan session; survives leaving /scan and coming back. */
   store?: StashScanStore;
 }
@@ -243,7 +309,6 @@ export function StashScan({
   demo = false,
   initialFiles,
   onCommitStash,
-  hasSavedInventory = false,
   store,
 }: StashScanProps) {
   const { t } = useLanguage();
@@ -254,6 +319,7 @@ export function StashScan({
   const [localQueued, setLocalQueued] = useState<QueuedImage[]>([]);
   const [localSession, setLocalSession] = useState<ScanSession | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
   const [noGridFailure, setNoGridFailure] = useState(false);
 
@@ -425,9 +491,15 @@ export function StashScan({
   ]);
   const [activeCell, setActiveCell] = useState<CellKey | null>(null);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-  const [workspace, setWorkspace] = useState<
-    "review" | "items" | "screenshots"
-  >("review");
+  // Results first: checking matches is optional and never starts by itself.
+  const [workspace, setWorkspace] = useState<"plan" | "review" | "items">(
+    "plan",
+  );
+  // Where fixing a single item was started from.
+  const [returnTo, setReturnTo] = useState<"plan" | "items">("plan");
+  const [showOptions, setShowOptions] = useState(false);
+  // Count items again when they show up in several screenshots.
+  const [countRepeats, setCountRepeats] = useState(false);
   const [screenshotIndex, setScreenshotIndex] = useState(0);
   const [reviewing, setReviewing] = useState(false);
   const [reviewTotal, setReviewTotal] = useState(0);
@@ -483,7 +555,8 @@ export function StashScan({
     if (top < 0 || top > window.innerHeight)
       workspaceEl.scrollIntoView({ block: "start" });
   }, [workspace, hasActiveCell, hasSession]);
-  const openCellFromList = (key: CellKey) => {
+  const openCell = (key: CellKey, from: "plan" | "items") => {
+    setReturnTo(from);
     setWorkspace("review");
     setReviewing(false);
     setActiveCell(key);
@@ -496,6 +569,9 @@ export function StashScan({
     DEFAULT_SACRIFICE_SLOTS,
     { min: MIN_SACRIFICE_SLOTS, max: MAX_SACRIFICE_SLOTS },
   );
+  // Most people never touch these; show them once they matter.
+  const optionsOpen =
+    showOptions || itemBonus > 0 || slots !== DEFAULT_SACRIFICE_SLOTS;
   const changeSlots = (next: number) =>
     setSlots(
       Math.min(MAX_SACRIFICE_SLOTS, Math.max(MIN_SACRIFICE_SLOTS, next)),
@@ -514,6 +590,8 @@ export function StashScan({
     return () => tracked.forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
+  // Set when screenshots were added; failed ones wait for a retry instead.
+  const autoScanRef = useRef(false);
   const addImages = useCallback(
     (files: File[]) => {
       setError(null);
@@ -564,6 +642,8 @@ export function StashScan({
         });
         return [...current, ...added];
       });
+      // Screenshots scan as soon as they are added.
+      autoScanRef.current = true;
     },
     [t, session, trackUrl, setQueued],
   );
@@ -576,29 +656,72 @@ export function StashScan({
   );
 
   const initialFilesAdded = useRef(false);
-  // Newly handed-over files scan themselves: appended to a live session, or
-  // as a fresh scan when arriving with none.
-  const autoScanRef = useRef(false);
   useEffect(() => {
     if (initialFilesAdded.current || !initialFiles?.length) return;
     initialFilesAdded.current = true;
-    autoScanRef.current = true;
     addImages(initialFiles);
   }, [initialFiles, addImages]);
+
+  // Screenshots can be pasted or dropped anywhere, at any point of the scan.
+  // Without this, a near miss makes the browser open the image and lose it all.
+  useEffect(() => {
+    if (demo) return;
+    const onPaste = (event: ClipboardEvent) => {
+      const files = [...(event.clipboardData?.files ?? [])];
+      if (!files.length) return;
+      event.preventDefault();
+      addImages(files);
+    };
+    const onDragOver = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    };
+    const onDrop = (event: DragEvent) => {
+      const files = [...(event.dataTransfer?.files ?? [])];
+      if (!files.length) return;
+      event.preventDefault();
+      addImages(files);
+    };
+    window.addEventListener("paste", onPaste);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("paste", onPaste);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [demo, addImages]);
 
   const scan = useCallback(async () => {
     if (!queued.length) return;
     setScanning(true);
     setError(null);
     setNoGridFailure(false);
+    setProgress({ done: 0, total: queued.length });
     try {
-      const outcomes = await scanEach(queued, t);
+      const outcomes = await scanEach(queued, t, (done) =>
+        setProgress({ done, total: queued.length }),
+      );
       const scanned = outcomes.filter((o) => o.result);
-      const failed = outcomes.filter((o) => o.error);
-      setNoGridFailure(failed.some((o) => o.error === t(NO_GRID_ERROR)));
+      const skipped = outcomes.filter((o) => o.noGrid);
+      const failed = outcomes.filter((o) => o.error && !o.noGrid);
+      // Only failures are worth a retry. Anything added meanwhile stays.
+      const finished = new Set([...scanned, ...skipped].map((o) => o.image.id));
+      setQueued((current) =>
+        current.filter((image) => !finished.has(image.id)),
+      );
       if (!scanned.length) {
-        setError(failed[0]?.error ?? t("The scan failed. Try again."));
+        setNoGridFailure(!failed.length && skipped.length > 0);
+        setError(
+          (failed[0] ?? skipped[0])?.error ?? t("The scan failed. Try again."),
+        );
         return;
+      }
+      if (skipped.length) {
+        sonnerToast.info(
+          t("{count} screenshots had no inventory in them and were skipped.", {
+            count: skipped.length,
+          }),
+        );
       }
       if (failed.length) {
         sonnerToast.error(
@@ -643,10 +766,10 @@ export function StashScan({
         setInclusion({});
         setActiveCell(null);
         setSplits({});
+        setWorkspace("plan");
       }
       // New scan contents mean the review counters start over.
       setReviewTotal(0);
-      setQueued(failed.map((outcome) => outcome.image));
       if (failed.length) {
         setError(
           t(
@@ -670,7 +793,7 @@ export function StashScan({
     assignmentsFor,
   ]);
 
-  // Handed-over files scan themselves once queued.
+  // New screenshots scan themselves once queued, also after a running scan.
   useEffect(() => {
     if (autoScanRef.current && queued.length > 0 && !scanning) {
       autoScanRef.current = false;
@@ -679,24 +802,51 @@ export function StashScan({
   }, [queued, scanning, scan]);
 
   const results = useMemo(() => session?.results ?? [], [session]);
-  const cells = useMemo(() => displayCells(results, splits), [results, splits]);
+  // Scrolling shots overlap; items seen before don't count again.
+  const repeats = useMemo(() => findRepeatedCells(results), [results]);
+  const allCells = useMemo(
+    () => displayCells(results, splits),
+    [results, splits],
+  );
+  const cells = useMemo(
+    () =>
+      countRepeats || !repeats.size
+        ? allCells
+        : allCells.filter((cell) => !repeats.has(cell.key.split("#")[0])),
+    [allCells, repeats, countRepeats],
+  );
   const cellsByKey = useMemo(
     () => new Map(cells.map((cell) => [cell.key, cell] as const)),
     [cells],
   );
-  const groups = useMemo(() => {
-    const grouped = groupOwnedItems(cells, assignments, itemsById);
-    if (!reviewed.size) return grouped;
-    // Confirming a match counts as reviewed, so the cell stops flagging.
-    return grouped.map((group) => ({
-      ...group,
-      needsReview: group.cells.some((key) => {
-        if (reviewed.has(key)) return false;
-        const cell = cellsByKey.get(key);
-        return cell ? cellNeedsReview(cell, assignments[key]) : false;
-      }),
-    }));
-  }, [cells, assignments, itemsById, reviewed, cellsByKey]);
+  // Confirming a match counts as reviewed, so the cell stops flagging.
+  const unsureCells = useMemo(
+    () =>
+      new Set(
+        cells
+          .filter(
+            (cell) =>
+              !reviewed.has(cell.key) &&
+              cellNeedsReview(cell, assignments[cell.key]),
+          )
+          .map((cell) => cell.key),
+      ),
+    [cells, assignments, reviewed],
+  );
+  const groups = useMemo(
+    () =>
+      groupOwnedItems(cells, assignments, itemsById).map((group) => ({
+        ...group,
+        // Sure copies first: the plan takes a group's cells from the front.
+        cells: [
+          ...group.cells.filter((key) => !unsureCells.has(key)),
+          ...group.cells.filter((key) => unsureCells.has(key)),
+        ],
+        needsReview: group.cells.some((key) => unsureCells.has(key)),
+        sureCount: group.cells.filter((key) => !unsureCells.has(key)).length,
+      })),
+    [cells, assignments, itemsById, unsureCells],
+  );
 
   // Items the calculator excludes start unticked here too.
   const excluded = useMemo(
@@ -723,14 +873,110 @@ export function StashScan({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [groups, excluded, settings.priceMode, settings.fleaPriceType, itemBonus],
   );
-  const plan = useMemo(() => {
+  /** Owned items without the matches nobody has checked yet. */
+  const sureOwned = useMemo(() => {
+    const sure = groups
+      .map((group) => ({
+        ...group,
+        cells: group.cells.filter((key) => !unsureCells.has(key)),
+      }))
+      .filter((group) => group.cells.length > 0);
+    return toOwnedItems(sure, excluded, pricing);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    groups,
+    unsureCells,
+    excluded,
+    settings.priceMode,
+    settings.fleaPriceType,
+    itemBonus,
+  ]);
+  // Plan with items we are sure about; fall back to unsure ones only when the
+  // threshold can't be reached without them.
+  const planWithout = useMemo(() => {
     const fits = createFitChecker([]);
-    return (
-      planSacrificeThatFits(owned, settings.threshold, slots, (keys) =>
-        fits(keys.map((key) => itemsById.get(key))),
-      ) ?? planSacrifice(owned, settings.threshold, slots)
+    const planFrom = (from: typeof owned, avoid?: ReadonlySet<string>) => {
+      const usable = avoid ? from.filter((item) => !avoid.has(item.key)) : from;
+      return (
+        planSacrificeThatFits(usable, settings.threshold, slots, (keys) =>
+          fits(keys.map((key) => itemsById.get(key))),
+        ) ?? (avoid ? null : planSacrifice(usable, settings.threshold, slots))
+      );
+    };
+    const source = planFrom(sureOwned) ? sureOwned : owned;
+    return (avoid?: ReadonlySet<string>) => planFrom(source, avoid);
+  }, [owned, sureOwned, settings.threshold, slots, itemsById]);
+  // Combos the player skipped, as what each next one had to leave out. A new
+  // goal starts again from the cheapest.
+  const goal = JSON.stringify([
+    settings.gameMode,
+    settings.threshold,
+    settings.priceMode,
+    slots,
+    itemBonus,
+  ]);
+  const [skipped, setSkipped] = useState<{ goal: string; steps: ComboStep[] }>({
+    goal: "",
+    steps: [],
+  });
+  const steps = skipped.goal === goal ? skipped.steps : NO_STEPS;
+  const avoiding = steps.at(-1)?.avoid;
+  const plan = useMemo(
+    () => (avoiding && planWithout(avoiding)) || planWithout(),
+    [avoiding, planWithout],
+  );
+  // What was pressed to get another combo, until that combo is on screen.
+  const [finding, setFinding] = useState<ComboSearch | null>(null);
+  /** Shows that it's working first: the search itself blocks the page. */
+  const findCombo = (pressed: ComboSearch, search: () => void) => {
+    if (finding) return;
+    setFinding(pressed);
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        search();
+        setFinding(null);
+      }),
     );
-  }, [owned, settings.threshold, slots, itemsById]);
+  };
+  const showAnotherCombo = () => {
+    if (!plan) return;
+    const shown = [...steps.map((step) => step.skipped), plan];
+    const avoid = avoidForNextCombo({
+      seen: new Set(
+        shown.flatMap(({ picks }) => picks.map((pick) => pick.key)),
+      ),
+      shown: new Set(shown.map(comboKey)),
+      planWithout,
+    });
+    setSkipped({
+      goal,
+      steps: avoid ? [...steps, { avoid, skipped: plan }] : [],
+    });
+    if (!avoid)
+      sonnerToast.info(
+        steps.length
+          ? t("That's every combo. Back to the cheapest one.")
+          : t("That's the only combo in your stash."),
+        { position: "bottom-center" },
+      );
+  };
+  const keepItem = (itemId: string) => {
+    setInclusion((current) => ({ ...current, [itemId]: false }));
+    sonnerToast.success(
+      t("Keeping {item}", { item: itemsById.get(itemId)?.name ?? itemId }),
+      {
+        // The cookie notice covers the usual corner.
+        position: "bottom-center",
+        action: {
+          label: t("Undo"),
+          onClick: () =>
+            findCombo("another", () =>
+              setInclusion((current) => ({ ...current, [itemId]: true })),
+            ),
+        },
+      },
+    );
+  };
   const bestReachable = useMemo(() => {
     const units = owned
       .flatMap((o) =>
@@ -747,14 +993,14 @@ export function StashScan({
       ),
     [plan],
   );
-  const plannedCells = useMemo(() => {
-    const cells = new Set<CellKey>();
-    for (const group of groups) {
-      const count = plannedCounts.get(group.itemId) ?? 0;
-      group.cells.slice(0, count).forEach((key) => cells.add(key));
-    }
-    return cells;
-  }, [groups, plannedCounts]);
+  const placed = useMemo(
+    () => (plan ? placeItems(plan, groups, cellsByKey, unsureCells) : []),
+    [plan, groups, cellsByKey, unsureCells],
+  );
+  const plannedCells = useMemo(
+    () => new Set(placed.map(({ cell }) => cell.key)),
+    [placed],
+  );
   const highlightedCells = useMemo(
     () => new Set(groups.find((g) => g.itemId === hoveredItem)?.cells ?? []),
     [groups, hoveredItem],
@@ -777,42 +1023,23 @@ export function StashScan({
           (cell) =>
             !cell.empty &&
             !reviewed.has(cell.key) &&
-            (!assignments[cell.key] ||
-              cellNeedsReview(cell, assignments[cell.key])),
+            (!assignments[cell.key] || unsureCells.has(cell.key)),
         )
         .map((cell) => cell.key),
-    [cells, assignments, reviewed],
+    [cells, assignments, reviewed, unsureCells],
   );
   const plannedAttentionCells = useMemo(
     () => attentionCells.filter((key) => plannedCells.has(key)),
     [attentionCells, plannedCells],
   );
-  const planNeedsReview = useMemo(() => {
-    const plannedAttention = new Set(plannedAttentionCells);
-    return new Set(
-      groups
-        .filter((group) => group.cells.some((key) => plannedAttention.has(key)))
-        .map((group) => group.itemId),
-    );
-  }, [groups, plannedAttentionCells]);
-  // Bulk-accepted cells no longer block saving, but the plan stays
-  // provisional while it relies on any of them.
+  // Accepted in bulk isn't checked: the plan still offers a look at those.
+  const uncheckedCells = useMemo(
+    () => new Set([...unsureCells, ...accepted]),
+    [unsureCells, accepted],
+  );
   const acceptedCount = useMemo(
     () => cells.filter((cell) => !cell.empty && accepted.has(cell.key)).length,
     [cells, accepted],
-  );
-  const planAccepted = useMemo(
-    () =>
-      new Set(
-        groups
-          .filter((group) =>
-            group.cells.some(
-              (key) => plannedCells.has(key) && accepted.has(key),
-            ),
-          )
-          .map((group) => group.itemId),
-      ),
-    [groups, plannedCells, accepted],
   );
   const groupReviewCounts = useMemo(() => {
     const cellToGroup = new Map<CellKey, string>();
@@ -846,13 +1073,18 @@ export function StashScan({
     setActiveCell(plannedAttentionCells[0] ?? attentionCells[0]);
   };
 
+  const closeReview = () => {
+    setActiveCell(null);
+    setReviewing(false);
+    setWorkspace(reviewing ? "plan" : returnTo);
+  };
+
   const skipCell = () => {
     if (!reviewing || !activeCell) return;
     const index = attentionCells.indexOf(activeCell);
     const rest = attentionCells.filter((key) => key !== activeCell);
     if (!rest.length) {
-      setActiveCell(null);
-      setReviewing(false);
+      closeReview();
       return;
     }
     setActiveCell(rest[Math.max(index, 0) % rest.length]);
@@ -885,7 +1117,7 @@ export function StashScan({
       ),
     );
     if (!reviewing) {
-      setActiveCell(null);
+      closeReview();
       return;
     }
     // Advance to the next remaining flagged cell, wrapping once to the start.
@@ -896,8 +1128,7 @@ export function StashScan({
     ];
     const next = afterActive.find((key) => !targetSet.has(key));
     if (!next) {
-      setActiveCell(null);
-      setReviewing(false);
+      closeReview();
       sonnerToast.success(t("All matches checked"));
       return;
     }
@@ -945,7 +1176,9 @@ export function StashScan({
   };
 
   const reset = () => {
-    setWorkspace("review");
+    setWorkspace("plan");
+    setCountRepeats(false);
+    setSkipped({ goal: "", steps: [] });
     setScreenshotIndex(0);
     if (store) store.reset();
     else {
@@ -1013,27 +1246,31 @@ export function StashScan({
     if (!image || !result) return;
     setSplitting(cell.key);
     try {
-      const blob = image.upload ?? (await (await fetch(image.url)).blob());
+      const source = image.upload ?? (await (await fetch(image.url)).blob());
       const rects = splitCellRects(cell, direction, count);
-      const form = new FormData();
-      form.append("images", blob, "screenshot");
-      form.append("rects", JSON.stringify(rects));
-      const response = await fetch("/api/stash-scan", {
-        method: "POST",
-        body: form,
-      });
-      if (!response.ok) {
-        const body = (await response
-          .json()
-          .catch(() => null)) as ScanErrorResponse | null;
-        sonnerToast.error(t("Could not split this cell"), {
-          description: body?.error ?? t("The scan failed. Try again."),
-        });
-        return;
+      const scanner = await getBrowserScanner();
+      let matched = await scanner?.scan(source, rects).catch(() => undefined);
+      if (!matched) {
+        const form = new FormData();
+        const upload =
+          image.upload ??
+          (await prepareScreenshot(
+            new File([source], "screenshot", { type: source.type }),
+          ));
+        form.append("images", upload, "screenshot");
+        form.append("rects", JSON.stringify(rects));
+        const response = await postScan(form);
+        if (!response.ok) {
+          const body = (await response
+            .json()
+            .catch(() => null)) as ScanErrorResponse | null;
+          sonnerToast.error(t("Could not split this cell"), {
+            description: body?.error ?? t("The scan failed. Try again."),
+          });
+          return;
+        }
+        matched = ((await response.json()) as ScanResponse).images[0];
       }
-      const {
-        images: [matched],
-      } = (await response.json()) as ScanResponse;
       if (!matched?.cells.length) return;
       setSplits((current) => ({ ...current, [cell.key]: matched.cells }));
       setAssignments((current) => {
@@ -1069,32 +1306,11 @@ export function StashScan({
     }
   };
 
-  const autoReviewedResults = useRef<ScanSession["results"] | null>(null);
-  useEffect(() => {
-    if (
-      !session ||
-      scanning ||
-      !items.length ||
-      autoReviewedResults.current === session.results
-    )
-      return;
-    autoReviewedResults.current = session.results;
-    setWorkspace("review");
-    setReviewing(attentionCells.length > 0);
-    setActiveCell(plannedAttentionCells[0] ?? attentionCells[0] ?? null);
-  }, [session, scanning, items.length, attentionCells, plannedAttentionCells]);
-
   const totalItems = groups.reduce((sum, group) => sum + group.cells.length, 0);
-  const step = !session ? 0 : attentionCells.length > 0 ? 1 : 2;
-  const commitLabel = demo
-    ? plan
-      ? t("Load demo plan")
-      : t("Scan your own screenshots")
-    : !plan
-      ? t("Save stash")
-      : hasSavedInventory
-        ? t("Update stash and load plan")
-        : t("Save stash and load plan");
+  const view =
+    workspace === "review" && !activeCell && !attentionCells.length
+      ? "plan"
+      : workspace;
   const visibleImageIndex =
     active?.imageIndex ??
     Math.min(screenshotIndex, Math.max(0, results.length - 1));
@@ -1139,10 +1355,7 @@ export function StashScan({
                   onChange={(event) => {
                     const files = [...(event.target.files ?? [])];
                     event.target.value = "";
-                    if (files.length) {
-                      autoScanRef.current = true;
-                      addImages(files);
-                    }
+                    if (files.length) addImages(files);
                   }}
                 />
               </>
@@ -1162,43 +1375,11 @@ export function StashScan({
           </div>
         </header>
 
-        <ol
-          aria-label={t("Scan progress")}
-          className="grid grid-cols-3 gap-2 border-b border-white/10 pb-3"
-        >
-          {[t("Screenshots"), t("Review"), t("Complete")].map(
-            (label, index) => (
-              <li
-                key={label}
-                aria-current={step === index ? "step" : undefined}
-                className={cn(
-                  "flex items-center gap-2 text-xs sm:text-sm",
-                  step === index
-                    ? "font-semibold text-cyan-300"
-                    : "text-slate-500",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs",
-                    step >= index
-                      ? "border-cyan-300/30 bg-cyan-300/10 text-cyan-300"
-                      : "border-white/10",
-                  )}
-                >
-                  {step > index ? <Check className="h-3.5 w-3.5" /> : index + 1}
-                </span>
-                {label}
-              </li>
-            ),
-          )}
-        </ol>
-
         <p className="flex items-center gap-1.5 text-[11px] text-amber-200/80">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-          {t("Limited trial")} · {t("Check matches before saving.")}
+          {t("Limited trial")}
         </p>
-        {!isFleaOpen(settings.gameMode) && <FleaClosedNotice />}
+        {!session && !isFleaOpen(settings.gameMode) && <FleaClosedNotice />}
         {/* Plan settings stay in view: they drive the plan on every tab. */}
         <div
           role="group"
@@ -1211,9 +1392,27 @@ export function StashScan({
             threshold={settings.threshold}
             onThresholdChange={settings.setThreshold}
           />
-          <ItemSocket onBonusChange={setItemBonus} />
+          {!optionsOpen && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowOptions(true)}
+              aria-label={t("More options")}
+              title={t("More options")}
+              className="h-9 w-9 rounded-full text-slate-400 hover:text-white"
+            >
+              <Settings2 className="h-4 w-4" />
+            </Button>
+          )}
+          {/* Hidden, not unmounted: the socket reports the saved bonus. */}
+          <div className={cn(!optionsOpen && "hidden")}>
+            <ItemSocket onBonusChange={setItemBonus} />
+          </div>
           <div
-            className="flex items-center gap-1 rounded-full border border-slate-600/30 bg-slate-800/70 p-1"
+            className={cn(
+              "flex items-center gap-1 rounded-full border border-slate-600/30 bg-slate-800/70 p-1",
+              !optionsOpen && "hidden",
+            )}
             role="group"
             aria-label={t("Sacrifice slots ({min} to {max})", {
               min: MIN_SACRIFICE_SLOTS,
@@ -1251,34 +1450,6 @@ export function StashScan({
               <Plus className="h-3.5 w-3.5" />
             </Button>
           </div>
-          {session && (
-            <p className="ml-auto flex flex-wrap items-center gap-x-1.5 px-2 text-xs text-slate-400">
-              {t("{count} items found", { count: totalItems })}
-              <span aria-hidden>·</span>
-              {plan ? (
-                <span className="text-slate-300">
-                  {t("Plan: {count} items, ₽{value}", {
-                    count: plan.itemCount,
-                    value: plan.totalBaseValue.toLocaleString(),
-                  })}
-                </span>
-              ) : (
-                <span className="text-slate-500">{t("No plan yet")}</span>
-              )}
-              {plan &&
-                plan.itemCount > 0 &&
-                (planNeedsReview.size > 0 || planAccepted.size > 0) && (
-                  <span
-                    className="rounded-sm border border-amber-300/30 bg-amber-300/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200"
-                    title={t(
-                      "Some planned items still need checking against your screenshot.",
-                    )}
-                  >
-                    {t("Provisional")}
-                  </span>
-                )}
-            </p>
-          )}
         </div>
 
         {demo && demoStatus !== "ready" && (
@@ -1330,15 +1501,16 @@ export function StashScan({
           <section className="space-y-3">
             <p className="text-sm text-slate-300">
               {t(
-                "Add full-resolution screenshots of your stash or containers.",
+                "Take full-screen screenshots while you scroll, open your containers too, then drop them all in. Items that show up twice are counted once.",
               )}
             </p>
             <UploadZone
-              images={queued}
+              // Dozens of full-size previews would be slow; show what's left.
+              images={scanning ? [] : queued}
               onAdd={addImages}
               onRemove={removeImage}
-              disabled={scanning}
             />
+            {scanning && <ScanProgress {...progress} t={t} />}
             {error && (
               <ScanError
                 message={error}
@@ -1349,27 +1521,18 @@ export function StashScan({
             <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-slate-500">
                 {t(
-                  "Screenshots are processed on the server to recognise items and are not stored. Values use your calculator price settings.",
+                  "Screenshots are scanned on your computer. If your browser can't do that, they are processed on the server and not stored.",
                 )}
               </p>
-              <Button
-                onClick={scan}
-                disabled={!queued.length || scanning}
-                className="w-full bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300 sm:w-auto"
-              >
-                {scanning ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
+              {!scanning && queued.length > 0 && (
+                <Button
+                  onClick={scan}
+                  className="w-full bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300 sm:w-auto"
+                >
                   <ScanSearch className="mr-2 h-4 w-4" />
-                )}
-                {scanning
-                  ? t("Scanning...")
-                  : queued.length === 1
-                    ? t("Scan 1 screenshot")
-                    : queued.length > 1
-                      ? t("Scan {count} screenshots", { count: queued.length })
-                      : t("Add screenshots to scan")}
-              </Button>
+                  {t("Retry failed screenshots")}
+                </Button>
+              )}
             </div>
           </section>
         )}
@@ -1380,15 +1543,7 @@ export function StashScan({
             className="scroll-mt-20 space-y-3"
             aria-busy={scanning}
           >
-            {scanning && (
-              <p
-                role="status"
-                className="flex items-center gap-2 text-sm text-cyan-300"
-              >
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {t("Scanning...")}
-              </p>
-            )}
+            {scanning && <ScanProgress {...progress} t={t} />}
             {error && (
               <ScanError
                 message={error}
@@ -1401,57 +1556,82 @@ export function StashScan({
                 {t("Retry failed screenshots")}
               </Button>
             )}
-            <div
-              className="sticky top-16 z-20 flex gap-1 rounded-xl border border-white/5 bg-[#0f141d]/95 p-1"
-              role="group"
-              aria-label={t("Scan views")}
-            >
-              {(
-                [
-                  [
-                    "review",
-                    attentionCells.length
-                      ? t("Review ({count})", { count: attentionCells.length })
-                      : t("Complete"),
-                  ],
-                  ["items", t("All items")],
-                  ["screenshots", t("Screenshots")],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={workspace === value}
-                  onClick={() => {
-                    if (value === "review" && attentionCells.length)
-                      reviewNeededMatches();
-                    else {
-                      setWorkspace(value);
-                      setActiveCell(null);
-                      setReviewing(false);
-                    }
-                  }}
-                  className={cn(
-                    "flex-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:text-sm",
-                    workspace === value
-                      ? "bg-cyan-300/10 text-cyan-200 ring-1 ring-inset ring-cyan-300/25"
-                      : "text-slate-400 hover:bg-white/5 hover:text-white",
-                  )}
+            {view === "plan" ? (
+              <div className="rounded-2xl border border-white/10 bg-[#11161d]/95 p-3 sm:p-5">
+                <SacrificePlan
+                  plan={plan}
+                  placed={placed}
+                  images={session.images}
+                  results={session.results}
+                  threshold={settings.threshold}
+                  slots={slots}
+                  itemBonus={itemBonus}
+                  itemsById={itemsById}
+                  unchecked={uncheckedCells}
+                  hasItems={owned.length > 0}
+                  bestReachable={bestReachable}
+                  busy={scanning}
+                  onUse={loadIntoCalculator}
+                  finding={finding}
+                  onAnother={() => findCombo("another", showAnotherCombo)}
+                  onPrevious={
+                    steps.length
+                      ? () =>
+                          findCombo("previous", () =>
+                            setSkipped({ goal, steps: steps.slice(0, -1) }),
+                          )
+                      : undefined
+                  }
+                  onKeep={(itemId, key) =>
+                    findCombo(key, () => keepItem(itemId))
+                  }
+                  onCheck={(key) => openCell(key, "plan")}
+                  onLowerThreshold={() => settings.setThreshold(bestReachable)}
+                  onAddSlot={() => changeSlots(slots + 1)}
+                />
+              </div>
+            ) : (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setWorkspace("plan");
+                  setActiveCell(null);
+                  setReviewing(false);
+                }}
+                className="text-slate-200"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {t("Back to your combo")}
+              </Button>
+            )}
+            {view === "plan" && (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => setWorkspace("items")}
+                  className="text-slate-300"
                 >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div
-              className={cn(
-                "grid items-start gap-4",
-                workspace === "review" &&
-                  "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]",
-              )}
-            >
-              {workspace === "review" && (
-                <div className="min-w-0">
-                  {attentionCells.length > 0 || activeCell ? (
+                  <List className="mr-2 h-4 w-4" />
+                  {t("See all {count} items", { count: totalItems })}
+                </Button>
+                {attentionCells.length > 0 && (
+                  <Button
+                    variant="ghost"
+                    onClick={reviewNeededMatches}
+                    className="text-slate-300"
+                  >
+                    <ListChecks className="mr-2 h-4 w-4" />
+                    {t("Check unsure items ({count})", {
+                      count: attentionCells.length,
+                    })}
+                  </Button>
+                )}
+              </div>
+            )}
+            {view !== "plan" && (
+              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+                {view === "review" && (
+                  <div className="min-w-0">
                     <ReviewPanel
                       session={session}
                       cells={cells}
@@ -1472,183 +1652,87 @@ export function StashScan({
                       onStart={reviewNeededMatches}
                       onAssign={handleAssign}
                       onSkip={skipCell}
-                      onExit={() => {
-                        setActiveCell(null);
-                        setReviewing(false);
-                        setWorkspace("screenshots");
-                      }}
+                      onExit={closeReview}
                       accepted={acceptedCount}
                       onAcceptAll={() => {
                         // Accept every flagged suggestion as is; tracked apart
                         // from cells the user checked one by one.
                         acceptSuggestions(attentionCells);
-                        setActiveCell(null);
-                        setReviewing(false);
+                        closeReview();
                       }}
-                      onClose={() => {
-                        setActiveCell(null);
-                        setReviewing(false);
-                      }}
-                      commitLabel={
-                        demo
-                          ? t("Scan your own screenshots")
-                          : hasSavedInventory
-                            ? t("Update stash and load plan")
-                            : t("Save stash and load plan")
-                      }
-                      commitHint={
-                        demo
-                          ? undefined
-                          : t(
-                              "Saves all {items} items, then loads the {planned} cheapest into the calculator.",
-                              {
-                                items: groups.reduce(
-                                  (sum, group) => sum + group.cells.length,
-                                  0,
-                                ),
-                                planned: plan?.itemCount ?? 0,
-                              },
-                            )
-                      }
-                      onCommit={
-                        demo ? () => router.push("/scan") : loadIntoCalculator
-                      }
+                      onClose={closeReview}
+                      commitLabel={t("Use this combo")}
+                      onCommit={loadIntoCalculator}
                       canCommit={groups.length > 0}
                     />
-                  ) : (
-                    <div className="space-y-4 rounded-2xl border border-white/10 bg-[#11161d]/95 p-4">
-                      <div>
-                        <h2 className="text-lg font-semibold text-white">
-                          {demo ? t("Demo plan ready") : t("Ready to save")}
-                        </h2>
-                        <p className="mt-1 text-xs text-slate-400">
-                          {demo
-                            ? t(
-                                "Explore the sample plan, or scan your own screenshots.",
-                              )
-                            : t("{count} items will be saved to your stash.", {
-                                count: totalItems,
-                              })}
-                        </p>
-                        {acceptedCount > 0 && (
-                          <p
-                            className="mt-2 text-xs text-amber-200"
-                            role="status"
-                          >
-                            {t(
-                              "{count} suggestions were accepted without checking.",
-                              { count: acceptedCount },
-                            )}
-                          </p>
-                        )}
-                      </div>
-                      <SacrificePlan
-                        hideAction
-                        plan={plan}
-                        threshold={settings.threshold}
-                        slots={slots}
-                        itemsById={itemsById}
-                        needsReview={planNeedsReview}
-                        accepted={planAccepted}
-                        remainingReviewCount={attentionCells.length}
-                        hasItems={owned.length > 0}
-                        bestReachable={bestReachable}
-                        commitLabel={
-                          demo
-                            ? t("Load demo plan")
-                            : hasSavedInventory
-                              ? t("Update stash and load plan")
-                              : t("Save stash and load plan")
-                        }
-                        onLoadIntoCalculator={loadIntoCalculator}
-                        onReviewNeeded={reviewNeededMatches}
-                        onLowerThreshold={() =>
-                          settings.setThreshold(bestReachable)
-                        }
-                        onAddSlot={() => changeSlots(slots + 1)}
-                      />
-                      <Button
-                        onClick={
-                          demo && !plan
-                            ? () => router.push("/scan")
-                            : loadIntoCalculator
-                        }
-                        disabled={!groups.length || scanning}
-                        className="w-full bg-amber-400 font-semibold text-slate-950 hover:bg-amber-300"
-                      >
-                        {commitLabel}
-                      </Button>
-                      {!demo && (
-                        <p className="text-xs text-slate-500">
-                          {plan
-                            ? t(
-                                "Your stash and this plan will open in the calculator.",
-                              )
-                            : t(
-                                "Your stash will be saved. Adjust the plan in the calculator.",
-                              )}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-              {workspace === "items" && (
-                <div className="min-w-0 space-y-3">
-                  <p className="text-xs text-slate-400">
-                    {t(
-                      "Untick items you want to keep. Your plan updates automatically.",
+                  </div>
+                )}
+                {view === "items" && (
+                  <div className="min-w-0 space-y-3">
+                    <p className="text-sm text-slate-300">
+                      {t("Untick what you want to keep.")}
+                    </p>
+                    {repeats.size > 0 && (
+                      <p className="text-xs text-slate-400">
+                        {t(
+                          "{count} items were in more than one screenshot and are counted once.",
+                          { count: repeats.size },
+                        )}{" "}
+                        <button
+                          type="button"
+                          aria-pressed={countRepeats}
+                          onClick={() => setCountRepeats((current) => !current)}
+                          className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
+                        >
+                          {countRepeats
+                            ? t("Count them once")
+                            : t("Count every copy")}
+                        </button>
+                      </p>
                     )}
-                  </p>
-                  <DetectedItems
-                    groups={groups}
-                    excluded={excluded}
-                    plannedCounts={plannedCounts}
-                    unrecognisedCount={unrecognisedCount}
-                    pricing={pricing}
-                    reviewCounts={groupReviewCounts}
-                    onHover={setHoveredItem}
-                    onToggle={(itemId, included) =>
-                      setInclusion((current) => ({
-                        ...current,
-                        [itemId]: included,
-                      }))
-                    }
-                    onToggleMany={(itemIds, included) =>
-                      setInclusion((current) => ({
-                        ...current,
-                        ...Object.fromEntries(
-                          itemIds.map((itemId) => [itemId, included]),
-                        ),
-                      }))
-                    }
-                    onReview={(itemId) => {
-                      const group = groups.find((g) => g.itemId === itemId);
-                      const target =
-                        group?.cells.find((key) =>
-                          attentionCells.includes(key),
-                        ) ?? group?.cells[0];
-                      if (target) openCellFromList(target);
-                    }}
-                    onShowUnrecognised={() => {
-                      const cell = cells.find(
-                        (c) =>
-                          !c.empty &&
-                          !assignments[c.key] &&
-                          !reviewed.has(c.key),
-                      );
-                      if (cell) openCellFromList(cell.key);
-                    }}
-                  />
-                </div>
-              )}
-              {workspace !== "items" && (
-                <div
-                  className={cn(
-                    "min-w-0 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-3",
-                    workspace === "review" && "hidden lg:block",
-                  )}
-                >
+                    <DetectedItems
+                      groups={groups}
+                      excluded={excluded}
+                      plannedCounts={plannedCounts}
+                      unrecognisedCount={unrecognisedCount}
+                      pricing={pricing}
+                      reviewCounts={groupReviewCounts}
+                      onHover={setHoveredItem}
+                      onToggle={(itemId, included) =>
+                        setInclusion((current) => ({
+                          ...current,
+                          [itemId]: included,
+                        }))
+                      }
+                      onToggleMany={(itemIds, included) =>
+                        setInclusion((current) => ({
+                          ...current,
+                          ...Object.fromEntries(
+                            itemIds.map((itemId) => [itemId, included]),
+                          ),
+                        }))
+                      }
+                      onReview={(itemId) => {
+                        const group = groups.find((g) => g.itemId === itemId);
+                        const target =
+                          group?.cells.find((key) =>
+                            attentionCells.includes(key),
+                          ) ?? group?.cells[0];
+                        if (target) openCell(target, "items");
+                      }}
+                      onShowUnrecognised={() => {
+                        const cell = cells.find(
+                          (c) =>
+                            !c.empty &&
+                            !assignments[c.key] &&
+                            !reviewed.has(c.key),
+                        );
+                        if (cell) openCell(cell.key, "items");
+                      }}
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-sm font-medium text-slate-300">
                       {t("Screenshot")}
@@ -1672,33 +1756,37 @@ export function StashScan({
                       </select>
                     )}
                   </div>
-                  <div
-                    className={cn(
-                      "mx-auto",
-                      workspace === "screenshots" ? "max-w-4xl" : "max-w-xl",
-                    )}
-                  >
+                  <div className="mx-auto max-w-xl">
                     <ScreenshotOverlay
                       url={session.images[visibleImageIndex].url}
                       result={session.results[visibleImageIndex]}
-                      cells={cells.filter(
+                      cells={allCells.filter(
                         (cell) => cell.imageIndex === visibleImageIndex,
                       )}
+                      repeatedCells={countRepeats ? undefined : repeats}
                       assignments={assignments}
                       plannedCells={plannedCells}
                       highlightedCells={highlightedCells}
                       activeCell={activeCell}
-                      onSelectCell={openCellFromList}
+                      onSelectCell={(key) =>
+                        openCell(
+                          key,
+                          workspace === "items" ? "items" : returnTo,
+                        )
+                      }
                       emphasiseAttention={reviewing}
                       reviewedCells={reviewed}
                       acceptedCells={accepted}
                       itemsById={itemsById}
                     />
                   </div>
-                  <OverlayLegend showIgnored />
+                  <OverlayLegend
+                    showIgnored
+                    showRepeated={!countRepeats && repeats.size > 0}
+                  />
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </section>
         )}
         <details className="border-t border-white/5 pt-3 text-xs text-slate-500">
@@ -1712,6 +1800,45 @@ export function StashScan({
           </p>
           <StashScanCredits className="mt-2" />
         </details>
+      </div>
+    </div>
+  );
+}
+
+/** Progress of a running scan, one step per screenshot. */
+function ScanProgress({
+  done,
+  total,
+  t,
+}: {
+  done: number;
+  total: number;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <p
+        role="status"
+        className="flex items-center gap-2 text-sm text-cyan-300"
+      >
+        <Loader2 className="h-4 w-4 animate-spin" />
+        {t("Scanning {done} of {total}...", {
+          done: Math.min(done + 1, total),
+          total,
+        })}
+      </p>
+      <div
+        className="h-1.5 overflow-hidden rounded bg-white/10"
+        role="progressbar"
+        aria-label={t("Scan progress")}
+        aria-valuenow={done}
+        aria-valuemin={0}
+        aria-valuemax={total}
+      >
+        <div
+          className="h-full bg-cyan-300 transition-all"
+          style={{ width: `${total ? (done / total) * 100 : 0}%` }}
+        />
       </div>
     </div>
   );

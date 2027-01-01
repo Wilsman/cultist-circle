@@ -46,14 +46,21 @@ const MIN_SHORT_RUN = 6;
 const MAX_PITCH = 260;
 const MAX_ITEM_SLOTS = 10;
 
-/** Minimum brightness step between a grid line and the pixels beside it. */
-const RIDGE_CONTRAST = 14;
+/**
+ * Minimum brightness step between a grid line and the pixels beside it, tried
+ * in order. The first pass leaves large items whole; the second is sensitive
+ * enough for dim borders, but also for the faint slot lines behind a large
+ * item, so it only fills in where the first found nothing.
+ */
+const RIDGE_CONTRASTS = [14, 9];
+/** How far a line may take to fade out: the glow of found-in-raid borders. */
+const MAX_LINE_PX = 4;
 /** Grid lines are near-neutral; strongly saturated edges are item artwork. */
-const MAX_LINE_SATURATION = 110;
+const MAX_LINE_SATURATION = 190;
 /** An edge with at least this share visible separates two slots. */
 const SEPARATOR_COVERAGE = 0.35;
 /** Average visible share required along each outer side of a cell. */
-const BORDER_COVERAGE = 0.6;
+const BORDER_COVERAGE = 0.35;
 
 interface PixelStats {
   /** Max channel per pixel. */
@@ -79,48 +86,72 @@ function pixelStats(image: RgbImage): PixelStats {
 }
 
 /**
- * Marks thin bright ridges: pixels brighter than their neighbours on both
- * sides along one axis. Item borders blend with each item's background tint,
- * so RatEye's fixed colour window misses many of them, but the line always
- * stays a 1-2px highlight over the darker cell interiors.
+ * Marks thin bright ridges: the brightest pixel of a line that falls off on
+ * both sides within `MAX_LINE_PX`. Item borders blend with each item's
+ * background tint, so RatEye's fixed colour window misses many of them, but
+ * the line always stays a thin highlight over the darker cell interiors. The
+ * two sides are judged separately: found-in-raid items glow along the inside
+ * of their border, so next to a plain item one side is brighter and wider.
  */
 function ridgeMask(
   { brightness, neutral }: PixelStats,
   width: number,
   height: number,
   vertical: boolean,
+  contrast: number,
 ): Uint8Array {
   const mask = new Uint8Array(width * height);
   const step = vertical ? 1 : width;
-  const yStart = vertical ? 0 : 1;
-  const yEnd = vertical ? height : height - 2;
-  const xStart = vertical ? 1 : 0;
-  const xEnd = vertical ? width - 2 : width;
-  for (let y = yStart; y < yEnd; y++) {
+  const lanes = vertical ? width : height;
+  const yEnd = vertical ? height : height - 1;
+  const xEnd = vertical ? width - 1 : width;
+  for (let y = vertical ? 0 : 1; y < yEnd; y++) {
     const row = y * width;
-    for (let x = xStart; x < xEnd; x++) {
+    for (let x = vertical ? 1 : 0; x < xEnd; x++) {
       const p = row + x;
       if (!neutral[p]) continue;
       const here = brightness[p];
-      if (here - brightness[p - step] < RIDGE_CONTRAST) continue;
-      const after = brightness[p + step];
-      if (here - after >= RIDGE_CONTRAST) {
-        mask[p] = 1;
-        continue;
-      }
-      // Two-pixel line: outer frames and non-integer UI scales.
+      const limit = here - contrast;
+      if (limit < 0) continue;
+      const lane = vertical ? x : y;
+      // Flat two-pixel line: outer frames and non-integer UI scales.
       if (
-        here - after < RIDGE_CONTRAST &&
-        after - here < RIDGE_CONTRAST &&
+        lane < lanes - 2 &&
+        brightness[p - step] <= limit &&
+        Math.abs(here - brightness[p + step]) < contrast &&
         neutral[p + step] &&
-        after - brightness[p + 2 * step] >= RIDGE_CONTRAST
+        brightness[p + step] - brightness[p + 2 * step] >= contrast
       ) {
         mask[p] = 1;
         mask[p + step] = 1;
       }
+      if (brightness[p - step] > here || brightness[p + step] > here) continue;
+      if (
+        fallsOff(brightness, p, -step, Math.min(MAX_LINE_PX, lane), here, limit) &&
+        fallsOff(brightness, p, step, Math.min(MAX_LINE_PX, lanes - 1 - lane), here, limit)
+      ) {
+        mask[p] = 1;
+      }
     }
   }
   return mask;
+}
+
+/** Whether brightness drops to `limit` within `reach` pixels, never rising above `here`. */
+function fallsOff(
+  brightness: Uint8Array,
+  p: number,
+  step: number,
+  reach: number,
+  here: number,
+  limit: number,
+): boolean {
+  for (let k = 1; k <= reach; k++) {
+    const value = brightness[p + k * step];
+    if (value <= limit) return true;
+    if (value > here) return false;
+  }
+  return false;
 }
 
 interface Segment {
@@ -278,6 +309,18 @@ function measurePitch(
   }
   return fromColumns || fromRows;
 }
+
+/**
+ * Slot size of a full-screen shot: the game scales its UI with the screen.
+ * Measured pitches drift by a few tenths of a pixel on resized screenshots,
+ * which adds up across a row.
+ */
+function screenPitch(width: number, height: number): number {
+  return BASE_SLOT_PX * Math.min(width / 1920, height / 1080);
+}
+
+/** Fewest cells that confirm a screenshot really has the full-screen pitch. */
+const MIN_SCREEN_CELLS = 6;
 
 interface Phase {
   offset: number;
@@ -489,29 +532,22 @@ function cellsOnLattice(
   return cells;
 }
 
-/**
- * Finds inventory cells (items and empty slots) in a screenshot. Returns an
- * empty cell list when no inventory grid is visible.
- */
-export function detectGrid(image: RgbImage): GridDetection {
-  const { width, height } = image;
-  const stats = pixelStats(image);
-  const verticalRidges = ridgeMask(stats, width, height, true);
-  const horizontalRidges = ridgeMask(stats, width, height, false);
+type Runs = { vertical: Segment[]; horizontal: Segment[] };
 
-  const verticalRuns = collectRuns(verticalRidges, width, height, true, MIN_SHORT_RUN);
-  const horizontalRuns = collectRuns(horizontalRidges, width, height, false, MIN_SHORT_RUN);
-  const atLeast = (segments: Segment[], length: number) =>
-    segments.filter((s) => s.to - s.from >= length);
+const atLeast = (segments: Segment[], length: number) =>
+  segments.filter((s) => s.to - s.from >= length);
 
-  const pitch = measurePitch(
-    atLeast(verticalRuns, MIN_PITCH),
-    atLeast(horizontalRuns, MIN_PITCH),
-    width,
-    height,
-  );
-  if (!pitch) return { pitch: 0, cells: [] };
+const overlaps = (a: GridCell, b: GridCell, pitch: number) =>
+  Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > pitch / 2 &&
+  Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > pitch / 2;
 
+/** Cells on every lattice of one pitch, without overlaps. */
+function cellsAtPitch(
+  { vertical: verticalRuns, horizontal: horizontalRuns }: Runs,
+  width: number,
+  height: number,
+  pitch: number,
+): GridCell[] {
   // Phases come from long runs only: an item border spans at least one slot.
   const longRun = Math.floor(pitch * 0.7);
   const columnPhases = findPhases(atLeast(verticalRuns, longRun), pitch);
@@ -547,14 +583,57 @@ export function detectGrid(image: RgbImage): GridDetection {
   );
   const kept: GridCell[] = [];
   for (const { cell } of candidates) {
-    const overlaps = kept.some(
-      (k) =>
-        Math.min(cell.x + cell.width, k.x + k.width) - Math.max(cell.x, k.x) > pitch / 2 &&
-        Math.min(cell.y + cell.height, k.y + k.height) - Math.max(cell.y, k.y) > pitch / 2,
-    );
-    if (!overlaps) kept.push(cell);
+    if (!kept.some((k) => overlaps(cell, k, pitch))) kept.push(cell);
+  }
+  return kept;
+}
+
+/**
+ * Finds inventory cells (items and empty slots) in a screenshot. Returns an
+ * empty cell list when no inventory grid is visible.
+ */
+export function detectGrid(image: RgbImage): GridDetection {
+  const { width, height } = image;
+  const stats = pixelStats(image);
+  let pitch = 0;
+  const kept: GridCell[] = [];
+
+  for (const contrast of RIDGE_CONTRASTS) {
+    const runs: Runs = {
+      vertical: collectRuns(
+        ridgeMask(stats, width, height, true, contrast), width, height, true, MIN_SHORT_RUN,
+      ),
+      horizontal: collectRuns(
+        ridgeMask(stats, width, height, false, contrast), width, height, false, MIN_SHORT_RUN,
+      ),
+    };
+
+    let cells: GridCell[] = [];
+    if (pitch) {
+      cells = cellsAtPitch(runs, width, height, pitch);
+    } else {
+      // Most uploads are full-screen shots, whose slot size is known. Only
+      // crops need it measured.
+      const expected = screenPitch(width, height);
+      if (expected >= MIN_PITCH) cells = cellsAtPitch(runs, width, height, expected);
+      if (cells.length >= MIN_SCREEN_CELLS) {
+        pitch = expected;
+      } else {
+        pitch = measurePitch(
+          atLeast(runs.vertical, MIN_PITCH),
+          atLeast(runs.horizontal, MIN_PITCH),
+          width,
+          height,
+        );
+        cells = pitch ? cellsAtPitch(runs, width, height, pitch) : [];
+      }
+    }
+    const before = kept.length;
+    for (const cell of cells) {
+      if (!kept.slice(0, before).some((k) => overlaps(cell, k, pitch))) kept.push(cell);
+    }
   }
 
   kept.sort((a, b) => a.y - b.y || a.x - b.x);
-  return { pitch, cells: kept };
+  return { pitch: kept.length ? pitch : 0, cells: kept };
 }

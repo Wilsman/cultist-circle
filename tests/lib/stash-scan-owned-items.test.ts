@@ -5,6 +5,7 @@ import {
   cellsWithSameReviewSuggestion,
   displayCells,
   initialAssignments,
+  toOwnedItems,
 } from "@/lib/stash-scan/owned-items";
 import type { ScanCell, ScanImageResult } from "@/lib/stash-scan/types";
 
@@ -29,6 +30,30 @@ function makeImage(confidences: Array<"high" | "medium" | "low" | "empty">): Sca
     })),
   };
 }
+
+describe("toOwnedItems", () => {
+  it("never offers an item whose recipe wastes the rest of the circle", () => {
+    const group = (itemId: string, name: string) => ({
+      itemId,
+      item: {
+        id: itemId,
+        name,
+        shortName: name,
+        basePrice: 200_000,
+        lastLowPrice: 10_000,
+        sellFor: [],
+      },
+      cells: ["0:0" as const],
+      needsReview: false,
+    });
+    const owned = toOwnedItems(
+      [group("dumbbell", "Mazoni golden dumbbell"), group("other", "Other")],
+      new Set(),
+      { priceMode: "flea", fleaPriceType: "lastLowPrice", itemBonus: 0 },
+    );
+    expect(owned.map((item) => item.key)).toEqual(["other"]);
+  });
+});
 
 describe("initialAssignments", () => {
   it("keys cells by image and cell index", () => {

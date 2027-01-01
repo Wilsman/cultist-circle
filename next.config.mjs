@@ -78,6 +78,13 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // The Stash Scan index: its name holds a content hash.
+        source: "/stash-scan/:file(index-.*\\.bin)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
     ];
   },
 };

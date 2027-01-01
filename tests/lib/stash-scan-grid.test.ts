@@ -72,6 +72,26 @@ describe("detectGrid", () => {
     expect(result.cells).toHaveLength(15 - 1);
   });
 
+  it("finds cells whose borders glow into one side", () => {
+    // Found-in-raid items: the line fades into the cell instead of ending.
+    const image = drawStash(63, 6, 4, []);
+    const glow = (x: number, y: number, value: number) =>
+      image.data.fill(value, (y * image.width + x) * 3, (y * image.width + x) * 3 + 3);
+    for (let y = 20; y <= 20 + 4 * 63; y++) {
+      for (let x = 20; x <= 20 + 6 * 63; x++) {
+        const fromLeft = (x - 20) % 63;
+        const fromTop = (y - 20) % 63;
+        const distance = Math.min(fromLeft, fromTop);
+        if (distance > 0 && distance < 4 && x < 398 && y < 272) {
+          glow(x, y, [0, 72, 62, 52][distance]);
+        }
+      }
+    }
+    const result = detectGrid(image);
+    expect(result.pitch).toBe(63);
+    expect(result.cells).toHaveLength(24);
+  });
+
   it("returns no cells for an image without a grid", () => {
     const width = 300;
     const height = 200;

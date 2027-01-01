@@ -61,8 +61,11 @@ export interface ScanErrorResponse {
 }
 
 export const SCAN_LIMITS = {
-  /** Screenshots per scan session; the client uploads them one per request. */
-  maxImages: 6,
+  /**
+   * Screenshots per scan session: a full stash plus its containers. They are
+   * scanned in the browser; the API fallback has its own, lower rate limit.
+   */
+  maxImages: 60,
   /**
    * Largest upload the API accepts. Vercel rejects request bodies over
    * 4.5 MB, so the client downscales and re-encodes screenshots to fit.

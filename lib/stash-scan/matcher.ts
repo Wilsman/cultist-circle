@@ -163,6 +163,16 @@ const COARSE_KEEP = 25;
 const ART_WEIGHT = 0.35;
 const TEXT_WEIGHT = 0.65;
 
+/**
+ * Artwork this close to a template is the same render. The short name can
+ * still disagree: the game cuts long names off on the right ("Augmenti"),
+ * Tarkov.dev on the left, and their fonts differ slightly. So clear artwork
+ * decides, and the name only picks between look-alikes (ammo packs, keys).
+ */
+const SURE_ART = 0.93;
+/** Artwork within this of the best counts as a look-alike. */
+const LOOKALIKE_GAP = 0.08;
+
 /** Below both of these a cell has no short name and flat art: empty slot. */
 const EMPTY_TEXT_INK = 0.01;
 const EMPTY_ART_CONTRAST = 12;
@@ -211,6 +221,22 @@ export function matchCell(features: CellFeatures, index: IconIndex): CellResult 
       };
     })
     .sort((a, b) => b.score - a.score);
+
+  const bestArt = matches.reduce((best, m) => Math.max(best, m.artScore), 0);
+  if (bestArt >= SURE_ART) {
+    const lookalike = (m: CellMatch) => m.artScore >= bestArt - LOOKALIKE_GAP;
+    matches.sort((a, b) => Number(lookalike(b)) - Number(lookalike(a)) || b.score - a.score);
+    const [top] = matches;
+    if (!matches.some((m) => m.itemId !== top.itemId && lookalike(m))) {
+      // Nothing else looks like it: score it on the artwork alone.
+      const rivalArt = matches.reduce(
+        (rival, m) => (m.itemId === top.itemId ? rival : Math.max(rival, m.artScore)),
+        0,
+      );
+      top.score = Math.max(top.score, top.artScore);
+      return { empty: false, matches: matches.slice(0, 5), margin: top.artScore - rivalArt };
+    }
+  }
 
   const best = matches[0];
   const runnerUp = matches.find((m) => best && m.itemId !== best.itemId);

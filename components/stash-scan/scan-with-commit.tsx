@@ -65,7 +65,6 @@ export function ScanWithCommit({ demo = false }: ScanWithCommitProps) {
     <StashScan
       initialFiles={initialFiles}
       onCommitStash={handleCommitStash}
-      hasSavedInventory={!!inventory}
       store={store}
     />
   );

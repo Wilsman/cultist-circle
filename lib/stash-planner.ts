@@ -44,7 +44,11 @@ export interface StashPlanResult {
 type OwnedInput = Omit<
   StashPlanInput,
   "pinnedItems" | "selectedItems" | "slotCount" | "threshold"
-> & { reserved?: Map<string, number> };
+> & {
+  reserved?: Map<string, number>;
+  /** Leave out copies whose scan match nobody has confirmed. */
+  sureOnly?: boolean;
+};
 
 export function ownedFromInventory(input: OwnedInput): OwnedItem[] {
   const owned: OwnedItem[] = [];
@@ -59,7 +63,9 @@ export function ownedFromInventory(input: OwnedInput): OwnedItem[] {
     if (isRecipeOverrideItem(item)) continue;
     if (!input.ignoreFilters && isItemNameExcluded(item, excludedLower)) continue;
     if (input.avoid?.has(itemId)) continue;
-    const count = entry.count - (input.reserved?.get(itemId) ?? 0);
+    const usable =
+      input.sureOnly && entry.needsReview ? (entry.sure ?? 0) : entry.count;
+    const count = usable - (input.reserved?.get(itemId) ?? 0);
     if (count <= 0) continue;
     const cost = valueGivenUp(item, input.pricing);
     if (!Number.isFinite(cost)) continue;
@@ -101,14 +107,19 @@ export function planFromStash(input: StashPlanInput): StashPlanResult | null {
   for (const item of pinnedIds) {
     reserved.set(item.id, (reserved.get(item.id) ?? 0) + 1);
   }
-  const owned = ownedFromInventory({ ...input, reserved });
   const fitsNextToPinned = createFitChecker(pinnedIds);
-  const plan =
-    planSacrificeThatFits(owned, remaining, slotsLeft, (keys) =>
-      fitsNextToPinned(keys.map((key) => input.itemsById.get(key))),
-    ) ??
-    // Nothing fits: show the cheapest set with the size warning.
-    (input.avoid ? null : planSacrifice(owned, remaining, slotsLeft));
+  const planWith = (sureOnly: boolean) => {
+    const owned = ownedFromInventory({ ...input, reserved, sureOnly });
+    return (
+      planSacrificeThatFits(owned, remaining, slotsLeft, (keys) =>
+        fitsNextToPinned(keys.map((key) => input.itemsById.get(key))),
+      ) ??
+      // Nothing fits: show the cheapest set with the size warning.
+      (input.avoid ? null : planSacrifice(owned, remaining, slotsLeft))
+    );
+  };
+  // Unsure scan matches only when the sure ones can't reach the threshold.
+  const plan = planWith(true) ?? planWith(false);
   if (!plan) return null;
 
   const slots: Array<SimplifiedItem | null> = [...selectedItems];

@@ -34,7 +34,7 @@ function makeItem(
 }
 
 function makeInventory(
-  items: Record<string, { count: number; keep?: boolean }>,
+  items: StashInventory["items"],
 ): StashInventory {
   const entries: StashInventory["items"] = {};
   for (const [id, entry] of Object.entries(items)) entries[id] = entry;
@@ -67,6 +67,26 @@ function makeInput(
 }
 
 describe("planFromStash", () => {
+  it("uses unsure scan matches only when the sure ones are not enough", () => {
+    const sure = makeItem("sure", 200_000, 50_000);
+    const guess = makeItem("guess", 200_000, 1_000);
+    const inventory = makeInventory({
+      sure: { count: 2 },
+      guess: { count: 3, needsReview: true, sure: 1 },
+    });
+    const keys = (threshold: number) =>
+      planFromStash(
+        makeInput([sure, guess], inventory, { threshold }),
+      )!.plan.picks.map((pick) => pick.key);
+
+    // One copy of the cheap item is certain, so only that one is planned.
+    const total = (threshold: number) =>
+      planFromStash(makeInput([sure, guess], inventory, { threshold }))!.plan;
+    expect(keys(400_000).sort()).toEqual(["guess", "sure"]);
+    expect(total(400_000).picks.find((p) => p.key === "guess")!.count).toBe(1);
+    expect(total(800_000).picks.find((p) => p.key === "guess")!.count).toBe(3);
+  });
+
   it("leaves out sets that don't fit in the circle next to pinned items", () => {
     const pack = { ...makeItem("pack", 200_000, 10_000), width: 5, height: 6 };
     const small = makeItem("small", 200_000, 50_000);

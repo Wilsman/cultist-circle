@@ -78,6 +78,7 @@ output/
 # stash scan build output
 /.stash-scan
 /public/scan-demo/demo.json
+/public/stash-scan/
 
 # generated commit changelog
 /config/generated/

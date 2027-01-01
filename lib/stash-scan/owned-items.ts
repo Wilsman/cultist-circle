@@ -1,6 +1,7 @@
 // Turns scan results into owned items the sacrifice planner can use, applying
 // the calculator's pricing settings.
 
+import { isRecipeOverrideItem } from "@/lib/recipe-override-items";
 import type { FleaPriceType, PriceMode } from "@/hooks/use-app-settings";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
 import type { OwnedItem } from "./optimize";
@@ -155,6 +156,8 @@ export interface OwnedGroup {
   cells: CellKey[];
   /** Lowest confidence among the group's cells. */
   needsReview: boolean;
+  /** Copies that don't need review, when only some do. */
+  sureCount?: number;
 }
 
 /**
@@ -243,7 +246,13 @@ export function toOwnedItems(
   pricing: PricingSettings,
 ): OwnedItem[] {
   return groups
-    .filter((group) => group.item && !excluded.has(group.itemId))
+    .filter(
+      (group) =>
+        group.item &&
+        !excluded.has(group.itemId) &&
+        // Its own recipe fires and wastes everything else in the circle.
+        !isRecipeOverrideItem(group.item),
+    )
     .map((group) => ({
       key: group.itemId,
       count: group.cells.length,
