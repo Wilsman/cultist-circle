@@ -666,8 +666,22 @@ async function handleBaseValueLab(
   if (!parsed.success) return invalid();
   const payload = parsed.data;
 
+  const newSubjects = payload.newSubjects ?? [];
+  const newIds = new Set(newSubjects.map((s) => s.id));
+  const listed = payload.entries.filter((e) => !newIds.has(e.subjectId));
+  // Each new gun has to be one this test is about, and only once.
+  if (
+    newSubjects.some((s) => s.mode !== payload.mode) ||
+    newIds.size !== newSubjects.length ||
+    listed.length + newIds.size !== payload.entries.length
+  )
+    return invalid();
+
   try {
-    if (!(await subjectsExist(env, payload.mode, payload.entries))) {
+    if (
+      listed.length > 0 &&
+      !(await subjectsExist(env, payload.mode, listed))
+    ) {
       return jsonResponse(
         { success: false, error: "That item is no longer being tested." },
         400,
@@ -689,6 +703,18 @@ async function handleBaseValueLab(
       );
     }
     const { tester } = user;
+    // Everyone sees the lab's guns, and nobody reviews them.
+    if (!tester && newSubjects.length > 0) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Only trusted testers can add a gun to the lab.",
+        },
+        403,
+        undefined,
+        origin,
+      );
+    }
     if (!tester) {
       // A test its sender took back still counts for a day, so sending and
       // taking back can't get around the limit.
@@ -733,25 +759,35 @@ async function handleBaseValueLab(
       ...(payload.playedMode ? { playedMode: payload.playedMode } : {}),
       ...(payload.notes ? { notes: payload.notes } : {}),
     };
-    const result = await env.DB.prepare(
+    const insertTest = env.DB.prepare(
       `INSERT INTO base_value_tests
          (id, mode, data_json, source, contributor, created_at,
           status, tester_id, discord_id)
        VALUES (?, ?, ?, 'contributor', ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO NOTHING`,
-    )
-      .bind(
-        payload.testId,
-        payload.mode,
-        JSON.stringify(test),
-        contributor,
-        createdAt,
-        status,
-        tester?.id ?? null,
-        user.discordId,
-      )
-      .run();
-    if (!result.success) throw new Error("D1 insert was unsuccessful");
+    ).bind(
+      payload.testId,
+      payload.mode,
+      JSON.stringify(test),
+      contributor,
+      createdAt,
+      status,
+      tester?.id ?? null,
+      user.discordId,
+    );
+    // Together, so a gun is never saved without its test.
+    const saved = await env.DB.batch([
+      ...newSubjects.map((subject) =>
+        env.DB.prepare(
+          `INSERT INTO base_value_subjects (id, mode, data_json, created_at)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(id) DO NOTHING`,
+        ).bind(subject.id, payload.mode, JSON.stringify(subject), createdAt),
+      ),
+      insertTest,
+    ]);
+    if (saved.some((result) => !result.success))
+      throw new Error("D1 insert was unsuccessful");
     return jsonResponse(
       {
         success: true,

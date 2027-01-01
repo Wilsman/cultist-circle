@@ -471,6 +471,8 @@ export function BaseValueLab({
     timer: Timer;
     prediction?: BaseValueTestSubmission["prediction"];
     notes: string;
+    /** Guns in `entries` to add to the lab. */
+    newSubjects?: Subject[];
     /** The wanted or repeated setup this is a result for. */
     setup?: string | null;
   }): Promise<boolean> {
@@ -488,6 +490,7 @@ export function BaseValueLab({
         qty,
       })),
       timer: test.timer,
+      ...(test.newSubjects ? { newSubjects: test.newSubjects } : {}),
       ...(acceptsPredictions && gameVersion.trim() ? { gameVersion } : {}),
       ...(acceptsPredictions && test.prediction
         ? { prediction: test.prediction }
@@ -533,6 +536,8 @@ export function BaseValueLab({
         setSkip((current) => new Set(current).add(test.entries[0].subjectId));
         return true;
       }
+      const { newSubjects } = test;
+      if (newSubjects) setSubjects((current) => [...current, ...newSubjects]);
       setTests((current) => [...current, saved]);
       toast.success("Thanks! Result saved.");
       return true;
@@ -833,6 +838,10 @@ export function BaseValueLab({
                 items={items[priceMode]}
                 sending={sending}
                 sender={sender}
+                builder={
+                  // Only their tests may add a gun to the lab.
+                  isTrusted && catalog?.size ? { catalog, mode } : undefined
+                }
                 onSubmit={sendOther}
               />
             )}

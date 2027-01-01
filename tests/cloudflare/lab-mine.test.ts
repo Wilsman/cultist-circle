@@ -79,7 +79,10 @@ beforeEach(() => {
           success: true,
           meta: { changes: statement.run(...args).changes },
         }),
-        all: async () => ({ results: statement.all(...args) }),
+        all: async () => ({
+          success: true,
+          results: statement.all(...args),
+        }),
       };
     },
   });

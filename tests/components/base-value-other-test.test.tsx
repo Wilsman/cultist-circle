@@ -135,4 +135,71 @@ describe("OtherTestForm", () => {
     expect(screen.getByRole("button", { name: "Send result" })).toBeEnabled();
     expect(screen.getByLabelText("Item")).toBeInTheDocument();
   });
+
+  it("adds a trader's gun with a part taken off", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(true);
+    const catalog = new Map([
+      [
+        "gun",
+        {
+          id: "gun",
+          basePrice: 10,
+          gun: true,
+          slots: [
+            { name: "mod_scope", allowed: ["sight"] },
+            { name: "mod_stock", allowed: ["stock"] },
+          ],
+        },
+      ],
+      ["sight", { id: "sight", basePrice: 5 }],
+      ["stock", { id: "stock", basePrice: 3 }],
+      [
+        "preset",
+        { id: "preset", basePrice: 20, contains: ["gun", "sight", "stock"] },
+      ],
+    ]);
+    render(
+      <OtherTestForm
+        subjects={subjects}
+        items={[
+          item("gun", "ADAR 2-15 5.56x45 carbine", 10),
+          item("preset", "ADAR 2-15 5.56x45 carbine PK-06", 20),
+          item("sight", "PK-06 sight", 5),
+          item("stock", "Some stock", 3),
+        ]}
+        sending={false}
+        builder={{ catalog, mode: "pve" }}
+        onSubmit={onSubmit}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "I did a different test" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Another gun or custom build" }),
+    );
+    fireEvent.change(screen.getByLabelText("Search for a gun"), {
+      target: { value: "adar pk-06" },
+    });
+    fireEvent.click(screen.getByText("ADAR 2-15 5.56x45 carbine PK-06"));
+    expect(screen.getByText("Preset")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Take off PK-06 sight" }),
+    );
+    expect(screen.getByText("Custom build")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Use this gun" }));
+    fireEvent.click(screen.getByRole("button", { name: "6h" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send result" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    const sent = onSubmit.mock.calls[0][0];
+    expect(sent.newSubjects).toHaveLength(1);
+    expect(sent.newSubjects[0]).toMatchObject({
+      itemId: "gun",
+      build: { gunValue: 10, mods: [{ itemId: "stock", count: 1 }] },
+    });
+    expect(sent.entries).toEqual([
+      { subjectId: sent.newSubjects[0].id, qty: 1 },
+    ]);
+  });
 });

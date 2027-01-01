@@ -59,7 +59,7 @@ function createEnv({
       };
     },
   }));
-  const batch = vi.fn().mockResolvedValue([
+  const rows = [
     {
       results: [
         {
@@ -88,7 +88,13 @@ function createEnv({
         { data_json: "not json", source: "owner", contributor: null },
       ],
     },
-  ]);
+  ];
+  // Saving a test runs its inserts in one batch; reading the lab is the other.
+  const batch = vi.fn((statements: { run?: typeof run }[]) =>
+    statements[0]?.run
+      ? Promise.all(statements.map((statement) => statement.run!()))
+      : Promise.resolve(rows),
+  );
   const limit = vi.fn().mockResolvedValue({ success: !limited });
   const env = {
     DB: { prepare, batch },
@@ -258,6 +264,58 @@ describe("Base Value Lab API", () => {
     const response = await handleRequest(post(valid), env);
     expect(response.status).toBe(400);
     expect(run).not.toHaveBeenCalled();
+  });
+
+  describe("a gun the lab doesn't have", () => {
+    const gun = {
+      id: "0d9a8c1e-3f57-4a63-8a55-2f4c1f0b7e21",
+      mode: "pve",
+      itemId: "707265736574000000000072",
+      name: "ADAR 2-15 5.56x45 carbine PK-06",
+      kind: "weapon",
+      durability: 100,
+      owned: 1,
+      apiBaseValue: 136195,
+      frameValue: 6300,
+      parts: [{ name: "PK-06 sight", count: 1 }],
+    };
+    const body = {
+      ...valid,
+      entries: [{ subjectId: gun.id, qty: 1 }],
+      fillers: [],
+      newSubjects: [gun],
+    };
+
+    test("is saved with a trusted tester's test", async () => {
+      const { env, saved } = createEnv({ user: TRUSTED, known: 0 });
+      expect((await handleRequest(post(body), env)).status).toBe(201);
+      const valuesFor = (table: string) =>
+        saved.mock.calls.find(([sql]) => sql.includes(`INTO ${table}`))![1];
+      const subject = valuesFor("base_value_subjects");
+      expect(subject.slice(0, 2)).toEqual([gun.id, "pve"]);
+      expect(JSON.parse(subject[2])).toEqual(gun);
+      expect(JSON.parse(valuesFor("base_value_tests")[2])).not.toHaveProperty(
+        "newSubjects",
+      );
+    });
+
+    test("is refused from anyone else", async () => {
+      const { env, run } = createEnv();
+      expect((await handleRequest(post(body), env)).status).toBe(403);
+      expect(run).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      { entries: valid.entries },
+      { newSubjects: [gun, gun] },
+      { newSubjects: [{ ...gun, mode: "pvp" }] },
+      { newSubjects: [{ ...gun, hidden: 1 }] },
+    ])("is refused when it doesn't belong to the test %o", async (change) => {
+      const { env, run } = createEnv({ user: TRUSTED });
+      const response = await handleRequest(post({ ...body, ...change }), env);
+      expect(response.status).toBe(400);
+      expect(run).not.toHaveBeenCalled();
+    });
   });
 
   test.each([

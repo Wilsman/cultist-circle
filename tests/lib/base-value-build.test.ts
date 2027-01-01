@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { buildSteps } from "@/lib/base-value-build";
+import {
+  buildSteps,
+  canAttach,
+  detachPart,
+  gunSetups,
+  gunSubject,
+} from "@/lib/base-value-build";
 import type { Subject } from "@/lib/base-value-lab";
 import type { Catalog, CatalogItem } from "@/lib/base-value-rule";
 import { gunVersion } from "@/lib/base-value-site";
@@ -98,5 +104,66 @@ describe("custom build steps", () => {
       name: "TOZ-106 + Valday PK-120 reflex sight",
       gun: "TOZ-106",
     });
+  });
+});
+
+describe("a gun someone picks", () => {
+  const guns: Catalog = new Map([
+    ...catalog,
+    ["gun", { ...catalog.get("gun")!, gun: true }],
+    [
+      "preset",
+      { id: "preset", basePrice: 9, contains: ["gun", "mag", "stock", "grip"] },
+    ],
+  ]);
+  const setups = gunSetups(guns);
+  const subjectWith = (parts: string[]) =>
+    gunSubject({
+      id: "new",
+      mode: "pve",
+      gunId: "gun",
+      parts,
+      setups,
+      catalog: guns,
+      nameOf: (id) => `${id} name`,
+    });
+
+  test("starts from a preset, not the receiver it is built on", () => {
+    expect(setups).toEqual([
+      { itemId: "preset", gunId: "gun", parts: ["mag", "stock", "grip"] },
+    ]);
+  });
+
+  test("takes a part off with whatever hangs from it", () => {
+    const parts = ["sight", "mag", "rail", "dovetail"];
+    expect(detachPart("gun", parts, 3, guns)).toEqual(["mag"]);
+    expect(detachPart("gun", parts, 0, guns)).toEqual([
+      "mag",
+      "rail",
+      "dovetail",
+    ]);
+  });
+
+  test("only adds parts that have a free slot", () => {
+    expect(canAttach("gun", ["mag"], "dovetail", guns)).toBe(true);
+    expect(canAttach("gun", ["mag"], "mag", guns)).toBe(false);
+    expect(canAttach("gun", ["mag"], "sight", guns)).toBe(false);
+  });
+
+  test("is the preset, a custom build or stripped, by its parts", () => {
+    expect(subjectWith(["grip", "stock", "mag"])).toMatchObject({
+      itemId: "preset",
+      kind: "weapon",
+      apiBaseValue: 9,
+      frameValue: 1,
+    });
+    const changed = subjectWith(["mag", "stock"])!;
+    expect(changed).toMatchObject({
+      itemId: "gun",
+      name: "gun name + mag name + stock name",
+      apiBaseValue: 3,
+    });
+    expect(gunVersion(changed)?.tag).toBe("Custom build");
+    expect(subjectWith([])).toMatchObject({ kind: "weapon-bare" });
   });
 });

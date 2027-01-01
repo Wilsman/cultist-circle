@@ -5,14 +5,24 @@ import { Loader2, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { MinimalItem } from "@/hooks/use-tarkov-api";
-import { TIMERS, type Subject, type Timer } from "@/lib/base-value-lab";
+import {
+  subjectKey,
+  TIMERS,
+  type LabMode,
+  type Subject,
+  type Timer,
+} from "@/lib/base-value-lab";
+import type { Catalog } from "@/lib/base-value-rule";
 import { gunVersion } from "@/lib/base-value-site";
+import { GunBuilder } from "./gun-builder";
 
 export interface OtherTest {
   entries: { subjectId: string; qty: number }[];
   fillers: { itemId?: string; name: string; baseValue: number; qty: number }[];
   timer: Timer;
   notes: string;
+  /** Guns in `entries` that the lab doesn't have yet. */
+  newSubjects?: Subject[];
 }
 
 /** The oldest tests only have the item's name. */
@@ -65,6 +75,7 @@ export function OtherTestForm({
   sending,
   sender,
   editing,
+  builder,
   onSubmit,
 }: {
   subjects: Subject[];
@@ -78,6 +89,8 @@ export function OtherTestForm({
     note: string;
     onClose: () => void;
   };
+  /** Lets them add a gun that isn't listed, with any parts on it. */
+  builder?: { catalog: Catalog; mode: LabMode };
   onSubmit: (test: OtherTest) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(Boolean(editing));
@@ -90,13 +103,15 @@ export function OtherTestForm({
   const [search, setSearch] = useState("");
   const [timer, setTimer] = useState<Timer | null>(editing?.test.timer ?? null);
   const [notes, setNotes] = useState(editing?.test.notes ?? "");
+  const [added, setAdded] = useState<Subject[]>([]);
+  const [building, setBuilding] = useState(false);
 
   const options = useMemo(
     () =>
-      subjects
+      [...subjects, ...added]
         .map((s) => ({ id: s.id, label: subjectLabel(s) }))
         .sort((a, b) => a.label.localeCompare(b.label)),
-    [subjects],
+    [subjects, added],
   );
 
   const matches = useMemo(() => {
@@ -114,6 +129,21 @@ export function OtherTestForm({
       .slice(0, 6);
   }, [items, search, fillers]);
 
+  function addGun(subject: Subject) {
+    // The lab, or this test, may have this exact gun already.
+    const known = [...subjects, ...added].find(
+      (s) => subjectKey(s) === subjectKey(subject),
+    );
+    const { id } = known ?? subject;
+    if (!known) setAdded((current) => [...current, subject]);
+    setEntries((current) =>
+      current.some((c) => c.subjectId === id)
+        ? current
+        : [...current, { subjectId: id, qty: 1 }],
+    );
+    setBuilding(false);
+  }
+
   const ready = entries.length > 0 && timer !== null;
 
   function reset() {
@@ -122,12 +152,23 @@ export function OtherTestForm({
     setSearch("");
     setTimer(null);
     setNotes("");
+    setAdded([]);
+    setBuilding(false);
     setOpen(false);
   }
 
   async function send() {
     if (!ready || !timer || sending) return;
-    const saved = await onSubmit({ entries, fillers, timer, notes });
+    const newSubjects = added.filter((s) =>
+      entries.some((e) => e.subjectId === s.id),
+    );
+    const saved = await onSubmit({
+      entries,
+      fillers,
+      timer,
+      notes,
+      ...(newSubjects.length > 0 ? { newSubjects } : {}),
+    });
     if (saved && !editing) reset();
   }
 
@@ -233,6 +274,24 @@ export function OtherTestForm({
           >
             <Plus className="mr-1 h-4 w-4" /> Add a tested item
           </Button>
+        )}
+        {builder && entries.length < MAX_ENTRIES && !building && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-2"
+            onClick={() => setBuilding(true)}
+          >
+            <Plus className="mr-1 h-4 w-4" /> Another gun or custom build
+          </Button>
+        )}
+        {builder && building && (
+          <GunBuilder
+            {...builder}
+            items={items}
+            onAdd={addGun}
+            onClose={() => setBuilding(false)}
+          />
         )}
       </section>
 

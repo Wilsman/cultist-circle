@@ -17,6 +17,13 @@ Public testers post two screenshots in #basevalue-lab on Discord with the
 `LAB-XXXXXXXX` reference the page gives them. It is the first part of the test's
 id.
 
+## Guns the lab doesn't have
+
+Trusted testers can add one from "I did a different test" on the Test page. They
+pick a gun as a trader sells it, then take parts off or add them. It is saved
+with its first test as a row in `base_value_subjects`, and everyone sees it. The
+Worker refuses this from anyone else, because nobody reviews the gun itself.
+
 ## My tests
 
 `/base-value-lab/my-tests` shows people everything they sent, through `GET` and
