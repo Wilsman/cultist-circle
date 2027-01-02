@@ -4,6 +4,11 @@
     "listed": 80492,
     "minimum": 142001
   },
+  "5eb2968186f7746d1f1a4fd5": {
+    "name": "Colt M1911A1 .45 ACP pistol Default",
+    "listed": 14323,
+    "minimum": 15544
+  },
   "5a88acfb86f77457fd2c0d8f": {
     "name": "Glock 17 9x19 pistol Default",
     "listed": 13862,
@@ -18,6 +23,11 @@
     "name": "Lebedev PL-15 9x19 pistol Default",
     "listed": 16639,
     "minimum": 17041
+  },
+  "5d4d617f86f77449c463d107": {
+    "name": "Lone Star TX-15 DML 5.56x45 carbine Default",
+    "listed": 203370,
+    "minimum": 350001
   },
   "5a3a859786f7747e2305e8bf": {
     "name": "TOZ-106 20ga bolt-action shotgun Default",
