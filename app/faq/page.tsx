@@ -584,6 +584,11 @@ export default function FAQPage() {
           </p>
           <p>
             {t(
+              "Guns we have tested are the exception. Auto Select can pick them when it uses trader prices, because our results only hold for the exact gun as sold.",
+            )}
+          </p>
+          <p>
+            {t(
               "Search also leaves out items with no base value, because they add nothing to the circle's total.",
             )}
           </p>

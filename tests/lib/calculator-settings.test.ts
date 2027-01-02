@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { applyItemFilters } from "@/lib/calculator-settings";
+import { WEAPON_CATEGORY_ID } from "@/lib/item-selector-filters";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
 
 const item = (id: string, minLevelForFlea: number): SimplifiedItem => ({
@@ -46,5 +47,33 @@ describe("applyItemFilters level filter", () => {
       "no-limit",
       "level-25",
     ]);
+  });
+});
+
+describe("applyItemFilters weapon exclusion", () => {
+  const guns: SimplifiedItem[] = [
+    { ...item("untested", 0), categories: [WEAPON_CATEGORY_ID] },
+    {
+      ...item("tested", 0),
+      categories: [WEAPON_CATEGORY_ID, "carbine"],
+      testedMinimum: true,
+    },
+  ];
+  const gunIds = (priceMode: "flea" | "trader", excluded: string[]) =>
+    applyItemFilters(guns, {
+      excludedCategories: new Set(excluded),
+      useLevelFilter: false,
+      playerLevel: 1,
+      priceMode,
+      useLastOfferCountFilter: false,
+    }).lowOfferFiltered.map(({ id }) => id);
+
+  it("keeps tested guns at trader prices only", () => {
+    expect(gunIds("trader", [WEAPON_CATEGORY_ID])).toEqual(["tested"]);
+    expect(gunIds("flea", [WEAPON_CATEGORY_ID])).toEqual([]);
+  });
+
+  it("still leaves out a tested gun by its own category", () => {
+    expect(gunIds("trader", [WEAPON_CATEGORY_ID, "carbine"])).toEqual([]);
   });
 });

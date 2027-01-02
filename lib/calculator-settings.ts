@@ -7,6 +7,7 @@ import {
 } from "@/config/item-categories";
 import { FLEA_UNLOCK_LEVEL } from "@/config/flea-level-requirements";
 import { getItemCategoryIds, getItemFleaLevel } from "@/lib/item-risk";
+import { WEAPON_CATEGORY_ID } from "@/lib/item-selector-filters";
 import { listRituals } from "@/lib/ritual-tracker-db";
 import { createTrackerBackup } from "@/lib/ritual-tracker-export";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
@@ -60,8 +61,14 @@ export function applyItemFilters(
 ) {
   const categoryFiltered = items.filter((item) => {
     if (item.name.toLowerCase() === "pestily plague mask") return true; // TEMP FIX
-    return !getItemCategoryIds(item).some((id) =>
-      settings.excludedCategories.has(id),
+    // Weapons are left out because their real values are unknown, which isn't
+    // so for a tested gun. The test only holds for the gun as a trader sells
+    // it; flea listings can be missing parts or worn.
+    const isKnownGun = item.testedMinimum && settings.priceMode === "trader";
+    return !getItemCategoryIds(item).some(
+      (id) =>
+        settings.excludedCategories.has(id) &&
+        !(isKnownGun && id === WEAPON_CATEGORY_ID),
     );
   });
   // Flea levels only limit flea buys; trader prices go by trader levels.
