@@ -427,6 +427,30 @@ describe("helpers", () => {
     expect(parseState(valid()).tests).toHaveLength(1);
   });
 
+  it("keeps a test that used an amulet but never counts it", () => {
+    const { subjects, tests } = parseState({
+      version: 1,
+      subjects: [{ id: "s1", mode: "pve", name: "Thing" }],
+      tests: [
+        {
+          id: "t1",
+          mode: "pve",
+          entries: [{ subjectId: "s1", qty: 1 }],
+          fillers: [],
+          timer: "5h",
+          amuletLevel: 16,
+        },
+      ],
+    });
+    expect(tests[0]).toMatchObject({ amuletLevel: 16, excluded: true });
+    // Also when it comes straight from the Worker, without `excluded`.
+    const raw = { ...tests[0], excluded: undefined };
+    expect(solve(subjects, [raw]).get("s1")).toMatchObject({
+      status: "untested",
+      testCount: 0,
+    });
+  });
+
   it("keeps a test's hideout skill and drops impossible levels", () => {
     const withSkill = (hideoutSkill: unknown) =>
       parseState({

@@ -1,14 +1,18 @@
 import {
   cleanup,
   fireEvent,
-  render,
+  render as renderBare,
   screen,
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OtherTestForm } from "@/components/base-value-lab/other-test-form";
+import { LanguageProvider } from "@/contexts/language-context";
 import type { MinimalItem } from "@/hooks/use-tarkov-api";
 import type { Subject } from "@/lib/base-value-lab";
+
+const render = (ui: React.ReactElement) =>
+  renderBare(ui, { wrapper: LanguageProvider });
 
 const subject = (over: Partial<Subject> & { id: string }): Subject => ({
   mode: "pve",
@@ -45,7 +49,10 @@ const items = [
   item("5a7afa25e899ef00135e31b0", "Glock Polymer80 PS9 pistol slide", 14_122),
 ];
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("OtherTestForm", () => {
   it("sends exactly what the tester says they put in the circle", async () => {
@@ -134,6 +141,42 @@ describe("OtherTestForm", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(screen.getByRole("button", { name: "Send result" })).toBeEnabled();
     expect(screen.getByLabelText("Item")).toBeInTheDocument();
+  });
+
+  it("only says an amulet was used when the tester picks it here", async () => {
+    // Set in the calculator, which must not leak into a test.
+    localStorage.setItem(
+      "sacrificeBonusSettings",
+      '{"itemId":"sacred-amulet","hideoutLevel":16}',
+    );
+    const onSubmit = vi.fn().mockResolvedValue(false);
+    render(
+      <OtherTestForm
+        subjects={subjects}
+        items={items}
+        sending={false}
+        onSubmit={onSubmit}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "I did a different test" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Add a tested item/ }));
+    fireEvent.click(screen.getByRole("button", { name: "14h" }));
+    const send = screen.getByRole("button", { name: "Send result" });
+    fireEvent.click(send);
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty("amuletLevel");
+
+    fireEvent.click(screen.getByRole("button", { name: /current bonus 0%/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose bonus item" }));
+    fireEvent.click(screen.getByRole("button", { name: /Sacred Amulet/ }));
+    expect(
+      await screen.findByRole("button", { name: /current bonus 17.4%/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Send result" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
+    expect(onSubmit.mock.calls[1][0]).toMatchObject({ amuletLevel: 16 });
   });
 
   it("adds a trader's gun with a part taken off", async () => {

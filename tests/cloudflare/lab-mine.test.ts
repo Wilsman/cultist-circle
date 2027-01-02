@@ -251,6 +251,14 @@ describe("My tests", () => {
     expect(row(1).status).toBe("pending");
   });
 
+  test("an edit can add an amulet and take it off again", async () => {
+    addTest(1, "sender");
+    await call("sender", edit(1, { amuletLevel: 16 }));
+    expect(savedTest(1).amuletLevel).toBe(16);
+    await call("sender", edit(1));
+    expect(savedTest(1)).not.toHaveProperty("amuletLevel");
+  });
+
   test("an edit sends a reviewed test back to review", async () => {
     addTest(1, "sender", "approved", { notes: "old", hideoutSkill: 12 });
     db.prepare(

@@ -17,6 +17,7 @@ const editSchema = baseValueTestSchema.pick({
   fillers: true,
   timer: true,
   notes: true,
+  amuletLevel: true,
 });
 
 type Change = "ok" | "gone" | "unknown-item";
@@ -129,8 +130,9 @@ async function edit(
   const { prediction, ...kept } = JSON.parse(row.data_json) as JsonRecord & {
     entries: { subjectId: string }[];
   };
-  // Notes someone cleared have to go, not stay from before.
+  // Notes or an amulet someone cleared have to go, not stay from before.
   delete kept.notes;
+  delete kept.amuletLevel;
   // The saved prediction was about one gun, so it goes when the gun changes.
   const sameGun =
     next.entries.length === 1 &&
@@ -143,6 +145,7 @@ async function edit(
     timer: next.timer,
     ...(prediction && sameGun ? { prediction } : {}),
     ...(next.notes ? { notes: next.notes } : {}),
+    ...(next.amuletLevel ? { amuletLevel: next.amuletLevel } : {}),
   };
   const result = await env.DB.prepare(
     `UPDATE base_value_tests

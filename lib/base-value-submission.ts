@@ -102,6 +102,8 @@ export const baseValueTestSchema = z
       .strict()
       .optional(),
     hideoutSkill: z.number().int().min(0).max(MAX_HIDEOUT_SKILL).optional(),
+    /** Only sent when a Sacred Amulet was used. */
+    amuletLevel: z.number().int().min(1).max(MAX_HIDEOUT_SKILL).optional(),
     /** Game mode the tester played in, when they said. */
     playedMode: z.enum(GAME_MODES).optional(),
     /** Ignored. Sent by pages opened before Discord login existed. */

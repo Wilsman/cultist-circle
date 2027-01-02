@@ -21,6 +21,7 @@ import {
 import type { LabMode, Subject } from "@/lib/base-value-lab";
 import { testReference } from "@/lib/base-value-submission";
 import { toTarkovJsonGameMode } from "@/lib/game-mode";
+import { amuletLabel } from "./amulet-field";
 import { ItemPicture, subjectPicture } from "./item-picture";
 import { fetchLab, LAB_ENDPOINT, type SharedTest } from "./lab-data";
 import { LAB_WIDTH } from "./lab-nav";
@@ -55,6 +56,10 @@ const STATUS = {
   },
   withdrawn: {
     text: "Undone, not counted",
+    className: "border-gray-600 text-gray-300",
+  },
+  amulet: {
+    text: "Saved, not counted",
     className: "border-gray-600 text-gray-300",
   },
 } as const;
@@ -189,7 +194,14 @@ function TestList({ user }: { user: Account }) {
       {tests.map((mine) => {
         const { id, test, withdrawn } = mine;
         const reference = testReference(id);
-        const status = STATUS[withdrawn ? "withdrawn" : mine.status];
+        const status =
+          STATUS[
+            withdrawn
+              ? "withdrawn"
+              : mine.status === "approved" && test.amuletLevel
+                ? "amulet"
+                : mine.status
+          ];
         const first = subjects.find((s) => s.id === test.entries[0]?.subjectId);
         // An item that has left the lab can't be picked in the form.
         const known = test.entries.every((e) =>
@@ -219,6 +231,11 @@ function TestList({ user }: { user: Account }) {
                       {f.qty}× {f.name}
                     </p>
                   ))}
+                  {test.amuletLevel && (
+                    <p className="text-gray-300">
+                      {amuletLabel(test.amuletLevel)}
+                    </p>
+                  )}
                   {test.notes && (
                     <p className="break-words text-gray-400">“{test.notes}”</p>
                   )}
@@ -305,6 +322,7 @@ function TestList({ user }: { user: Account }) {
                     fillers: test.fillers,
                     timer: test.timer,
                     notes: test.notes ?? "",
+                    amuletLevel: test.amuletLevel,
                   },
                   note:
                     user.trusted && mine.status === "approved"
@@ -312,7 +330,14 @@ function TestList({ user }: { user: Account }) {
                       : "We check the test again before it counts. Make sure it matches your screenshots.",
                   onClose: () => setEditing(null),
                 }}
-                onSubmit={async ({ entries, fillers, timer, notes }) => {
+                hideoutLevel={test.hideoutSkill}
+                onSubmit={async ({
+                  entries,
+                  fillers,
+                  timer,
+                  notes,
+                  amuletLevel,
+                }) => {
                   const saved = await save(
                     {
                       id,
@@ -333,6 +358,7 @@ function TestList({ user }: { user: Account }) {
                         ),
                         timer,
                         notes,
+                        ...(amuletLevel ? { amuletLevel } : {}),
                       },
                     },
                     `${reference} saved`,

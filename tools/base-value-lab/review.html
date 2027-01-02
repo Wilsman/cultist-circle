@@ -155,6 +155,7 @@
         conflict: "Conflicts with the results",
         settles: "Helps settle a conflict",
         narrows: "Narrows the range",
+        amulet: "Used an amulet, won't count",
         agrees: "Agrees, changes nothing",
         unknown: "Item is no longer in the lab",
       };
@@ -235,6 +236,7 @@
         const extra = [
           t.playedMode && "Plays " + t.playedMode,
           t.skill !== undefined && "Hideout Management " + t.skill,
+          t.amuletLevel && "Sacred Amulet, Hideout " + t.amuletLevel,
           t.gameVersion && "Version " + t.gameVersion,
         ].filter(Boolean);
         if (extra.length) box.append(el("div", "dim", extra.join(" · ")));

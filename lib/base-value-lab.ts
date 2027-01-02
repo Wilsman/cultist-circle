@@ -108,6 +108,12 @@ export interface LabTest {
    */
   hideoutSkill?: number;
   /**
+   * Set when a Sacred Amulet was used: the Hideout Management level (1-51)
+   * that scaled its bonus. The ranges assume no bonus, so these tests are
+   * kept but never counted.
+   */
+  amuletLevel?: number;
+  /**
    * Game mode the tester played in, when they said. Recorded for later;
    * results are pooled across modes.
    */
@@ -176,7 +182,7 @@ interface Constraint {
 }
 
 function toConstraint(test: LabTest): Constraint | null {
-  if (!test.timer || test.excluded) return null;
+  if (!test.timer || test.excluded || test.amuletLevel) return null;
   const terms = new Map<string, number>();
   for (const e of test.entries) {
     if (e.qty > 0)
@@ -1046,6 +1052,7 @@ export function parseState(raw: unknown): LabState {
     const id = str(t.id);
     if (!id || !isMode(t.mode) || !Array.isArray(t.entries))
       throw new Error(`Test ${i + 1} is invalid.`);
+    const amuletLevel = skillLevel(t.amuletLevel) || undefined;
     const timer = t.timer === null || t.timer === undefined ? null : t.timer;
     if (timer !== null && !TIMERS.includes(timer as Timer))
       throw new Error(`Test ${i + 1} has an unknown timer.`);
@@ -1086,9 +1093,10 @@ export function parseState(raw: unknown): LabState {
         };
       }),
       timer: timer as Timer | null,
-      excluded: t.excluded === true || undefined,
+      excluded: t.excluded === true || !!amuletLevel || undefined,
       notes: str(t.notes),
       hideoutSkill: skillLevel(t.hideoutSkill),
+      amuletLevel,
       playedMode:
         typeof t.playedMode === "string" && isGameMode(t.playedMode)
           ? t.playedMode

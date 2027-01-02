@@ -71,7 +71,7 @@ function refresh() {
   };
 }
 
-const RANK = { conflict: 0, settles: 0, unknown: 1, narrows: 2, agrees: 3 };
+const RANK = { conflict: 0, settles: 0, unknown: 1, narrows: 2, agrees: 3, amulet: 4 };
 
 function queue() {
   const subjects = parseState({
@@ -121,6 +121,7 @@ function queue() {
       timer: test.timer,
       playedMode: test.playedMode,
       skill: test.hideoutSkill,
+      amuletLevel: test.amuletLevel,
       gameVersion: test.gameVersion,
       notes: test.notes,
       items: [

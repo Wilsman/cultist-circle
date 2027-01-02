@@ -10,12 +10,19 @@ import {
 } from "./base-value-lab";
 
 /** Same items in the same amounts, whoever ran it and whatever the timer. */
-export function setupKey(test: Pick<LabTest, "mode" | "entries" | "fillers">) {
+export function setupKey(
+  test: Pick<LabTest, "mode" | "entries" | "fillers" | "amuletLevel">,
+) {
   const entries = test.entries.map((e) => `${e.subjectId}x${e.qty}`).sort();
   const fillers = test.fillers
     .map((f) => `${f.itemId ?? f.name}x${f.qty}`)
     .sort();
-  return [test.mode, entries.join("+"), fillers.join("+")].join("|");
+  return [
+    test.mode,
+    entries.join("+"),
+    fillers.join("+"),
+    ...(test.amuletLevel ? ["amulet"] : []),
+  ].join("|");
 }
 
 const counted = (tests: readonly LabTest[], mode: LabTest["mode"]) =>
@@ -23,7 +30,14 @@ const counted = (tests: readonly LabTest[], mode: LabTest["mode"]) =>
 
 const width = (range?: Range) => (range ? range.hi - range.lo : Infinity);
 
-export type Verdict = "conflict" | "settles" | "narrows" | "agrees" | "unknown";
+export type Verdict =
+  | "conflict"
+  | "settles"
+  | "narrows"
+  | "agrees"
+  | "unknown"
+  /** A Sacred Amulet was used, so it never counts. */
+  | "amulet";
 
 export interface Impact {
   /** The most serious change across the tested items. */
@@ -44,6 +58,7 @@ const SEVERITY: readonly Verdict[] = [
   "settles",
   "narrows",
   "agrees",
+  "amulet",
 ];
 
 function subjectVerdict(
@@ -86,7 +101,9 @@ export function testImpact(
     }
     return {
       subjectId,
-      verdict: subjectVerdict(test.id, was, is),
+      verdict: test.amuletLevel
+        ? ("amulet" as const)
+        : subjectVerdict(test.id, was, is),
       disputed: was.status === "conflict",
       before: was.range,
       after: is.range,
@@ -104,6 +121,7 @@ const REVIEW_ORDER: readonly Verdict[] = [
   "unknown",
   "narrows",
   "agrees",
+  "amulet",
 ];
 
 /**

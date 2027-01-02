@@ -253,7 +253,12 @@ export function TheoryResults({ theories, tests, describe }: ResultsProps) {
                         {" · "}Fillers: {number(fillerTotal(test.fillers))} ₽
                       </p>
                       {test.excluded && (
-                        <p>Excluded · {test.notes || "No reason recorded"}</p>
+                        <p>
+                          Excluded ·{" "}
+                          {test.amuletLevel
+                            ? "Sacred Amulet used"
+                            : test.notes || "No reason recorded"}
+                        </p>
                       )}
                       {result?.suspects.includes(test.id) && (
                         <p className="text-rose-300">

@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MyTestsPage } from "@/components/base-value-lab/my-tests-page";
+import { LanguageProvider } from "@/contexts/language-context";
 
 vi.mock("@/hooks/use-account", () => ({
   useAccount: () => ({
@@ -71,7 +72,7 @@ it("edits a test with what was sent filled in, then undoes it", async () => {
       });
     }),
   );
-  render(<MyTestsPage />);
+  render(<MyTestsPage />, { wrapper: LanguageProvider });
 
   fireEvent.click(
     await screen.findByRole("button", { name: "Edit LAB-00000000" }),

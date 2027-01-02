@@ -159,7 +159,8 @@ export function LabResearch({ theories, tests }: ResearchProps) {
           </p>
           <p>
             Do skill, game mode or durability change the result? We count PvP
-            and PvE tests together and assume nobody used a Sacred Amulet.
+            and PvE tests together. Tests that used a Sacred Amulet are saved
+            but not counted.
           </p>
           <p>
             Do values change between patches? If a gun’s listed value changes,

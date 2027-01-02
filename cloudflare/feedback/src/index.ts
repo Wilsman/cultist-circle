@@ -756,6 +756,7 @@ async function handleBaseValueLab(
       ...(payload.hideoutSkill !== undefined
         ? { hideoutSkill: payload.hideoutSkill }
         : {}),
+      ...(payload.amuletLevel ? { amuletLevel: payload.amuletLevel } : {}),
       ...(payload.playedMode ? { playedMode: payload.playedMode } : {}),
       ...(payload.notes ? { notes: payload.notes } : {}),
     };

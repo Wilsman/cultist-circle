@@ -58,23 +58,42 @@ const items: Item[] = [
   },
 ];
 
-interface ItemSocketProps {
-  onBonusChange?: (bonus: number) => void;
+interface BonusSettings {
+  itemId: string;
+  hideoutLevel: number;
 }
 
-function ItemSocket({ onBonusChange }: ItemSocketProps) {
+interface ItemSocketProps {
+  onBonusChange?: (bonus: number) => void;
+  /** Uses these instead of the calculator's saved settings. */
+  value?: BonusSettings;
+  onChange?: (value: BonusSettings) => void;
+}
+
+function calculateBonus(baseBonus: number, level: number) {
+  // Linear scaling: 1% per level (level 1 = 1%, level 50 = 50%, level 51 = 51%)
+  const levelMultiplier = level / 100;
+  const levelBonus = baseBonus * levelMultiplier;
+  return baseBonus + levelBonus;
+}
+
+/** Percent a Sacred Amulet adds at a Hideout Management level. */
+export const amuletBonus = (level: number) =>
+  Number(calculateBonus(15, level).toFixed(2));
+
+function ItemSocket({ onBonusChange, value, onChange }: ItemSocketProps) {
   const { t } = useLanguage();
-  const { itemId: selectedId, setItemId: setSelectedId, hideoutLevel, setHideoutLevel } = useSacrificeBonus();
+  const saved = useSacrificeBonus();
+  const { itemId: selectedId, hideoutLevel } = value ?? saved;
+  const setSelectedId = (itemId: string) =>
+    value ? onChange?.({ ...value, itemId }) : saved.setItemId(itemId);
+  const setHideoutLevel = (level: number) =>
+    value
+      ? onChange?.({ ...value, hideoutLevel: level })
+      : saved.setHideoutLevel(level);
   const selectedItem = items.find((item) => item.id === selectedId && item.id !== "none") ?? null;
   const [open, setOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-
-  const calculateBonus = (baseBonus: number, level: number) => {
-    // Linear scaling: 1% per level (level 1 = 1%, level 50 = 50%, level 51 = 51%)
-    const levelMultiplier = level / 100;
-    const levelBonus = baseBonus * levelMultiplier;
-    return baseBonus + levelBonus;
-  };
 
   const totalBonus = selectedItem
     ? Number(calculateBonus(selectedItem.bonus, hideoutLevel).toFixed(2))

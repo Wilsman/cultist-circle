@@ -50,6 +50,13 @@ describe("testImpact", () => {
     );
   });
 
+  test("says a test with an amulet changes nothing", () => {
+    const used = report("b", "2h", 0, { amuletLevel: 16 });
+    const { verdict, changes } = testImpact([gun], approved, used);
+    expect(verdict).toBe("amulet");
+    expect(changes[0].after).toEqual(changes[0].before);
+  });
+
   test("says when a repeat settles an existing conflict", () => {
     const split = [report("a", "4h", 0), report("b", "2h", 0)];
     expect(testImpact([gun], split, report("c", "4h", 0)).verdict).toBe(

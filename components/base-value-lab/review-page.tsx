@@ -18,6 +18,7 @@ import {
 import { gunVersion } from "@/lib/base-value-site";
 import { testReference } from "@/lib/base-value-submission";
 import { toTarkovJsonGameMode } from "@/lib/game-mode";
+import { amuletLabel } from "./amulet-field";
 import { ItemPicture, subjectPicture } from "./item-picture";
 import {
   DISCORD_CHANNEL,
@@ -72,6 +73,10 @@ const VERDICTS: Record<Verdict, { text: string; className: string }> = {
   },
   agrees: {
     text: "Agrees, changes nothing",
+    className: "border-gray-600 text-gray-300",
+  },
+  amulet: {
+    text: "Used an amulet, won’t count",
     className: "border-gray-600 text-gray-300",
   },
 };
@@ -383,6 +388,7 @@ const summary = (test: SharedTest, subjects: readonly Subject[]) =>
   [
     ...test.entries.map((e) => `${e.qty}× ${label(e.subjectId, subjects)}`),
     ...test.fillers.map((f) => `${f.qty}× ${f.name}`),
+    ...(test.amuletLevel ? [amuletLabel(test.amuletLevel)] : []),
   ].join(" + ");
 
 function valueProblem(
@@ -412,6 +418,7 @@ function WaitingTest({
   const reference = testReference(review.id);
   const verdict = VERDICTS[impact.verdict];
   const extra = [
+    test.amuletLevel && amuletLabel(test.amuletLevel),
     test.playedMode && `Plays ${MODE_LABELS[test.playedMode]}`,
     test.hideoutSkill != null && `Hideout Management ${test.hideoutSkill}`,
     test.gameVersion && `Version ${test.gameVersion}`,

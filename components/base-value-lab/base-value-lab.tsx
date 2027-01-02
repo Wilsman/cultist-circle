@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AmuletField, amuletLabel } from "./amulet-field";
 import { BuildDiagram } from "./build-diagram";
 import { ItemPicture } from "./item-picture";
 import { k, MODE_LABELS, TONE } from "./labels";
@@ -138,6 +139,7 @@ function describeTest(test: LabTest, subjects: Map<string, Subject>) {
     (e) => `${e.qty}× ${subjectLabel(subjects.get(e.subjectId))}`,
   );
   for (const f of test.fillers) parts.push(`${f.qty}× ${f.name}`);
+  if (test.amuletLevel) parts.push(amuletLabel(test.amuletLevel));
   return parts.join(" + ");
 }
 
@@ -169,6 +171,7 @@ export function BaseValueLab({
   } | null>(null);
   const [timer, setTimer] = useState<Timer | null>(null);
   const [notes, setNotes] = useState("");
+  const [amuletLevel, setAmuletLevel] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   // The reference of a public test that was just saved.
   const [sent, setSent] = useState<string | null>(null);
@@ -457,7 +460,15 @@ export function BaseValueLab({
     setShownPlan(planKey);
     setTimer(null);
     setNotes("");
+    setAmuletLevel(null);
   }
+
+  const typedSkill =
+    prefs.skill.trim() === "" ? undefined : Number(prefs.skill);
+  const hideoutLevel =
+    typedSkill !== undefined && typedSkill <= MAX_HIDEOUT_SKILL
+      ? typedSkill
+      : undefined;
 
   /** Sends a test to the shared lab. Resolves true once it is saved. */
   async function submit(test: {
@@ -471,6 +482,7 @@ export function BaseValueLab({
     timer: Timer;
     prediction?: BaseValueTestSubmission["prediction"];
     notes: string;
+    amuletLevel?: number;
     /** Guns in `entries` to add to the lab. */
     newSubjects?: Subject[];
     /** The wanted or repeated setup this is a result for. */
@@ -478,7 +490,9 @@ export function BaseValueLab({
   }): Promise<boolean> {
     if (sending) return false;
     const { setup } = test;
-    const skill = prefs.skill.trim() === "" ? undefined : Number(prefs.skill);
+    const { amuletLevel } = test;
+    // The level picked with the amulet is the one this test was run at.
+    const skill = amuletLevel ?? typedSkill;
     const parsed = baseValueTestSchema.safeParse({
       testId: crypto.randomUUID(),
       mode,
@@ -496,6 +510,7 @@ export function BaseValueLab({
         ? { prediction: test.prediction }
         : {}),
       ...(skill !== undefined ? { hideoutSkill: skill } : {}),
+      ...(amuletLevel ? { amuletLevel } : {}),
       ...(prefs.played ? { playedMode: prefs.played } : {}),
       ...(test.notes.trim() ? { notes: test.notes.trim() } : {}),
     });
@@ -538,8 +553,16 @@ export function BaseValueLab({
       }
       const { newSubjects } = test;
       if (newSubjects) setSubjects((current) => [...current, ...newSubjects]);
-      setTests((current) => [...current, saved]);
-      toast.success("Thanks! Result saved.");
+      // Same as loading it: a test with an amulet never counts.
+      setTests((current) => [
+        ...current,
+        amuletLevel ? { ...saved, excluded: true } : saved,
+      ]);
+      toast.success(
+        amuletLevel
+          ? "Thanks! Saved, but not counted because of the amulet."
+          : "Thanks! Result saved.",
+      );
       return true;
     } catch (error) {
       toast.error(
@@ -564,6 +587,7 @@ export function BaseValueLab({
       fillers: card.plan.fillers,
       timer,
       notes,
+      ...(amuletLevel ? { amuletLevel } : {}),
       setup: repeat ? setupId : null,
     });
   }
@@ -820,6 +844,13 @@ export function BaseValueLab({
                 onTimer={setTimer}
                 notes={notes}
                 onNotes={setNotes}
+                amulet={
+                  <AmuletField
+                    level={amuletLevel}
+                    startLevel={hideoutLevel}
+                    onChange={setAmuletLevel}
+                  />
+                }
                 sending={sending}
                 onSend={send}
                 onSkip={() => {
@@ -838,6 +869,7 @@ export function BaseValueLab({
                 items={items[priceMode]}
                 sending={sending}
                 sender={sender}
+                hideoutLevel={hideoutLevel}
                 builder={
                   // Only their tests may add a gun to the lab.
                   isTrusted && catalog?.size ? { catalog, mode } : undefined
@@ -987,6 +1019,7 @@ function TestCard({
   onTimer,
   notes,
   onNotes,
+  amulet,
   sending,
   onSend,
   onSkip,
@@ -1009,6 +1042,8 @@ function TestCard({
   onTimer: (t: Timer) => void;
   notes: string;
   onNotes: (v: string) => void;
+  /** Asks whether an amulet was used. */
+  amulet: ReactNode;
   sending: boolean;
   onSend: () => void;
   onSkip: () => void;
@@ -1202,6 +1237,8 @@ function TestCard({
               ))}
             </div>
           </fieldset>
+
+          {amulet}
 
           <Input
             value={notes}

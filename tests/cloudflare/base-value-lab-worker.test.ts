@@ -16,6 +16,7 @@ const valid = {
   ],
   timer: "6h",
   hideoutSkill: 12,
+  amuletLevel: 12,
   contributor: "Tester",
 };
 
@@ -169,6 +170,7 @@ describe("Base Value Lab API", () => {
       fillers: valid.fillers,
       timer: "6h",
       hideoutSkill: 12,
+      amuletLevel: 12,
     });
   });
 
@@ -330,6 +332,7 @@ describe("Base Value Lab API", () => {
       ],
     },
     { hideoutSkill: 52 },
+    { amuletLevel: 0 },
     { playedMode: "arena" },
     { fillers: [{ name: "x", baseValue: -1, qty: 1 }] },
     { extra: true },

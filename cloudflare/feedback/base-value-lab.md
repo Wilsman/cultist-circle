@@ -17,6 +17,12 @@ Public testers post two screenshots in #basevalue-lab on Discord with the
 `LAB-XXXXXXXX` reference the page gives them. It is the first part of the test's
 id.
 
+## Sacred Amulet
+
+Tests should be run without one. If someone used one anyway, they say so with the
+calculator's bonus dropdown. The test is saved with `amuletLevel` (their Hideout
+Management level) but never counts, because the timer ranges assume no bonus.
+
 ## Guns the lab doesn't have
 
 Trusted testers can add one from "I did a different test" on the Test page. They

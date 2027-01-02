@@ -14,6 +14,7 @@ import {
 } from "@/lib/base-value-lab";
 import type { Catalog } from "@/lib/base-value-rule";
 import { gunVersion } from "@/lib/base-value-site";
+import { AmuletField } from "./amulet-field";
 import { GunBuilder } from "./gun-builder";
 
 export interface OtherTest {
@@ -21,6 +22,8 @@ export interface OtherTest {
   fillers: { itemId?: string; name: string; baseValue: number; qty: number }[];
   timer: Timer;
   notes: string;
+  /** Hideout level, when a Sacred Amulet was used. */
+  amuletLevel?: number;
   /** Guns in `entries` that the lab doesn't have yet. */
   newSubjects?: Subject[];
 }
@@ -76,6 +79,7 @@ export function OtherTestForm({
   sender,
   editing,
   builder,
+  hideoutLevel,
   onSubmit,
 }: {
   subjects: Subject[];
@@ -91,6 +95,8 @@ export function OtherTestForm({
   };
   /** Lets them add a gun that isn't listed, with any parts on it. */
   builder?: { catalog: Catalog; mode: LabMode };
+  /** Their Hideout Management level, if they said. */
+  hideoutLevel?: number;
   onSubmit: (test: OtherTest) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(Boolean(editing));
@@ -103,6 +109,9 @@ export function OtherTestForm({
   const [search, setSearch] = useState("");
   const [timer, setTimer] = useState<Timer | null>(editing?.test.timer ?? null);
   const [notes, setNotes] = useState(editing?.test.notes ?? "");
+  const [amuletLevel, setAmuletLevel] = useState<number | null>(
+    editing?.test.amuletLevel ?? null,
+  );
   const [added, setAdded] = useState<Subject[]>([]);
   const [building, setBuilding] = useState(false);
 
@@ -152,6 +161,7 @@ export function OtherTestForm({
     setSearch("");
     setTimer(null);
     setNotes("");
+    setAmuletLevel(null);
     setAdded([]);
     setBuilding(false);
     setOpen(false);
@@ -167,6 +177,7 @@ export function OtherTestForm({
       fillers,
       timer,
       notes,
+      ...(amuletLevel ? { amuletLevel } : {}),
       ...(newSubjects.length > 0 ? { newSubjects } : {}),
     });
     if (saved && !editing) reset();
@@ -379,6 +390,12 @@ export function OtherTestForm({
           ))}
         </div>
       </fieldset>
+
+      <AmuletField
+        level={amuletLevel}
+        startLevel={hideoutLevel}
+        onChange={setAmuletLevel}
+      />
 
       <Input
         value={notes}
