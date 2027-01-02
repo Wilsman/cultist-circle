@@ -7,7 +7,12 @@ import { cn } from "@/lib/utils";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
 import { useLanguage } from "@/contexts/language-context";
 import { formatMessageSlots } from "@/lib/format-message-slots";
-import { lookalikeOf } from "@/components/hot-sacrifices-panel";
+import {
+  lookalikeOf,
+  unlockOf,
+  type Unlock,
+} from "@/components/hot-sacrifices-panel";
+import { UnlockNote } from "@/components/unlock-note";
 import { getItemRisks, ITEM_RISK_ORDER, type ItemRisk } from "@/lib/item-risk";
 
 interface ItemRiskWarningProps {
@@ -25,9 +30,13 @@ export function ItemRiskWarning({
 
   const groups = new Map<ItemRisk, string[]>();
   const notes = new Set<string>();
+  const unlocks = new Set<Unlock>();
   for (const item of selectedItems) {
-    const note = lookalikeOf(item.englishName ?? item.name)?.note;
+    const englishName = item.englishName ?? item.name;
+    const note = lookalikeOf(englishName)?.note;
     if (note) notes.add(note);
+    const unlock = unlockOf(englishName);
+    if (unlock) unlocks.add(unlock);
     for (const risk of getItemRisks(item)) {
       // The combo was tested as a whole, so its gear isn't a guess.
       if (verified && risk === "unverified-value") continue;
@@ -113,6 +122,11 @@ export function ItemRiskWarning({
         {[...notes].map((note) => (
           <strong key={note} className="block">
             {t(note)}
+          </strong>
+        ))}
+        {[...unlocks].map((unlock) => (
+          <strong key={unlock.url} className="block">
+            <UnlockNote unlock={unlock} />
           </strong>
         ))}
       </AlertDescription>

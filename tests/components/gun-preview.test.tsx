@@ -31,15 +31,33 @@ const wooden = item("wood", "ADAR 2-15 5.56x45 carbine Default", {
   parts: ["rail"],
 });
 const mp5 = item("mp5", "MP5", { parts: ["rail"] });
+const plainSd = "HK MP5 9x19 submachine gun (Navy 3 Round Burst) SD";
+const mechanic = [
+  { priceRUB: 117_725, vendor: { normalizedName: "mechanic", minTraderLevel: 1 } },
+];
+const sdPro = item("sdpro", `${plainSd} (Aimpoint PRO)`, {
+  buyFor: mechanic,
+  parts: ["rail"],
+});
+const sd = item("sd", plainSd, { buyFor: skier(124_081), parts: ["rail"] });
 
 const show = (children: React.ReactNode) =>
   render(
     <LanguageProvider>
-      <GunPreviewProvider items={[sight, rail, pk06, wooden, mp5]}>
+      <GunPreviewProvider items={[sight, rail, pk06, wooden, mp5, sdPro, sd]}>
         {children}
       </GunPreviewProvider>
     </LanguageProvider>,
   );
+
+const stubClipboard = () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  return writeText;
+};
 
 describe("gun preview", () => {
   afterEach(() => {
@@ -61,6 +79,16 @@ describe("gun preview", () => {
     expect(container.textContent).toMatch(/Not this one.*This one/);
   });
 
+  it("links the quest and doesn't compare the two MP5 SDs", () => {
+    show(<GunPreviewCard item={sdPro} />);
+    expect(screen.getByText("Mechanic LL1 · ₽117,725")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Power of Persuasion" }),
+    ).toHaveAttribute("href", "https://tarkov.dev/task/power-of-persuasion");
+    expect(screen.queryByText("Not this one")).toBeNull();
+    expect(screen.queryByText(/The barter one has no sight/)).toBeNull();
+  });
+
   it("has no verdict for a gun without a lookalike", () => {
     show(<GunPreviewCard item={mp5} />);
     expect(screen.queryByText("This one")).toBeNull();
@@ -79,8 +107,18 @@ describe("gun preview", () => {
     );
   });
 
+  it("copies a part's name when it's clicked", () => {
+    const writeText = stubClipboard();
+    show(<GunPreviewCard item={pk06} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "BelOMO PK-06 reflex sight" }),
+    );
+    expect(writeText).toHaveBeenCalledWith("BelOMO PK-06 reflex sight");
+  });
+
   it("does not pick the row when clicking inside the hover card", async () => {
     const pick = vi.fn();
+    stubClipboard();
     show(
       <div onClick={pick}>
         <GunPreview item={pk06}>

@@ -148,13 +148,13 @@ const WANTED: readonly WantedSetup[] = [
     fillers: [VIPER_HANDGUARD, VECTOR_BARREL],
     why: "Checks if four of these guns are enough for 350k, and five for 400k. You can buy it from Peacekeeper without the flea.",
   },
-  // MP5 PRO, from Mechanic LL1 after a quest
+  // tarkov.dev's MP5 PRO, from Mechanic LL1 once a quest is started
   {
     id: "wanted-mp5-pro-alone",
     kind: "gun",
     subjectId: MP5_PRO,
     fillers: [],
-    why: "Checks if one of these guns is enough for 350k by itself. Mechanic sells it at level 1, after a quest.",
+    why: "Checks if one of these guns is enough for 350k by itself. In game it's called MP5 SD: buy the one with the Aimpoint PRO sight, for roubles. Mechanic sells it at level 1 once you start Prapor's quest Power of Persuasion.",
   },
   // Every minimum relies on the 350k line and on normal items' listed values.
   // These two total 348,996 and 351,215.

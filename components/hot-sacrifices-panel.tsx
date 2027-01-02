@@ -1,13 +1,23 @@
+export interface Unlock {
+  /** Has `{quest}` where the quest's name goes. */
+  note: string;
+  quest: string;
+  url: string;
+}
+
 export interface Ingredient {
   name: string;
   shortName?: string;
   /** A similar item players could buy by mistake, and how to tell them apart. */
   lookalike?: {
-    name: string;
+    /** Leave out to only give the note, without showing the two side by side. */
+    name?: string;
     note: string;
     /** The part on this item that gives it away. */
     keyPart: string;
   };
+  /** The quest players have to start before a trader sells it. */
+  unlock?: Unlock;
   count: number;
   imageUrl: string;
   vendor?: {
@@ -58,6 +68,35 @@ export const HOT_SACRIFICES: SacrificeCombo[] = [
     ],
     resultText: "400K+ (6h & 14h)",
     minBaseValue: 400_000,
+  },
+  {
+    // tarkov.dev's "MP5 PRO". `lib/shop-names.ts` gives it this name.
+    id: "1x-mp5sd-aimpoint-pro",
+    ingredients: [
+      {
+        name: "HK MP5 9x19 submachine gun (Navy 3 Round Burst) SD (Aimpoint PRO)",
+        shortName: "MP5 SD (Aimpoint PRO)",
+        lookalike: {
+          note: "Mechanic sells two guns called MP5 SD. Buy the one with the Aimpoint PRO sight, for roubles. The barter one has no sight.",
+          keyPart: "Aimpoint PRO reflex sight",
+        },
+        unlock: {
+          note: "Mechanic only sells it once you have started Prapor's quest {quest}.",
+          quest: "Power of Persuasion",
+          url: "https://tarkov.dev/task/power-of-persuasion",
+        },
+        count: 1,
+        imageUrl:
+          "https://assets.tarkov.dev/707265736574000000000084-icon.webp",
+        vendor: {
+          name: "Mechanic",
+          level: "LL1",
+          imageUrl: "https://assets.tarkov.dev/5a7c2eca46aef81a7ca2145d.webp",
+        },
+      },
+    ],
+    resultText: "350K+ (14h)",
+    minBaseValue: 350_001,
   },
   {
     id: "5x-mp5",
@@ -337,9 +376,17 @@ export interface Lookalike {
   /** Whether this item is the one to buy. */
   right: boolean;
   /** English name of the item it gets mistaken for. */
-  other: string;
+  other?: string;
   note: string;
   keyPart: string;
+}
+
+/** The quest players have to start before a trader sells this item, if any. */
+export function unlockOf(itemName: string): Unlock | null {
+  for (const { ingredients } of HOT_SACRIFICES)
+    for (const { name, unlock } of ingredients)
+      if (unlock && name === itemName) return unlock;
+  return null;
 }
 
 /** How to tell this item apart from its lookalike, if it has one. */

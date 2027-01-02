@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   HOT_SACRIFICES,
+  lookalikeOf,
   comboLabel,
   comboSlotIngredients,
   findLoadedCombo,
@@ -68,11 +69,18 @@ describe("Hot sacrifices", () => {
   });
 
   it("puts combos below the threshold after those that reach it", () => {
-    const costs = { "3x-stm-saiga": 50_000, "5x-mp5": 300_000 };
+    const costs = {
+      "3x-stm-saiga": 50_000,
+      "1x-mp5sd-aimpoint-pro": 100_000,
+      "5x-mp5": 300_000,
+    };
 
     const at400k = orderCombosForThreshold(HOT_SACRIFICES, costs, 400_000);
     expect(at400k[0].id).toBe("5x-mp5");
-    expect(at400k.at(-1)?.id).toBe("3x-stm-saiga");
+    expect(at400k.slice(-2).map((combo) => combo.id)).toEqual([
+      "3x-stm-saiga",
+      "1x-mp5sd-aimpoint-pro",
+    ]);
 
     const at350k = orderCombosForThreshold(HOT_SACRIFICES, costs, 350_000);
     expect(at350k[0].id).toBe("3x-stm-saiga");
@@ -118,6 +126,15 @@ describe("Hot sacrifices", () => {
     expect(
       verifiedAlone("HK MP5 9x19 submachine gun (Navy 3 Round Burst) Default"),
     ).toBe(0);
+  });
+
+  it("doesn't call a gun wrong when another combo uses it", () => {
+    const plain = "HK MP5 9x19 submachine gun (Navy 3 Round Burst) SD";
+    expect(lookalikeOf(`${plain} (Aimpoint PRO)`)?.right).toBe(true);
+    expect(lookalikeOf(plain)).toBeNull();
+    expect(
+      lookalikeOf("ADAR 2-15 5.56x45 carbine Default")?.right,
+    ).toBe(false);
   });
 
   it("raises the total to a verified combo's tested value", () => {

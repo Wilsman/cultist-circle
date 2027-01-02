@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Flame } from "lucide-react";
+import { Check, ChevronDown, Flame, Lock } from "lucide-react";
 import {
   HOT_SACRIFICES,
   SacrificeCombo,
@@ -66,13 +66,15 @@ function singleVendor({ ingredients }: SacrificeCombo) {
 }
 
 /** Where to buy each ingredient, for the row tooltip. */
-function vendorSummary(combo: SacrificeCombo) {
+function vendorSummary(
+  combo: SacrificeCombo,
+  t: ReturnType<typeof useLanguage>["t"],
+) {
   return combo.ingredients
-    .map((ingredient) =>
-      ingredient.vendor
-        ? `${ingredient.name}: ${ingredient.vendor.name} ${ingredient.vendor.level}`
-        : ingredient.name,
-    )
+    .flatMap(({ name, vendor, unlock }) => [
+      vendor ? `${name}: ${vendor.name} ${vendor.level}` : name,
+      ...(unlock ? [t(unlock.note, { quest: t(unlock.quest) })] : []),
+    ])
     .join("\n");
 }
 
@@ -132,12 +134,12 @@ export function HotSacrificesSection({
                 <ComboIcons combo={combo} findItem={findItem} />
                 <span
                   className="min-w-0 flex-1"
-                  title={vendorSummary(combo)}
+                  title={vendorSummary(combo, t)}
                 >
                   <span className="block truncate text-[13px] font-semibold leading-5 text-slate-100">
                     {label}
                   </span>
-                  <span className="block truncate text-[11px] leading-4">
+                  <span className="block text-[11px] leading-4">
                     {isLoaded ? (
                       <span className="inline-flex items-center gap-1 font-semibold text-emerald-300">
                         <Check aria-hidden className="h-3 w-3" />
@@ -151,7 +153,19 @@ export function HotSacrificesSection({
                       >
                         {combo.resultText}
                         {singleVendor(combo)}
-                        {isBelow && ` · ${t("Below your threshold")}`}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap gap-x-2 text-[11px] leading-4">
+                    {combo.ingredients.some(({ unlock }) => unlock) && (
+                      <span className="flex items-center gap-1 text-amber-200/90">
+                        <Lock aria-hidden className="h-3 w-3" />
+                        {t("Needs quest")}
+                      </span>
+                    )}
+                    {isBelow && !isLoaded && (
+                      <span className="text-slate-400">
+                        {t("Below your threshold")}
                       </span>
                     )}
                   </span>

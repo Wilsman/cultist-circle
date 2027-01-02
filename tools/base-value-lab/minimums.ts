@@ -14,6 +14,7 @@ import { verifiedAlone } from "../../components/hot-sacrifices-panel";
 import type { LabTest, Subject } from "../../lib/base-value-lab";
 import { canPublish, gunMinimum } from "../../lib/base-value-minimum";
 import type { PublishedMinimum } from "../../lib/gun-minimums";
+import { shopName } from "../../lib/shop-names";
 
 const FILE = fileURLToPath(
   new URL("../../config/gun-minimums.json", import.meta.url),
@@ -37,8 +38,9 @@ const after: Record<string, PublishedMinimum> = {};
 const guns = data.subjects
   .filter(canPublish)
   .sort((a, b) => a.name.localeCompare(b.name));
-for (const { id, itemId, name, apiBaseValue: listed } of guns) {
+for (const { id, itemId, name: listedName, apiBaseValue: listed } of guns) {
   if (!itemId || !listed) continue;
+  const name = shopName(itemId, listedName);
   const { state, value } = gunMinimum(
     id,
     listed,

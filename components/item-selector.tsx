@@ -957,7 +957,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
           >
             {item.iconLink && (
               <div className="relative p-1 bg-white/5 border border-white/10 rounded-md mr-3 group-hover:border-primary/30 transition-colors">
-                <GunPreview item={item}>
+                <GunPreview item={item} keepFocus>
                   <img
                     src={item.iconLink}
                     alt={item.name}

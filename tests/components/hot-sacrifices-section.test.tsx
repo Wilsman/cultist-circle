@@ -12,6 +12,7 @@ import { LanguageProvider } from "@/contexts/language-context";
 
 const COSTS = {
   "1x-adar-pk06": 110_000,
+  "1x-mp5sd-aimpoint-pro": 350_000,
   "5x-mp5": 300_000,
   "4x-mp5-diary": 250_000,
   "2x-mp5sd-diary": 200_000,
@@ -54,8 +55,21 @@ describe("Hot sacrifices section", () => {
       expect.stringContaining("4× MP5 + Diary"),
       expect.stringContaining("5× MP5"),
       expect.stringContaining("3× STM-9 + Saiga-9"),
+      expect.stringContaining("MP5 SD (Aimpoint PRO)"),
     ]);
+    expect(comboButtons()[5]).not.toHaveTextContent("Below your threshold");
     expect(comboButtons()[6]).toHaveTextContent("Below your threshold");
+  });
+
+  it("says which gun needs a quest before you can buy it", () => {
+    renderSection();
+
+    const needsQuest = comboButtons().filter((button) =>
+      button.textContent?.includes("Needs quest"),
+    );
+    expect(needsQuest).toHaveLength(1);
+    expect(needsQuest[0]).toHaveTextContent("MP5 SD (Aimpoint PRO)");
+    expect(needsQuest[0].outerHTML).toContain("Power of Persuasion");
   });
 
   it("moves a cheaper combo up once it reaches the threshold", () => {

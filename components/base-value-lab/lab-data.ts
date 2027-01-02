@@ -10,6 +10,7 @@ import {
 import { AVAILABLE_GAME_MODES, type GameMode } from "@/lib/game-mode";
 import type { BaseValueTestSubmission } from "@/lib/base-value-submission";
 import { LAB_API } from "@/lib/lab-api";
+import { shopName } from "@/lib/shop-names";
 
 export const LAB_ENDPOINT = `${LAB_API}/api/base-value-lab`;
 /** Invite that opens the lab's own channel. */
@@ -87,7 +88,10 @@ export async function fetchLab(): Promise<{
   const extra = new Map(usable.map((t) => [t.id, t]));
   return {
     acceptsPredictions: raw.acceptsPredictions === true,
-    subjects: state.subjects,
+    subjects: state.subjects.map((s) => ({
+      ...s,
+      name: shopName(s.itemId, s.name),
+    })),
     tests: state.tests.map((t) => ({
       ...t,
       source: extra.get(t.id)?.source,

@@ -18,6 +18,7 @@ import { toast as sonnerToast } from "sonner";
 import { useLanguage } from "@/contexts/language-context";
 import { ITEM_CACHE_KEY } from "@/lib/app-version";
 import { applyGunMinimums } from "@/lib/gun-minimums";
+import { applyShopNames } from "@/lib/shop-names";
 import {
   GAME_MODES,
   toTarkovJsonGameMode,
@@ -370,7 +371,10 @@ export function useItemsData(mode: GameMode) {
   }, [error, mode]);
 
   // Applied on the way out, so cached items keep their listed values.
-  const items = useMemo(() => applyGunMinimums(data ?? []), [data]);
+  const items = useMemo(
+    () => applyShopNames(applyGunMinimums(data ?? [])),
+    [data],
+  );
 
   return {
     data: items,

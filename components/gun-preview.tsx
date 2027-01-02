@@ -10,9 +10,11 @@ import {
   type ReactNode,
 } from "react";
 import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
-import { Check, Info, X, ZoomIn } from "lucide-react";
+import { Check, Info, Lock, X, ZoomIn } from "lucide-react";
+import { toast } from "sonner";
 import { ItemPicture } from "@/components/base-value-lab/item-picture";
-import { lookalikeOf } from "@/components/hot-sacrifices-panel";
+import { lookalikeOf, unlockOf } from "@/components/hot-sacrifices-panel";
+import { UnlockNote } from "@/components/unlock-note";
 import { HoverCard, HoverCardContent } from "@/components/ui/hover-card";
 import {
   Popover,
@@ -101,7 +103,21 @@ export function GunPreviewCard({ item }: { item: SimplifiedItem }) {
   const { byId, byName } = useContext(GunItemsContext);
   const [shownPart, setShownPart] = useState<SimplifiedItem | null>(null);
   const lookalike = lookalikeOf(englishName(item));
-  const other = lookalike && byName.get(lookalike.other);
+  const other = lookalike?.other && byName.get(lookalike.other);
+  const unlock = unlockOf(englishName(item));
+
+  const pickPart = (part: SimplifiedItem) => {
+    setShownPart(part);
+    // On a touch screen a tap is how you look at a part, so it doesn't copy.
+    if (touchOnly) return;
+    navigator.clipboard.writeText(part.name).then(
+      () =>
+        toast(t("Name Copied"), {
+          description: t("{name} copied to clipboard", { name: part.name }),
+        }),
+      () => toast.error(t("Copy failed")),
+    );
+  };
 
   // The same part can be on a gun more than once.
   const counts = new Map<string, number>();
@@ -118,23 +134,29 @@ export function GunPreviewCard({ item }: { item: SimplifiedItem }) {
           {item.name}
         </div>
         <div className="text-slate-400">{traderLine(item)}</div>
+        {unlock && (
+          <div className="mt-1 flex gap-1.5 text-amber-200">
+            <Lock aria-hidden className="mt-0.5 h-3 w-3 shrink-0" />
+            <UnlockNote unlock={unlock} />
+          </div>
+        )}
       </div>
 
       <div
         className={cn(
           "rounded-lg border bg-black/40 p-2",
-          !lookalike
+          !lookalike?.other
             ? "border-white/10"
             : lookalike.right
               ? "border-emerald-400/40"
               : "border-rose-400/40",
         )}
       >
-        {lookalike && <Verdict right={lookalike.right} />}
+        {lookalike?.other && <Verdict right={lookalike.right} />}
         <ItemPicture itemId={item.id} className="h-32 w-full" />
       </div>
 
-      {lookalike && (
+      {lookalike?.other && (
         <div className="flex items-center gap-3">
           {other && (
             <ItemPicture itemId={other.id} className="h-14 w-32 shrink-0" />
@@ -178,6 +200,11 @@ export function GunPreviewCard({ item }: { item: SimplifiedItem }) {
                     ? t("Tap a part to see what it is")
                     : t("Hover over a part to see what it is")}
                 </div>
+                {!touchOnly && (
+                  <div className="text-xs text-slate-400">
+                    {t("Click a part to copy its name")}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -188,9 +215,9 @@ export function GunPreviewCard({ item }: { item: SimplifiedItem }) {
                   type="button"
                   aria-label={part.name}
                   onPointerEnter={() => setShownPart(part)}
-                  onClick={() => setShownPart(part)}
+                  onClick={() => pickPart(part)}
                   className={cn(
-                    "block w-full cursor-default rounded border bg-slate-950/60 p-1 text-center",
+                    "block w-full rounded border bg-slate-950/60 p-1 text-center",
                     lookalike?.right && englishName(part) === lookalike.keyPart
                       ? "border-emerald-400/70 text-emerald-200"
                       : "border-slate-700/70 text-slate-400",
@@ -246,14 +273,18 @@ const HOVER_CARD = cn(
  * Shows the gun's picture and parts when the mouse is over `children`. On a
  * touch screen, tapping `children` opens it when `tap` is set; where a tap
  * already does something else, use a `GunPreviewButton` next to it.
+ * `keepFocus` is for the search, which closes when its input loses focus. Text
+ * in the card can't be selected then.
  */
 export function GunPreview({
   item,
   tap = false,
+  keepFocus = false,
   children,
 }: {
   item: SimplifiedItem | null | undefined;
   tap?: boolean;
+  keepFocus?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -291,10 +322,11 @@ export function GunPreview({
           collisionPadding={12}
           className={HOVER_CARD}
           // React passes events in here up to the row the picture is in, where
-          // a click would pick the gun. Keeping focus where it is stops the
-          // search from closing.
+          // a click would pick the gun.
           onClick={(event) => event.stopPropagation()}
-          onMouseDown={(event) => event.preventDefault()}
+          onMouseDown={
+            keepFocus ? (event) => event.preventDefault() : undefined
+          }
         >
           <GunPreviewCard item={item} />
         </HoverCardContent>
