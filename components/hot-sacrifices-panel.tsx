@@ -2,7 +2,12 @@ export interface Ingredient {
   name: string;
   shortName?: string;
   /** A similar item players could buy by mistake, and how to tell them apart. */
-  lookalike?: { name: string; note: string };
+  lookalike?: {
+    name: string;
+    note: string;
+    /** The part on this item that gives it away. */
+    keyPart: string;
+  };
   count: number;
   imageUrl: string;
   vendor?: {
@@ -39,6 +44,7 @@ export const HOT_SACRIFICES: SacrificeCombo[] = [
         lookalike: {
           name: "ADAR 2-15 5.56x45 carbine Default",
           note: "Pick the one with the PK-06 sight, not the cheaper wooden ADAR.",
+          keyPart: "BelOMO PK-06 reflex sight",
         },
         count: 1,
         imageUrl:
@@ -327,12 +333,26 @@ export function findLoadedCombo(
   );
 }
 
+export interface Lookalike {
+  /** Whether this item is the one to buy. */
+  right: boolean;
+  /** English name of the item it gets mistaken for. */
+  other: string;
+  note: string;
+  keyPart: string;
+}
+
 /** How to tell this item apart from its lookalike, if it has one. */
-export function lookalikeNote(itemName: string): string | null {
+export function lookalikeOf(itemName: string): Lookalike | null {
   for (const { ingredients } of HOT_SACRIFICES)
-    for (const { name, lookalike } of ingredients)
-      if (lookalike && (name === itemName || lookalike.name === itemName))
-        return lookalike.note;
+    for (const { name, lookalike } of ingredients) {
+      if (!lookalike) continue;
+      const { note, keyPart } = lookalike;
+      if (name === itemName)
+        return { right: true, other: lookalike.name, note, keyPart };
+      if (lookalike.name === itemName)
+        return { right: false, other: name, note, keyPart };
+    }
   return null;
 }
 

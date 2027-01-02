@@ -44,6 +44,9 @@ export interface SimplifiedItem {
   // Trader offers for selling the item. Used to snapshot realised reward value.
   sellFor?: TraderSellOffer[];
 
+  /** Gun presets only: ids of the parts on it, without the gun itself. */
+  parts?: string[];
+
   // UI-specific fields
   tags?: string[];
   isExcluded?: boolean;

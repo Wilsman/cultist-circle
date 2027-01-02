@@ -2,32 +2,18 @@
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, BadgeCheck } from "lucide-react";
+import { cheapestTrader } from "@/lib/trader-label";
 import { cn } from "@/lib/utils";
 import type { SimplifiedItem } from "@/types/SimplifiedItem";
 import { useLanguage } from "@/contexts/language-context";
 import { formatMessageSlots } from "@/lib/format-message-slots";
-import { lookalikeNote } from "@/components/hot-sacrifices-panel";
+import { lookalikeOf } from "@/components/hot-sacrifices-panel";
 import { getItemRisks, ITEM_RISK_ORDER, type ItemRisk } from "@/lib/item-risk";
 
 interface ItemRiskWarningProps {
   selectedItems: SimplifiedItem[];
   /** These exact items are a community-verified combo. */
   verified?: boolean;
-}
-
-/** The cheapest trader selling the item, e.g. "Skier LL1". */
-function traderOf(item: SimplifiedItem): string | null {
-  const offers = (item.buyFor ?? []).filter(
-    ({ vendor, priceRUB }) =>
-      vendor.normalizedName !== "flea-market" && priceRUB > 0,
-  );
-  if (offers.length === 0) return null;
-  const { vendor } = offers.reduce((a, b) =>
-    b.priceRUB < a.priceRUB ? b : a,
-  );
-  const name = vendor.normalizedName;
-  const level = vendor.minTraderLevel;
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)}${level ? ` LL${level}` : ""}`;
 }
 
 /** One card that groups selected items by why their result may be off. */
@@ -40,14 +26,14 @@ export function ItemRiskWarning({
   const groups = new Map<ItemRisk, string[]>();
   const notes = new Set<string>();
   for (const item of selectedItems) {
-    const note = lookalikeNote(item.englishName ?? item.name);
+    const note = lookalikeOf(item.englishName ?? item.name)?.note;
     if (note) notes.add(note);
     for (const risk of getItemRisks(item)) {
       // The combo was tested as a whole, so its gear isn't a guess.
       if (verified && risk === "unverified-value") continue;
       const names = groups.get(risk) ?? [];
       // Short names don't tell two versions of a gun apart.
-      const trader = risk === "tested-minimum" ? traderOf(item) : null;
+      const trader = risk === "tested-minimum" ? cheapestTrader(item)?.label : null;
       const name =
         risk === "tested-minimum"
           ? `${item.name}${trader ? ` (${trader})` : ""}`

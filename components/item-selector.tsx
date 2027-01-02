@@ -40,6 +40,7 @@ import {
   TooltipContent,
   TooltipProvider,
 } from "@/components/ui/tooltip";
+import { GunPreview, GunPreviewButton } from "@/components/gun-preview";
 import { ItemTooltip } from "@/components/ui/item-tooltip";
 import { getRelativeDate, cn } from "@/lib/utils";
 import { toast as sonnerToast } from "sonner";
@@ -208,7 +209,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
     const [isPriceOverrideActive, setIsPriceOverrideActive] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState(-1);
     const inputRef = useRef<HTMLInputElement>(null);
-    const listRef = useRef<FixedSizeListInstance<SimplifiedItem> | null>(null);
+    const listRef = useRef<FixedSizeListInstance<number> | null>(null);
 
     const getSearchableNames = useCallback((item: SimplifiedItem) => {
       return [
@@ -917,9 +918,14 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
         .map((item) => item.name);
     }, [debouncedSearchTerm, getSearchableNames, hiddenBrokenItems]);
 
-    // Row component for react-window (dropdown list item)
+    // Row component for react-window (dropdown list item). The highlighted
+    // index comes in as data: a new Row would rebuild every row on hover.
     const Row = useCallback(
-      ({ index, style }: ListChildComponentProps<SimplifiedItem>) => {
+      ({
+        index,
+        style,
+        data: highlightedRow,
+      }: ListChildComponentProps<number>) => {
         const item = filteredItems[index];
         const itemOverriddenPrice = overriddenPrices[item.id];
         const effectiveInfo = getEffectivePriceInfo(item);
@@ -945,17 +951,19 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
             onClick={() => handleSelect(item)}
             className={cn(
               "group px-3 py-2 cursor-pointer flex items-center transition-all active:scale-[0.98]",
-              highlightedIndex === index ? "bg-white/10" : "hover:bg-white/5"
+              highlightedRow === index ? "bg-white/10" : "hover:bg-white/5"
             )}
             onMouseEnter={() => setHighlightedIndex(index)}
           >
             {item.iconLink && (
               <div className="relative p-1 bg-white/5 border border-white/10 rounded-md mr-3 group-hover:border-primary/30 transition-colors">
-                <img
-                  src={item.iconLink}
-                  alt={item.name}
-                  className="w-10 h-10 object-contain"
-                />
+                <GunPreview item={item}>
+                  <img
+                    src={item.iconLink}
+                    alt={item.name}
+                    className="w-10 h-10 object-contain"
+                  />
+                </GunPreview>
               </div>
             )}
             <div className="flex-1 min-w-0 flex flex-col justify-center">
@@ -1027,6 +1035,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
                   )}
               </div>
             </div>
+            <GunPreviewButton item={item} />
           </div>
         );
       },
@@ -1036,7 +1045,6 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
         getRowTags,
         handleSelect,
         highlightMatch,
-        highlightedIndex,
         overriddenPrices,
         priceMode,
         stashCounts,
@@ -1342,6 +1350,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
                             ref={listRef}
                             height={Math.min(filteredItems.length * 56, 268)}
                             itemCount={filteredItems.length}
+                            itemData={highlightedIndex}
                             itemSize={56}
                             width={width}
                           >
@@ -1371,16 +1380,26 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
                   {/* Item Icon & Basic Info */}
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     <div className="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 bg-white/5 border border-white/10 rounded-lg flex items-center justify-center group-hover:border-primary/30 transition-colors">
-                      <ItemTooltip
-                        item={selectedItem}
-                        iconUrl={selectedItem.iconLink || undefined}
-                      >
-                        <img
-                          src={selectedItem.iconLink || undefined}
-                          alt={selectedItem.name}
-                          className="w-full h-full object-contain p-1"
-                        />
-                      </ItemTooltip>
+                      {selectedItem.parts?.length ? (
+                        <GunPreview item={selectedItem} tap>
+                          <img
+                            src={selectedItem.iconLink || undefined}
+                            alt={selectedItem.name}
+                            className="w-full h-full object-contain p-1"
+                          />
+                        </GunPreview>
+                      ) : (
+                        <ItemTooltip
+                          item={selectedItem}
+                          iconUrl={selectedItem.iconLink || undefined}
+                        >
+                          <img
+                            src={selectedItem.iconLink || undefined}
+                            alt={selectedItem.name}
+                            className="w-full h-full object-contain p-1"
+                          />
+                        </ItemTooltip>
+                      )}
                     </div>
 
                     {/* Content */}

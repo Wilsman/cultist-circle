@@ -10,7 +10,11 @@ import {
   meetsThreshold,
   orderCombosForThreshold,
 } from "@/components/hot-sacrifices-panel";
+import { GunPreview, GunPreviewButton } from "@/components/gun-preview";
+import type { SimplifiedItem } from "@/types/SimplifiedItem";
 import { useLanguage } from "@/contexts/language-context";
+
+type FindItem = (name: string) => SimplifiedItem | null;
 
 interface HotSacrificesSectionProps {
   /** Selected sacrifice threshold; combos below it are dimmed and listed last. */
@@ -19,9 +23,17 @@ interface HotSacrificesSectionProps {
   /** Combo whose items currently fill the slots, if any. */
   loadedComboId?: string | null;
   onUse: (combo: SacrificeCombo) => void;
+  /** Finds an ingredient's item, to show what a gun looks like. */
+  findItem?: FindItem;
 }
 
-function ComboIcons({ combo }: { combo: SacrificeCombo }) {
+function ComboIcons({
+  combo,
+  findItem,
+}: {
+  combo: SacrificeCombo;
+  findItem?: FindItem;
+}) {
   return (
     <span className="flex shrink-0 -space-x-2.5">
       {combo.ingredients.map((ingredient) => (
@@ -29,14 +41,16 @@ function ComboIcons({ combo }: { combo: SacrificeCombo }) {
           key={ingredient.name}
           className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-700/80 bg-slate-950/80"
         >
-          <img
-            src={ingredient.imageUrl}
-            alt=""
-            width={32}
-            height={32}
-            loading="lazy"
-            className="h-8 w-8 object-contain"
-          />
+          <GunPreview item={findItem?.(ingredient.name)}>
+            <img
+              src={ingredient.imageUrl}
+              alt=""
+              width={32}
+              height={32}
+              loading="lazy"
+              className="m-auto h-8 w-8 object-contain"
+            />
+          </GunPreview>
         </span>
       ))}
     </span>
@@ -71,6 +85,7 @@ export function HotSacrificesSection({
   sacrificeCosts,
   loadedComboId,
   onUse,
+  findItem,
 }: HotSacrificesSectionProps) {
   const { t } = useLanguage();
   const [showRetired, setShowRetired] = useState(false);
@@ -103,20 +118,22 @@ export function HotSacrificesSection({
           const isBelow = !meetsThreshold(combo, threshold);
           const isLoaded = combo.id === loadedComboId;
           return (
-            <li key={combo.id}>
+            <li key={combo.id} className="flex items-center">
               <button
                 type="button"
                 onClick={() => onUse(combo)}
-                title={vendorSummary(combo)}
                 aria-label={t("Fill slots with {label}", { label })}
-                className={`group flex w-full items-center gap-3 rounded-md border px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50 ${
+                className={`group flex w-full min-w-0 items-center gap-3 rounded-md border px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50 ${
                   isLoaded
                     ? "border-emerald-400/30 bg-emerald-400/[0.06]"
                     : "border-transparent hover:border-slate-600/60 hover:bg-white/[0.04]"
                 } ${isBelow && !isLoaded ? "opacity-55 hover:opacity-100" : ""}`}
               >
-                <ComboIcons combo={combo} />
-                <span className="min-w-0 flex-1">
+                <ComboIcons combo={combo} findItem={findItem} />
+                <span
+                  className="min-w-0 flex-1"
+                  title={vendorSummary(combo)}
+                >
                   <span className="block truncate text-[13px] font-semibold leading-5 text-slate-100">
                     {label}
                   </span>
@@ -143,6 +160,11 @@ export function HotSacrificesSection({
                   {cost ? `₽${cost.toLocaleString()}` : "—"}
                 </span>
               </button>
+              <GunPreviewButton
+                item={combo.ingredients
+                  .map(({ name }) => findItem?.(name))
+                  .find((item) => item?.parts?.length)}
+              />
             </li>
           );
         })}

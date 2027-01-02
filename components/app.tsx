@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/trader-level-selector";
 import { PlacementPreviewModal } from "./placement-preview-modal";
 import { PlacementPreviewInline } from "./placement-preview-inline";
+import { GunPreviewProvider } from "@/components/gun-preview";
 import { ItemRiskWarning } from "./item-risk-warning";
 import { RecipeWarning } from "./recipe-warning";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -2096,7 +2097,7 @@ function AppContent({ contributors = [] }: AppProps) {
 
   // Update the refresh button UI
   return (
-    <>
+    <GunPreviewProvider items={rawItemsData}>
       <div className="isolate relative flex min-h-[calc(100dvh-57px)] flex-col text-gray-100">
         <PageBackground />
         <div className="flex flex-1 items-start justify-center gap-4 px-3 pt-2">
@@ -2640,6 +2641,7 @@ function AppContent({ contributors = [] }: AppProps) {
                       sacrificeCosts={sacrificeCosts}
                       loadedComboId={loadedComboId}
                       onUse={handleUseHotSacrifice}
+                      findItem={findMatchingItem}
                     />
                   </CardContent>
                 </Card>
@@ -2782,7 +2784,7 @@ function AppContent({ contributors = [] }: AppProps) {
           />
         </div>
       )}
-    </>
+    </GunPreviewProvider>
   );
 }
 

@@ -528,6 +528,21 @@ function getJsonTraderName(
   return traders[traderId]?.normalizedName ?? traderId;
 }
 
+/** A gun preset's part ids, without the gun. Undefined for anything else. */
+function presetParts(
+  item: TarkovJsonItem,
+  bundle: TarkovJsonBundle,
+): string[] | undefined {
+  if (!item.types?.includes("preset") || !item.containsItems) return undefined;
+  const ids = item.containsItems.flatMap((c) =>
+    Array<string>(c.count ?? 1).fill(c.item),
+  );
+  const gun = ids.findIndex((id) =>
+    bundle.items.data.items[id]?.types?.includes("gun"),
+  );
+  return gun < 0 ? undefined : ids.toSpliced(gun, 1);
+}
+
 function mapJsonSimplifiedItem(
   item: TarkovJsonItem,
   bundle: TarkovJsonBundle,
@@ -571,6 +586,7 @@ function mapJsonSimplifiedItem(
         normalizedName: getJsonTraderName(offer.trader, bundle.traders),
       },
     })),
+    parts: presetParts(item, bundle),
     tags: [],
     isExcluded: false,
   };
