@@ -8,6 +8,7 @@ import {
   meetsThreshold,
   orderCombosForThreshold,
   sortCombosByCost,
+  verifiedAlone,
   verifiedTotal,
 } from "@/components/hot-sacrifices-panel";
 import { NOTIFICATIONS } from "@/components/notification-panel";
@@ -108,6 +109,15 @@ describe("Hot sacrifices", () => {
       findLoadedCombo(HOT_SACRIFICES, [mp5, mp5, mp5, diary], resolveId),
     ).toBeNull();
     expect(findLoadedCombo(HOT_SACRIFICES, [], resolveId)).toBeNull();
+  });
+
+  it("knows which items reach their result alone", () => {
+    expect(verifiedAlone("ADAR 2-15 5.56x45 carbine PK-06")).toBe(400_000);
+    // Only part of a combo, or a combo that needs several.
+    expect(verifiedAlone("Diary")).toBe(0);
+    expect(
+      verifiedAlone("HK MP5 9x19 submachine gun (Navy 3 Round Burst) Default"),
+    ).toBe(0);
   });
 
   it("raises the total to a verified combo's tested value", () => {

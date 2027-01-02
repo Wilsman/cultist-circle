@@ -115,7 +115,7 @@ refresh it.
 The calculator uses a gun's safe minimum instead of its listed value. This covers
 default guns and presets traders sell, not custom builds.
 A minimum needs two different people who each prove it and no counted test that
-says otherwise. It never uses a predicted value. The sum is in
+says otherwise. A gun on the Hot Sacrifices list by itself only needs one. It never uses a predicted value. The sum is in
 `lib/base-value-minimum.ts`, and the Results page shows every gun's status.
 
 New tests don't change the calculator by themselves. To publish them:

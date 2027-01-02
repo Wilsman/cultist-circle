@@ -43,6 +43,14 @@ function ComboIcons({ combo }: { combo: SacrificeCombo }) {
   );
 }
 
+/** Where to buy a combo that is a single item, e.g. "Skier LL1". */
+function singleVendor({ ingredients }: SacrificeCombo) {
+  const [only, ...rest] = ingredients;
+  return only?.vendor && rest.length === 0
+    ? ` · ${only.vendor.name} ${only.vendor.level}`
+    : "";
+}
+
 /** Where to buy each ingredient, for the row tooltip. */
 function vendorSummary(combo: SacrificeCombo) {
   return combo.ingredients
@@ -125,6 +133,7 @@ export function HotSacrificesSection({
                         }
                       >
                         {combo.resultText}
+                        {singleVendor(combo)}
                         {isBelow && ` · ${t("Below your threshold")}`}
                       </span>
                     )}

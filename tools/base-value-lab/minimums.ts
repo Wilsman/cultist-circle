@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 /**
  * Publishes tested gun minimums to the calculator. Reads the live lab, keeps
- * the default guns and trader presets that enough different people back, and writes
+ * the default guns and trader presets that enough different people back or the Hot
+ * Sacrifices list verifies, and writes
  * config/gun-minimums.json. Check the diff, then commit it.
  *
  * Usage: bun run lab:minimums
@@ -9,6 +10,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { verifiedAlone } from "../../components/hot-sacrifices-panel";
 import type { LabTest, Subject } from "../../lib/base-value-lab";
 import { canPublish, gunMinimum } from "../../lib/base-value-minimum";
 import type { PublishedMinimum } from "../../lib/gun-minimums";
@@ -37,7 +39,12 @@ const guns = data.subjects
   .sort((a, b) => a.name.localeCompare(b.name));
 for (const { id, itemId, name, apiBaseValue: listed } of guns) {
   if (!itemId || !listed) continue;
-  const { state, value } = gunMinimum(id, listed, data.tests);
+  const { state, value } = gunMinimum(
+    id,
+    listed,
+    data.tests,
+    verifiedAlone(name),
+  );
   const was = before[itemId]?.minimum;
   if (state === "safe") after[itemId] = { name, listed, minimum: value };
   if (was !== after[itemId]?.minimum)

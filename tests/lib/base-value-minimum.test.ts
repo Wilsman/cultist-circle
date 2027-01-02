@@ -71,6 +71,18 @@ describe("safe gun minimums", () => {
     ).toEqual({ state: "none", value: 0, best: 0 });
   });
 
+  test("a gun verified by itself needs one test that proves it", () => {
+    const alone = (...tests: LabTest[]) =>
+      gunMinimum("gun", LISTED, tests, 400_000);
+    expect(alone(ran("a", "6h", 0))).toMatchObject({
+      state: "safe",
+      value: 400_000,
+    });
+    expect(alone(ran("a", "14h", 0)).state).toBe("one-person");
+    expect(alone().state).toBe("none");
+    expect(alone(ran("a", "6h", 0), ran("b", "8h", 0)).state).toBe("disagree");
+  });
+
   test("a minimum below the listed value is no use yet", () => {
     expect(minimum(ran("a", "5h", 0), ran("b", "5h", 0)).state).toBe("none");
   });
@@ -123,9 +135,9 @@ describe("minimums in the calculator", () => {
     expect(applyGunMinimums(once, published)).toBe(once);
   });
 
-  test("every published gun is a default one above its listed value", () => {
+  test("every published gun is sold as tested and above its listed value", () => {
     for (const { name, listed, minimum } of Object.values(minimums)) {
-      expect(name).toMatch(/ Default$/);
+      expect(name).not.toContain(" + ");
       expect(minimum).toBeGreaterThan(listed);
     }
   });

@@ -11,8 +11,8 @@ import { isItemNameExcluded } from "@/lib/excluded-item-names";
  * Why a selected item's result may be off:
  * - `unverified-value`: the real in-game base value is unknown (assembled
  *   gear such as weapons and armour).
- * - `tested-minimum`: a default gun's tested minimum, which only holds for
- *   the exact default gun.
+ * - `tested-minimum`: a gun's tested minimum, which only holds for the exact
+ *   gun as sold.
  * - `stack-value`: price and base value are for a single round.
  * - `has-uses`: the cheapest flea listing may be a partly used copy.
  */

@@ -2168,6 +2168,7 @@ function AppContent({ contributors = [] }: AppProps) {
 
                 {/* Items whose value or price may be off */}
                 <ItemRiskWarning
+                  verified={loadedCombo !== null}
                   selectedItems={
                     selectedItems.filter(Boolean) as SimplifiedItem[]
                   }

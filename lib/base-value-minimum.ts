@@ -46,11 +46,15 @@ type NamedTest = LabTest & { contributor?: string };
  * worth at least that minus the other items. Each person counts once, with
  * their best test. Tests without a name still count against a minimum, but
  * can't back one: we can't tell who ran them.
+ *
+ * `verified` is the total one of these guns reaches by itself on the Hot
+ * Sacrifices list. One counted test that proves it is then enough.
  */
 export function gunMinimum(
   subjectId: string,
   listed: number,
   tests: readonly NamedTest[],
+  verified = 0,
 ): GunMinimum {
   const byPerson = new Map<string, number>();
   let best = 0;
@@ -69,7 +73,10 @@ export function gunMinimum(
   }
   if (best > ceiling) return { state: "disagree", value: 0, best };
   const backed = [...byPerson.values()].sort((a, b) => b - a);
-  const value = backed[MIN_PEOPLE - 1] ?? 0;
+  const value = Math.max(
+    backed[MIN_PEOPLE - 1] ?? 0,
+    best >= verified ? verified : 0,
+  );
   return {
     state: value > listed ? "safe" : best > listed ? "one-person" : "none",
     value,

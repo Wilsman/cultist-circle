@@ -1,6 +1,8 @@
 export interface Ingredient {
   name: string;
   shortName?: string;
+  /** A similar item players could buy by mistake, and how to tell them apart. */
+  lookalike?: { name: string; note: string };
   count: number;
   imageUrl: string;
   vendor?: {
@@ -34,6 +36,10 @@ export const HOT_SACRIFICES: SacrificeCombo[] = [
       {
         name: "ADAR 2-15 5.56x45 carbine PK-06",
         shortName: "ADAR 2-15 PK-06",
+        lookalike: {
+          name: "ADAR 2-15 5.56x45 carbine Default",
+          note: "Pick the one with the PK-06 sight, not the cheaper wooden ADAR.",
+        },
         count: 1,
         imageUrl:
           "https://assets.tarkov.dev/707265736574000000000072-icon.webp",
@@ -318,6 +324,31 @@ export function findLoadedCombo(
         comboIds.every((id, index) => id === sortedSelected[index])
       );
     }) ?? null
+  );
+}
+
+/** How to tell this item apart from its lookalike, if it has one. */
+export function lookalikeNote(itemName: string): string | null {
+  for (const { ingredients } of HOT_SACRIFICES)
+    for (const { name, lookalike } of ingredients)
+      if (lookalike && (name === itemName || lookalike.name === itemName))
+        return lookalike.note;
+  return null;
+}
+
+/** What one of this item reaches by itself on the list. 0 when it isn't there. */
+export function verifiedAlone(itemName: string): number {
+  return Math.max(
+    0,
+    ...HOT_SACRIFICES.filter((combo) => {
+      const [only, ...rest] = comboSlotIngredients(combo);
+      return (
+        !combo.disabled &&
+        rest.length === 0 &&
+        only?.count === 1 &&
+        only.name === itemName
+      );
+    }).map((combo) => combo.minBaseValue),
   );
 }
 

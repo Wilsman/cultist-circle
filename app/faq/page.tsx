@@ -543,7 +543,7 @@ export default function FAQPage() {
             <li>
               {t("Tested min")}:{" "}
               {t(
-                "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability.",
+                "This is the least these guns are worth in our tests. It only counts for the exact gun as sold: every factory part on, unloaded and at 100% durability.",
               )}
             </li>
             <li>

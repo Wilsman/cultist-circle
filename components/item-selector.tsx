@@ -835,7 +835,7 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
           key: string;
           label: string;
           title: string;
-          tone: "warn" | "info";
+          tone: "good" | "warn" | "info";
         }> = [];
         for (const risk of getItemRisks(item)) {
           if (risk === "unverified-value") {
@@ -850,9 +850,9 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
               key: risk,
               label: t("Tested min"),
               title: t(
-                "This is the least these guns are worth in our tests. It only counts for the exact default gun: every factory part on, unloaded and at 100% durability."
+                "This is the least these guns are worth in our tests. It only counts for the exact gun as sold: every factory part on, unloaded and at 100% durability."
               ),
-              tone: "info",
+              tone: "good",
             });
           } else if (risk === "has-uses") {
             tags.push({
@@ -971,7 +971,9 @@ const ItemSelector = forwardRef<ItemSelectorHandle, ItemSelectorProps>(
                       "shrink-0 rounded border px-1 text-[9px] font-bold uppercase tracking-wider",
                       tag.tone === "warn"
                         ? "border-amber-400/25 bg-amber-400/[0.08] text-amber-300/90"
-                        : "border-white/15 bg-white/5 text-slate-300/80"
+                        : tag.tone === "good"
+                          ? "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300/90"
+                          : "border-white/15 bg-white/5 text-slate-300/80"
                     )}
                   >
                     {tag.label}

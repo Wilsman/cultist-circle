@@ -7,6 +7,7 @@ import {
   type GunMinimum,
 } from "@/lib/base-value-minimum";
 import { gunVersion } from "@/lib/base-value-site";
+import { verifiedAlone } from "@/components/hot-sacrifices-panel";
 import { publishedMinimum } from "@/lib/gun-minimums";
 import { ItemPicture } from "./item-picture";
 
@@ -81,7 +82,12 @@ function gunRows(subjects: readonly Subject[], tests: readonly LabTest[]) {
       const version = gunVersion(subject);
       const listed = subject.apiBaseValue;
       if (!version || !canPublish(subject) || !listed) return [];
-      const minimum = gunMinimum(subject.id, listed, tests);
+      const minimum = gunMinimum(
+        subject.id,
+        listed,
+        tests,
+        verifiedAlone(subject.name),
+      );
       return [
         {
           subject,
@@ -194,7 +200,8 @@ export function MinimumExplained() {
       </li>
       <li>
         It only counts once <strong>two different people</strong> each prove it,
-        and no test says otherwise.
+        and no test says otherwise. A gun that is on our Hot Sacrifices list by
+        itself only needs one test.
       </li>
       <li>
         It is not the gun’s exact value. The real one can be higher, and going
