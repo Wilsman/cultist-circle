@@ -158,6 +158,10 @@ export function LabResearch({ theories, tests }: ResearchProps) {
             page check both.
           </p>
           <p>
+            Do parts five levels down count 5×? The TOZ-106 with an ACOG on the
+            Test page checks it.
+          </p>
+          <p>
             Do skill, game mode or durability change the result? We count PvP
             and PvE tests together. Tests that used a Sacred Amulet are saved
             but not counted.
@@ -184,6 +188,22 @@ function ResearchLog() {
   return (
     <section id="log" className={`max-w-5xl space-y-4 ${ANCHOR}`}>
       <h3 className="text-lg font-medium text-gray-100">Research log</h3>
+      <article className="space-y-2 border-l-2 border-emerald-400 pl-4">
+        <h4 className="font-medium text-gray-100">
+          2 January 2027 · Nested fits everything so far
+        </h4>
+        <p>
+          All 59 counted tests of guns with parts on fit Nested. Listed values
+          fit 20 of them. We also let each level count for any amount and asked
+          what the timers allow. Parts on the gun came out at 1.97–2.02×, parts
+          on those at 2.94–3.06× and the next level at 3.88–4.12×.
+        </p>
+        <p>
+          The answer is just as tight without our own tests, and Hideout levels
+          12 and 51 agree. Nothing has measured parts five levels down yet, so
+          we added a TOZ-106 build that does.
+        </p>
+      </article>
       <article className="space-y-2 border-l-2 border-emerald-400 pl-4">
         <h4 className="font-medium text-gray-100">
           22 December 2026 · From theories to safe minimums

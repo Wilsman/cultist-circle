@@ -2,7 +2,8 @@
 // value is used, so it holds however the game really counts parts.
 
 import { testRange } from "./base-value-evidence";
-import type { LabTest } from "./base-value-lab";
+import type { LabTest, Subject } from "./base-value-lab";
+import { gunVersion } from "./base-value-site";
 
 /** The totals players aim for in the calculator. */
 export const GOALS = [
@@ -14,6 +15,15 @@ export const GOALS = [
 export const MIN_PEOPLE = 2;
 /** Most items the circle takes at once. */
 export const CIRCLE_SLOTS = 5;
+
+/**
+ * Whether a gun's minimum can go in the calculator: only guns sold exactly as
+ * tested, so default guns and trader presets but not custom builds.
+ */
+export function canPublish(subject: Subject): boolean {
+  const tone = gunVersion(subject)?.tone;
+  return tone === "default" || tone === "preset";
+}
 
 export interface GunMinimum {
   /**

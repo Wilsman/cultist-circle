@@ -61,6 +61,7 @@ const VECTOR_BARREL = item(
   "KRISS Vector 9x19 5 inch barrel",
   8_200,
 );
+const PARACORD = item("5c12688486f77426843c7d32", "Paracord", 22_500);
 const HEKATE_SUPPRESSOR = item(
   "673f0b36536d64240f01acd6",
   "CGS Hekate DT .338 LM sound suppressor",
@@ -86,18 +87,92 @@ const MP5 =
   "sheet-pvp-hk-mp5-9x19-submachine-gun-navy-3-round-burst-default-100";
 /** The TOZ-106 with a PK-120 sight. */
 const TOZ_PK120 = "088fb8fe";
+/** The TOZ-106 with an ACOG on a short mount. */
+const TOZ_TA01NSN = "build-pve-toz106-ta01nsn";
+// Presets traders sell at level 1 or 2.
+const KRECHET = "gun-pve-00000075";
+const VITYAZ_OKP7 = "gun-pve-00000076";
+const STM9 = "gun-pve-bc199f86";
+const M16A1_T1 = "gun-pve-00000074";
+const MP5_PRO = "gun-pve-00000084";
+const ADAR_PK06 = "c7058c69-07ad-4309-bda3-3b5211210f9d";
 const FLOPPY_DISK = "item-pve-08060f2a";
 
-// In the order we want them. Any result is useful: a longer timer than the
+// In the order we want them: guns from low-level traders first. Any result is useful: a longer timer than the
 // gun's listed value should give raises its minimum.
 const WANTED: readonly WantedSetup[] = [
-  // Lone Star TX-15 DML
+  // ADAR 2-15 PK-06, from Skier LL1
   {
-    id: "wanted-tx15-alone",
+    id: "wanted-adar-pk06-alone",
     kind: "gun",
-    subjectId: "gun-pve-c463d107",
+    subjectId: ADAR_PK06,
     fillers: [],
-    why: ALONE,
+    why: "Checks if one of these guns is enough for 350k by itself. You can buy it from Skier at level 1, without the flea.",
+  },
+  // AK-74 Krechet, from Prapor LL1
+  {
+    id: "wanted-krechet-alone",
+    kind: "gun",
+    subjectId: KRECHET,
+    fillers: [],
+    why: "Checks if two of these guns are enough for 350k and 400k. You can buy it from Prapor at level 1, without the flea.",
+  },
+  // Vityaz OKP-7 DT, from Prapor LL1
+  {
+    id: "wanted-vityaz-okp7-3x",
+    kind: "gun",
+    subjectId: VITYAZ_OKP7,
+    fillers: [RAM_STICK, PARACORD],
+    why: "Checks if three of these guns are enough for 350k and 400k. You can buy it from Prapor at level 1, without the flea.",
+  },
+  // STM-9 Gen.2, from Skier LL2
+  {
+    id: "wanted-stm9-4x",
+    kind: "gun",
+    subjectId: STM9,
+    fillers: [],
+    why: "Checks if four of these guns are enough for 350k and 400k. You can buy it from Skier at level 2, without the flea.",
+  },
+  // M16A1 T-1, from Peacekeeper LL1
+  {
+    id: "wanted-m16a1-t1-alone",
+    kind: "gun",
+    subjectId: M16A1_T1,
+    fillers: [],
+    why: "Checks if one of these guns is enough for 350k by itself. You can buy it from Peacekeeper at level 1, without the flea.",
+  },
+  {
+    id: "wanted-mp5-second",
+    kind: "gun",
+    subjectId: MP5,
+    fillers: [VIPER_HANDGUARD, VECTOR_BARREL],
+    why: "Checks if four of these guns are enough for 350k, and five for 400k. You can buy it from Peacekeeper without the flea.",
+  },
+  // MP5 PRO, from Mechanic LL1 after a quest
+  {
+    id: "wanted-mp5-pro-alone",
+    kind: "gun",
+    subjectId: MP5_PRO,
+    fillers: [],
+    why: "Checks if one of these guns is enough for 350k by itself. Mechanic sells it at level 1, after a quest.",
+  },
+  // Every minimum relies on the 350k line and on normal items' listed values.
+  // These two total 348,996 and 351,215.
+  {
+    id: "wanted-timer-under-350k",
+    kind: "check",
+    subjectId: FLOPPY_DISK,
+    qty: 4,
+    fillers: [HEKATE_SUPPRESSOR],
+    why: TIMER_LINE,
+  },
+  {
+    id: "wanted-timer-over-350k",
+    kind: "check",
+    subjectId: FLOPPY_DISK,
+    qty: 3,
+    fillers: [KUNAI, P90_SUPPRESSOR],
+    why: TIMER_LINE,
   },
   // HK G28
   {
@@ -131,12 +206,21 @@ const WANTED: readonly WantedSetup[] = [
     fillers: [NORINCO_SUPPRESSOR],
     why: "Checks if three of these guns would be enough for 350k and 400k.",
   },
+  // Its sight is five levels down, which no other test measures. Together these
+  // split just below and just above what counting it 5x would give.
   {
-    id: "wanted-mp5-second",
-    kind: "gun",
-    subjectId: MP5,
-    fillers: [VIPER_HANDGUARD, VECTOR_BARREL],
-    why: "Checks if four of these guns are enough for 350k, and five for 400k. You can buy it from Peacekeeper without the flea.",
+    id: "wanted-toz-ta01nsn-a",
+    kind: "check",
+    subjectId: TOZ_TA01NSN,
+    fillers: [PARACORD, VECTOR_BARREL],
+    why: PARTS,
+  },
+  {
+    id: "wanted-toz-ta01nsn-b",
+    kind: "check",
+    subjectId: TOZ_TA01NSN,
+    fillers: [PARACORD],
+    why: PARTS,
   },
   // One splits just above what 4x would give and one just below.
   {
@@ -152,24 +236,6 @@ const WANTED: readonly WantedSetup[] = [
     subjectId: TOZ_PK120,
     fillers: [RAM_STICK, NT4_SUPPRESSOR, UZI_GRIP],
     why: PARTS,
-  },
-  // Every minimum relies on the 350k line and on normal items' listed values.
-  // These two total 348,996 and 351,215.
-  {
-    id: "wanted-timer-under-350k",
-    kind: "check",
-    subjectId: FLOPPY_DISK,
-    qty: 4,
-    fillers: [HEKATE_SUPPRESSOR],
-    why: TIMER_LINE,
-  },
-  {
-    id: "wanted-timer-over-350k",
-    kind: "check",
-    subjectId: FLOPPY_DISK,
-    qty: 3,
-    fillers: [KUNAI, P90_SUPPRESSOR],
-    why: TIMER_LINE,
   },
 ];
 

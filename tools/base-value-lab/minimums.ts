@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Publishes tested gun minimums to the calculator. Reads the live lab, keeps
- * the default guns that enough different people back, and writes
+ * the default guns and trader presets that enough different people back, and writes
  * config/gun-minimums.json. Check the diff, then commit it.
  *
  * Usage: bun run lab:minimums
@@ -10,8 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { LabTest, Subject } from "../../lib/base-value-lab";
-import { gunMinimum } from "../../lib/base-value-minimum";
-import { gunVersion } from "../../lib/base-value-site";
+import { canPublish, gunMinimum } from "../../lib/base-value-minimum";
 import type { PublishedMinimum } from "../../lib/gun-minimums";
 
 const FILE = fileURLToPath(
@@ -34,7 +33,7 @@ const before = JSON.parse(readFileSync(FILE, "utf8")) as Record<
 >;
 const after: Record<string, PublishedMinimum> = {};
 const guns = data.subjects
-  .filter((s) => gunVersion(s)?.tone === "default")
+  .filter(canPublish)
   .sort((a, b) => a.name.localeCompare(b.name));
 for (const { id, itemId, name, apiBaseValue: listed } of guns) {
   if (!itemId || !listed) continue;

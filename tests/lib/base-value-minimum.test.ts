@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import minimums from "@/config/gun-minimums.json";
 import type { LabTest, Timer } from "@/lib/base-value-lab";
-import { gunMinimum, gunsNeeded } from "@/lib/base-value-minimum";
+import { canPublish, gunMinimum, gunsNeeded } from "@/lib/base-value-minimum";
 import { applyGunMinimums, publishedMinimum } from "@/lib/gun-minimums";
 
 const LISTED = 80_000;
@@ -73,6 +73,17 @@ describe("safe gun minimums", () => {
 
   test("a minimum below the listed value is no use yet", () => {
     expect(minimum(ran("a", "5h", 0), ran("b", "5h", 0)).state).toBe("none");
+  });
+
+  test("only guns sold exactly as tested can be published", () => {
+    const gun = { id: "g", mode: "pve", kind: "weapon" } as const;
+    expect(canPublish({ ...gun, name: "MP5 Default" })).toBe(true);
+    expect(canPublish({ ...gun, name: "ADAR 2-15 PK-06" })).toBe(true);
+    expect(canPublish({ ...gun, name: "ADAR", kind: "weapon-bare" })).toBe(
+      false,
+    );
+    const build = { gunValue: 1, mods: [] };
+    expect(canPublish({ ...gun, name: "TOZ + sight", build })).toBe(false);
   });
 
   test("counts how many guns reach a total in five slots", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { LabTest, Subject } from "@/lib/base-value-lab";
+import { fillerTotal, type LabTest, type Subject } from "@/lib/base-value-lab";
 import { CIRCLE_SLOTS } from "@/lib/base-value-minimum";
 import { wantedRequests } from "@/lib/base-value-wanted";
 
@@ -12,7 +12,13 @@ const subject = (id: string, kind: Subject["kind"] = "weapon"): Subject => ({
 const toz = subject("088fb8fe");
 const all = [
   toz,
-  subject("gun-pve-c463d107"),
+  subject("c7058c69-07ad-4309-bda3-3b5211210f9d"),
+  subject("build-pve-toz106-ta01nsn"),
+  subject("gun-pve-00000074"),
+  subject("gun-pve-00000075"),
+  subject("gun-pve-00000076"),
+  subject("gun-pve-00000084"),
+  subject("gun-pve-bc199f86"),
   subject("gun-pve-5d490dd8"),
   subject("gun-pve-0a0052f4"),
   subject("gun-pve-5637d46c"),
@@ -36,9 +42,10 @@ describe("wanted lab setups", () => {
     ...over,
   });
 
-  test("asks for guns first, and only for items the lab knows", () => {
+  test("asks for a gun first, and only for items the lab knows", () => {
     const kinds = wantedRequests(all, []).map((w) => w.kind);
-    expect(kinds).toEqual([...Array(6).fill("gun"), ...Array(4).fill("check")]);
+    expect(kinds[0]).toBe("gun");
+    expect(kinds).toHaveLength(17);
     expect([first.people, second.people]).toEqual([[], []]);
     expect(wantedRequests([], [])).toEqual([]);
   });
@@ -65,6 +72,19 @@ describe("wanted lab setups", () => {
         ),
       );
     expect(totals).toEqual([348_996, 351_215]);
+  });
+
+  test("the five-level build splits either side of counting its sight 5x", () => {
+    const sight = 29_915;
+    const nested = 173_425;
+    const [low, high] = wantedRequests(
+      [subject("build-pve-toz106-ta01nsn")],
+      [],
+    ).map((w) => 200_000 - fillerTotal(w.test.fillers));
+    expect(low).toBeLessThan(nested);
+    expect(low).toBeGreaterThan(nested - sight);
+    expect(high).toBeGreaterThan(nested);
+    expect(high).toBeLessThan(nested + sight);
   });
 
   test("needs two different people", () => {

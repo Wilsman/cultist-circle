@@ -112,7 +112,8 @@ refresh it.
 
 ## Gun minimums in the calculator
 
-The calculator uses a default gun's safe minimum instead of its listed value.
+The calculator uses a gun's safe minimum instead of its listed value. This covers
+default guns and presets traders sell, not custom builds.
 A minimum needs two different people who each prove it and no counted test that
 says otherwise. It never uses a predicted value. The sum is in
 `lib/base-value-minimum.ts`, and the Results page shows every gun's status.

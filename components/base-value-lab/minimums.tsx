@@ -1,5 +1,6 @@
 import type { LabTest, Subject } from "@/lib/base-value-lab";
 import {
+  canPublish,
   GOALS,
   gunMinimum,
   gunsNeeded,
@@ -79,7 +80,7 @@ function gunRows(subjects: readonly Subject[], tests: readonly LabTest[]) {
     .flatMap((subject): GunRow[] => {
       const version = gunVersion(subject);
       const listed = subject.apiBaseValue;
-      if (version?.tone !== "default" || !listed) return [];
+      if (!version || !canPublish(subject) || !listed) return [];
       const minimum = gunMinimum(subject.id, listed, tests);
       return [
         {
@@ -104,7 +105,7 @@ const COLUMNS =
   "md:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]";
 const CELL_LABEL = "block text-xs text-gray-400 md:hidden";
 
-/** Every default gun's safe minimum, and how many reach each goal. */
+/** Every default gun's and trader preset's safe minimum, and how many reach each goal. */
 export function MinimumTable({
   subjects,
   tests,
@@ -124,7 +125,7 @@ export function MinimumTable({
         aria-hidden
         className={`hidden gap-4 px-4 py-2 text-xs text-gray-400 md:grid ${COLUMNS}`}
       >
-        <span>Default gun</span>
+        <span>Gun</span>
         <span>Listed</span>
         <span className="text-amber-300">Safe minimum</span>
         {GOALS.map(({ label }) => (

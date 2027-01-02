@@ -950,8 +950,8 @@ export function BaseValueLab({
               </h2>
               <p className="mt-1 text-sm text-gray-400">
                 The calculator only uses these minimums, never our guesses. They
-                are for the default gun with every factory part on, unloaded and
-                at 100% durability.
+                are for the gun exactly as sold, with every factory part on,
+                unloaded and at 100% durability.
               </p>
             </div>
             <MinimumTable subjects={modeSubjects} tests={modeTests} />
