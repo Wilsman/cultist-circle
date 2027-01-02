@@ -158,8 +158,9 @@ export function LabResearch({ theories, tests }: ResearchProps) {
             page check both.
           </p>
           <p>
-            Do parts five levels down count 5×? The TOZ-106 with an ACOG on the
-            Test page checks it.
+            Do parts five levels down count exactly 5×? One test says at least
+            4.84×, but nothing sets an upper limit yet. The TOZ-106 with an ACOG
+            on the Test page can.
           </p>
           <p>
             Do skill, game mode or durability change the result? We count PvP
@@ -188,6 +189,29 @@ function ResearchLog() {
   return (
     <section id="log" className={`max-w-5xl space-y-4 ${ANCHOR}`}>
       <h3 className="text-lg font-medium text-gray-100">Research log</h3>
+      <article className="space-y-2 border-l-2 border-emerald-400 pl-4">
+        <h4 className="font-medium text-gray-100">
+          2 January 2027 · First look at the fifth level
+        </h4>
+        <p>
+          One MP5 SD with the Aimpoint PRO sight, from Mechanic, returned 14h,
+          so it is worth at least 350,001 ₽. Nested predicts 351,000 ₽. Its sight sits five levels down.
+          If that level only counted 4×, the gun would be worth 324,220 ₽ and
+          return 12h. Letting every level vary, the timers need at least 4.84×
+          for the fifth.
+        </p>
+        <p>
+          One AK-74 Krechet from Prapor returned 12h, which puts it at
+          200,001–350,000 ₽. Nested predicts 260,310 ₽. Its listed value would
+          have given 8h.
+        </p>
+        <p>
+          That makes 62 of 62 counted tests of guns with parts on that fit
+          Nested. Both new results also fit Flat, which other guns already rule
+          out. The MP5 SD is now on the Hot Sacrifices list. The Krechet needs a
+          second person before the calculator uses it.
+        </p>
+      </article>
       <article className="space-y-2 border-l-2 border-emerald-400 pl-4">
         <h4 className="font-medium text-gray-100">
           2 January 2027 · Nested fits everything so far

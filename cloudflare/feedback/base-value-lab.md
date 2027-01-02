@@ -127,6 +127,11 @@ bun run lab:minimums   # rewrites config/gun-minimums.json from the live lab
 Check the diff, then commit and deploy. If a gun's listed value changes in a
 patch, the site ignores its old minimum until it is tested and published again.
 
+Auto Select skips weapons by default, but it can pick a gun with a published
+minimum when it uses trader prices. It still skips them at flea prices: a minimum only
+holds for the gun exactly as sold, and flea listings can be worn or missing
+parts. The rule is in `applyItemFilters` in `lib/calculator-settings.ts`.
+
 The setups on the Test page are in `lib/base-value-wanted.ts`. A new gun also
 needs a row in `base_value_subjects`, added with `bun run lab:push`.
 
@@ -155,3 +160,10 @@ every test linked to them out of the results.
 
 Testers had private codes before Discord login. Those no longer work, and the
 `code_hash` column is unused. Never write a real Discord ID in this repo.
+
+## Findings
+
+What the tests have taught us goes in the dated research log on
+`/base-value-lab/research` (`components/base-value-lab/research.tsx`), newest
+first. Update the open questions there when a test answers one. This file is only
+for how the lab works.
